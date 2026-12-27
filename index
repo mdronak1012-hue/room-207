@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Room 207 — Executive Portal</title>
+<link rel="icon" href="data:,"/>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<style>
+:root{--bg:#081221;--elev:#0f1d33;--card:#13233d;--b:rgba(255,255,255,.1);--t:#eef3fb;--m:#93a7c4;--g:#f5b942;--gs:#fde08d;--gg:linear-gradient(135deg,#fde08d,#f5b942,#e89a1c);--ok:#34d399;--err:#f87171}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:radial-gradient(circle at 20% 10%,rgba(245,185,66,.12),transparent 40%),var(--bg);color:var(--t);min-height:100vh}
+button,input,select,textarea{font-family:inherit;color:inherit}
+.hidden{display:none!important}
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
+.auth-card{width:100%;max-width:430px;background:var(--elev);border:1px solid var(--b);border-radius:22px;padding:28px 24px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.logo{width:54px;height:54px;border-radius:14px;background:var(--gg);color:#162033;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 12px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:99px;font-size:11.5px;font-weight:600;border:1px solid var(--b);background:rgba(255,255,255,.05);color:var(--m)}
+.pill.synced{color:#6ee7b7;border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.1)}
+.pill.syncing{color:#fde68a;border-color:rgba(245,185,66,.4);background:rgba(245,185,66,.1)}
+.pill.error,.pill.offline{color:#fca5a5;border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.1)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--m);margin-bottom:5px}
+.input,.select,.textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--b);background:#07101e;font-size:14px;outline:none}
+.input:focus,.select:focus,.textarea:focus{border-color:var(--g)}
+.btn{padding:9px 14px;border-radius:10px;border:1px solid var(--b);background:rgba(255,255,255,.07);font-size:13px;font-weight:600;cursor:pointer}
+.btn:hover{background:rgba(255,255,255,.13)}
+.btn-g{background:var(--gg);color:#162033;border:0;font-weight:700}
+.btn-d{background:rgba(248,113,113,.15);border-color:rgba(248,113,113,.35);color:#fca5a5}
+.btn-sm{padding:6px 10px;font-size:12px}
+.shell{display:flex;min-height:100vh}
+.sb{width:235px;background:#0b1526;border-right:1px solid var(--b);padding:14px 10px;display:flex;flex-direction:column;gap:4px;flex-shrink:0}
+.nav{width:100%;text-align:left;padding:9px 11px;border-radius:10px;border:0;background:transparent;color:var(--m);font-size:13px;cursor:pointer}
+.nav.active{background:rgba(245,185,66,.15);color:var(--gs);font-weight:600}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{padding:12px 18px;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:rgba(8,18,33,.9)}
+.content{padding:18px;max-width:1100px;width:100%;margin:0 auto;flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--b);border-radius:14px;padding:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--b);font-size:13px}
+th{color:var(--m);font-size:11px;text-transform:uppercase;background:rgba(255,255,255,.04)}
+.badge{padding:3px 8px;border-radius:99px;font-size:11px;font-weight:700;background:rgba(245,185,66,.15);color:var(--gs)}
+.m{color:var(--m);font-size:12px}
+.av{width:46px;height:46px;border-radius:50%;background:var(--gg);color:#162033;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+.bar{height:10px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin:6px 0}
+.bar>i{display:block;height:100%;background:var(--gg)}
+.toast{position:fixed;bottom:16px;right:16px;background:#172a47;border:1px solid var(--g);padding:10px 14px;border-radius:10px;font-size:13px;z-index:99}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:14px;z-index:90}
+.modal{width:100%;max-width:440px;background:var(--elev);border:1px solid var(--b);border-radius:16px;padding:20px}
+@media(max-width:780px){.shell{flex-direction:column}.sb{width:100%;flex-direction:row;overflow-x:auto}.nav{white-space:nowrap;width:auto}}
+</style>
+</head>
+<body>
+
+<div id="authView" class="auth-wrap">
+  <div class="auth-card">
+    <div style="text-align:center;margin-bottom:18px">
+      <div class="logo">🏠</div>
+      <h1 style="letter-spacing:.06em">ROOM 207</h1>
+      <p class="m">Executive Hostel &amp; Academic Portal</p>
+      <div style="margin-top:8px"><span class="pill" style="color:var(--gs);border-color:rgba(245,185,66,.4)">Created by Mohammad Ronak Mansoori</span></div>
+      <div style="margin-top:8px"><span id="authSync" class="pill syncing"><span class="dot"></span>Connecting Cloud…</span></div>
+    </div>
+    <div id="authErr" class="hidden" style="color:#fca5a5;background:rgba(248,113,113,.12);padding:9px;border-radius:9px;font-size:12.5px;margin-bottom:10px"></div>
+    <form id="loginForm">
+      <div class="field"><label>Username</label><input id="lu" class="input" placeholder="e.g. ronak" required/></div>
+      <div class="field"><label>Password</label><input id="lp" class="input" type="password" placeholder="Room@207" required/></div>
+      <button class="btn btn-g" style="width:100%;padding:11px" type="submit">Authenticate &amp; Enter →</button>
+    </form>
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--b)">
+      <div class="m" style="margin-bottom:7px">Quick Select Admin (Password: <code>Room@207</code>):</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" class="btn btn-sm" onclick="fill('ronak')">Chief: ronak</button>
+        <button type="button" class="btn btn-sm" onclick="fill('adil')">1st: adil</button>
+        <button type="button" class="btn btn-sm" onclick="fill('bakhtawar')">bakhtawar</button>
+        <button type="button" class="btn btn-sm" onclick="fill('saksham')">saksham</button>
+        <button type="button" class="btn btn-sm" onclick="fill('laksh')">laksh</button>
+        <button type="button" class="btn btn-sm" onclick="fill('shivam')">shivam</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="appView" class="shell hidden">
+  <aside class="sb" id="nav"></aside>
+  <div class="main">
+    <header class="top">
+      <div style="font-weight:700;font-size:17px" id="pageTitle">Overview</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span id="topSync" class="pill syncing"><span class="dot"></span>Connecting…</span>
+        <button class="btn btn-sm" onclick="pullCloud()">⟳ Sync</button>
+        <button class="btn btn-sm btn-d" onclick="logout()">Sign Out</button>
+      </div>
+    </header>
+    <main id="content" class="content"></main>
+  </div>
+</div>
+
+<div id="modalBg" class="modal-bg hidden"><div class="modal" id="modalBox"></div></div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCLctBom9E6PhZV-sYn0gTVlP7HeH1Omow",
+  authDomain: "room-207-portal.firebaseapp.com",
+  projectId: "room-207-portal",
+  storageBucket: "room-207-portal.firebasestorage.app",
+  messagingSenderId: "107538137909",
+  appId: "1:107538137909:web:acc932fb58a8983362827c"
+};
+
+const ADMINS = [
+  {u:'ronak',n:'Mohammad Ronak Mansoori',t:'Chief Admin & Creator',c:'Room 207'},
+  {u:'adil',n:'Adil Hussain Batt',t:'1st Admin',c:'Room 207'},
+  {u:'bakhtawar',n:'Bakhtawar Quyoom',t:'2nd Admin',c:'Room 207'},
+  {u:'saksham',n:'Saksham Varma',t:'3rd Admin',c:'Room 207'},
+  {u:'laksh',n:'Laksh Raina',t:'4th Admin',c:'Room 207'},
+  {u:'shivam',n:'Shivam Meena',t:'5th Admin',c:'Room 207'}
+];
+const TABS = [
+  ['overview','👥 Members'],
+  ['classes','🗓️ Classes'],
+  ['assignments','📝 Assignments'],
+  ['rules','📜 Rules & Cleanliness'],
+  ['shifts','🔄 Work Shifts'],
+  ['events','📅 Events & Exams'],
+  ['progress','📊 Daily Progress']
+];
+const KEY = 'room207_exec_portal_v2';
+const DEF_PW = 'Room@207';
+const $ = (id)=>document.getElementById(id);
+const esc = (s)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = (p)=>`${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2,5)}`;
+
+let db=null, state=null, user=null, tab='overview', lastWrite='';
+
+function toast(msg){const el=$('toast');el.textContent=msg;el.classList.remove('hidden');setTimeout(()=>el.classList.add('hidden'),2800);}
+function setSync(cls,txt){
+  for(const id of ['authSync','topSync']){
+    const el=$(id); if(!el) continue;
+    el.className='pill '+cls;
+    el.innerHTML=`<span class="dot"></span>${esc(txt)}`;
+  }
+}
+function fill(u){$('lu').value=u;$('lp').focus();}
+function defaultData(){
+  return {
+    users: ADMINS.map(a=>({username:a.u,fullName:a.n,title:a.t,course:a.c,bio:'Room 207 Executive Admin',social:'',password:DEF_PW})),
+    classes:[{id:'c1',day:'Monday',time:'09:00-10:00',subject:'Sample Lecture',room:'Block A'}],
+    assignments:[{id:'a1',subject:'English Lab',title:'List of 50 phrasal verbs with sentences',due:'',status:'Pending'}],
+    rules:[{id:'r1',type:'Room',text:'Quiet study hours after 11:00 PM.'},{id:'r2',type:'Cleanliness',text:'Empty dustbin when 80% full.'}],
+    shifts:[{id:'s1',day:'Monday',task:'Drinking Water Refill',who:'ronak',status:'Pending'}],
+    events:[{id:'e1',kind:'Meeting',title:'Room 207 Weekly Sync',date:new Date().toISOString().slice(0,10),note:'Review classes & duties.'}],
+    progress: ADMINS.map(a=>({username:a.u,pct:60,note:'Daily target'}))
+  };
+}
+async function saveState(){
+  state.writeId='w_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
+  lastWrite=state.writeId;
+  try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+  if(!db){setSync('offline','Offline (Local)');return;}
+  try{
+    setSync('syncing','Syncing…');
+    await db.collection('room207').doc('portal_state').set(state);
+    setSync('synced','Live Synced');
+  }catch(e){
+    setSync('error',e.code==='permission-denied'?'Rules Blocked':'Sync Error');
+    toast('Cloud save failed: '+(e.code||e.message));
+  }
+}
+async function pullCloud(){
+  if(!db) return;
+  try{
+    setSync('syncing','Refreshing…');
+    const snap=await db.collection('room207').doc('portal_state').get();
+    if(snap.exists){state=snap.data();localStorage.setItem(KEY,JSON.stringify(state));if(user)render();}
+    else await saveState();
+    setSync('synced','Live Synced');
+    toast('Synced with Firebase!');
+  }catch(e){setSync('error','Sync Error');}
+}
+function initFirebase(){
+  if(typeof firebase==='undefined'){setSync('offline','Offline Mode');return;}
+  try{
+    if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    db=firebase.firestore();
+    db.collection('room207').doc('portal_state').onSnapshot(snap=>{
+      if(!snap.exists){saveState();return;}
+      const d=snap.data();
+      setSync('synced','Live Synced');
+      if(d.writeId===lastWrite) return;
+      state=Object.assign(defaultData(),d);
+      localStorage.setItem(KEY,JSON.stringify(state));
+      if(user){user=state.users.find(x=>x.username===user.username)||user;render();}
+    },err=>{
+      setSync('error',err.code==='permission-denied'?'Rules Blocked':'Cloud Error');
+    });
+  }catch(e){setSync('error','Init Error');}
+}
+
+$('loginForm').onsubmit=(e)=>{
+  e.preventDefault();
+  const u=$('lu').value.trim().toLowerCase(), p=$('lp').value;
+  const found=state.users.find(x=>x.username===u);
+  if(!found||((found.password||DEF_PW)!==p)){
+    $('authErr').textContent='Invalid username or password. (Default: Room@207)';
+    $('authErr').classList.remove('hidden'); return;
+  }
+  $('authErr').classList.add('hidden');
+  user=found;
+  localStorage.setItem('room207_sess',u);
+  $('authView').classList.add('hidden');
+  $('appView').classList.remove('hidden');
+  render();
+};
+function logout(){user=null;localStorage.removeItem('room207_sess');$('appView').classList.add('hidden');$('authView').classList.remove('hidden');}
+
+function openModal(html){$('modalBox').innerHTML=html;$('modalBg').classList.remove('hidden');}
+function closeModal(){$('modalBg').classList.add('hidden');}
+$('modalBg').onclick=(e)=>{if(e.target===$('modalBg'))closeModal();};
+
+function del(col,id){state[col]=state[col].filter(x=>x.id!==id);saveState();render();toast('Deleted & synced');}
+function toggle(col,id,a,b){const x=state[col].find(i=>i.id===id);if(x){x.status=x.status===a?b:a;saveState();render();}}
+
+function editMember(un){
+  const m=state.users.find(x=>x.username===un); if(!m) return;
+  openModal(`<h3 style="margin-bottom:12px">Edit ${esc(m.fullName)}</h3>
+    <form id="mf">
+      <div class="field"><label>Course / Branch</label><input class="input" name="course" value="${esc(m.course||'')}"/></div>
+      <div class="field"><label>Bio</label><textarea class="textarea" name="bio">${esc(m.bio||'')}</textarea></div>
+      <div class="field"><label>Social Link (URL)</label><input class="input" name="social" value="${esc(m.social||'')}" placeholder="https://instagram.com/..."/></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-g">Save &amp; Sync</button></div>
+    </form>`);
+  $('mf').onsubmit=(e)=>{e.preventDefault();const f=new FormData(e.target);m.course=f.get('course');m.bio=f.get('bio');m.social=f.get('social');saveState();closeModal();render();toast('Profile synced!');};
+}
+function addItem(col){
+  const cfg={
+    classes:[['day','Day','Monday'],['time','Time','10:00-11:00'],['subject','Subject',''],['room','Room','']],
+    assignments:[['subject','Subject',''],['title','Task / Topic',''],['due','Due Date','']],
+    rules:[['type','Type (Room/Cleanliness)','Room'],['text','Rule Text','']],
+    shifts:[['day','Day','Monday'],['task','Task / Duty',''],['who','Username','ronak']],
+    events:[['kind','Type (Meeting/Exam)','Exam'],['title','Title',''],['date','Date (YYYY-MM-DD)',''],['note','Note','']]
+  }[col];
+  openModal(`<h3 style="margin-bottom:12px">Add to ${esc(col)}</h3>
+    <form id="af">${cfg.map(([k,l,d])=>`<div class="field"><label>${l}</label><input class="input" name="${k}" value="${d}" required/></div>`).join('')}
+      <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-g">Add &amp; Sync</button></div>
+    </form>`);
+  $('af').onsubmit=(e)=>{
+    e.preventDefault();
+    const o={id:uid(col[0]),status:'Pending'};
+    new FormData(e.target).forEach((v,k)=>o[k]=v);
+    state[col].unshift(o);saveState();closeModal();render();toast('Added & synced!');
+  };
+}
+function editProg(un){
+  const p=state.progress.find(x=>x.username===un)||{username:un,pct:0,note:''};
+  openModal(`<h3 style="margin-bottom:12px">Log Progress (@${esc(un)})</h3>
+    <form id="pf">
+      <div class="field"><label>Percent (0-100)</label><input class="input" type="number" min="0" max="100" name="pct" value="${p.pct}" required/></div>
+      <div class="field"><label>Note</label><input class="input" name="note" value="${esc(p.note||'')}"/></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-g">Save</button></div>
+    </form>`);
+  $('pf').onsubmit=(e)=>{
+    e.preventDefault();const f=new FormData(e.target);
+    p.pct=Number(f.get('pct'));p.note=f.get('note');
+    if(!state.progress.includes(p))state.progress.push(p);
+    saveState();closeModal();render();toast('Progress synced!');
+  };
+}
+
+function render(){
+  $('nav').innerHTML=TABS.map(([id,l])=>`<button class="nav ${tab===id?'active':''}" onclick="tab='${id}';render()">${l}</button>`).join('');
+  $('pageTitle').textContent=TABS.find(x=>x[0]===tab)[1];
+  const c=$('content');
+  if(tab==='overview'){
+    c.innerHTML=`<div class="grid">${state.users.map(u=>`
+      <div class="card">
+        <div style="display:flex;gap:11px;align-items:center;margin-bottom:8px">
+          <div class="av">${esc(u.fullName.split(' ').slice(0,2).map(x=>x[0]).join(''))}</div>
+          <div><div style="font-weight:700">${esc(u.fullName)}</div><div class="m">@${esc(u.username)} · ${esc(u.course)}</div><span class="badge">${esc(u.title)}</span></div>
+        </div>
+        <p class="m" style="margin-bottom:8px">${esc(u.bio)}</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-sm" onclick="editMember('${esc(u.username)}')">Edit</button>
+          ${u.social?`<a class="btn btn-sm" target="_blank" href="${esc(u.social)}">Social ↗</a>`:''}
+        </div>
+      </div>`).join('')}</div>`;
+  } else if(tab==='classes'){
+    c.innerHTML=`<div class="row"><h3>Classes Timetable</h3><button class="btn btn-g btn-sm" onclick="addItem('classes')">+ Add Class</button></div>
+      <table><tr><th>Day</th><th>Time</th><th>Subject</th><th>Room</th><th></th></tr>
+      ${state.classes.map(x=>`<tr><td>${esc(x.day)}</td><td>${esc(x.time)}</td><td>${esc(x.subject)}</td><td>${esc(x.room)}</td><td><button class="btn btn-sm btn-d" onclick="del('classes','${x.id}')">✕</button></td></tr>`).join('')}</table>`;
+  } else if(tab==='assignments'){
+    c.innerHTML=`<div class="row"><h3>Assignments</h3><button class="btn btn-g btn-sm" onclick="addItem('assignments')">+ Add</button></div>
+      <table><tr><th>Subject</th><th>Task</th><th>Due</th><th>Status</th><th></th></tr>
+      ${state.assignments.map(x=>`<tr><td>${esc(x.subject)}</td><td>${esc(x.title)}</td><td>${esc(x.due||'TBD')}</td><td><span class="badge">${esc(x.status)}</span></td>
+      <td><button class="btn btn-sm" onclick="toggle('assignments','${x.id}','Pending','Done')">Toggle</button> <button class="btn btn-sm btn-d" onclick="del('assignments','${x.id}')">✕</button></td></tr>`).join('')}</table>`;
+  } else if(tab==='rules'){
+    c.innerHTML=`<div class="row"><h3>Room &amp; Cleanliness Rules</h3><button class="btn btn-g btn-sm" onclick="addItem('rules')">+ Add Rule</button></div>
+      <div class="grid">${state.rules.map(x=>`<div class="card"><div class="row" style="margin:0 0 6px"><span class="badge">${esc(x.type)}</span><button class="btn btn-sm btn-d" onclick="del('rules','${x.id}')">✕</button></div><div>${esc(x.text)}</div></div>`).join('')}</div>`;
+  } else if(tab==='shifts'){
+    c.innerHTML=`<div class="row"><h3>Weekly Work Shift Roster</h3><button class="btn btn-g btn-sm" onclick="addItem('shifts')">+ Add Shift</button></div>
+      <table><tr><th>Day</th><th>Duty</th><th>Member</th><th>Status</th><th></th></tr>
+      ${state.shifts.map(x=>`<tr><td>${esc(x.day)}</td><td>${esc(x.task)}</td><td>@${esc(x.who)}</td><td><span class="badge">${esc(x.status)}</span></td>
+      <td><button class="btn btn-sm" onclick="toggle('shifts','${x.id}','Pending','Done')">Toggle</button> <button class="btn btn-sm btn-d" onclick="del('shifts','${x.id}')">✕</button></td></tr>`).join('')}</table>`;
+  } else if(tab==='events'){
+    c.innerHTML=`<div class="row"><h3>Meetings &amp; Exam Dates</h3><button class="btn btn-g btn-sm" onclick="addItem('events')">+ Add</button></div>
+      <div class="grid">${state.events.map(x=>`<div class="card"><div class="row" style="margin:0 0 6px"><span class="badge">${esc(x.kind)}</span><button class="btn btn-sm btn-d" onclick="del('events','${x.id}')">✕</button></div><b>${esc(x.title)}</b><div class="m">${esc(x.date)}</div><p class="m">${esc(x.note)}</p></div>`).join('')}</div>`;
+  } else if(tab==='progress'){
+    c.innerHTML=`<div class="row"><h3>Daily Progress Comparison</h3><button class="btn btn-g btn-sm" onclick="editProg('${esc(user.username)}')">Log My Progress</button></div>
+      <div class="card">${state.users.map(u=>{const p=state.progress.find(x=>x.username===u.username)||{pct:0,note:''};return `<div style="margin-bottom:12px"><div class="row" style="margin:0"><b>${esc(u.fullName)}</b><span class="badge">${p.pct}%</span></div><div class="bar"><i style="width:${Math.min(100,p.pct)}%"></i></div><div class="m">${esc(p.note||'')}</div></div>`;}).join('')}</div>`;
+  }
+}
+
+try{state=JSON.parse(localStorage.getItem(KEY))||defaultData();}catch(e){state=defaultData();}
+const sess=localStorage.getItem('room207_sess');
+if(sess){const u=state.users.find(x=>x.username===sess);if(u){user=u;$('authView').classList.add('hidden');$('appView').classList.remove('hidden');render();}}
+initFirebase();
+</script>
+</body>
+</html>
