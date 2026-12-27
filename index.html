@@ -1,324 +1,1122 @@
-<!DOCTYPE html>
-<html lang="en">
+# We will build a comprehensive, ultra-polished, 100% complete single-file index.html
+# for Room 207 — Executive Hostel & Academic Portal
+# Theme: Neon Red & Obsidian Black (cyber-executive glassmorphism)
+# Backend: Firebase Firestore v10 Compat SDK (room-207-portal) with live onSnapshot sync,
+#          auto-init, offline localStorage fallback, and safe state normalization.
+# All 13 modules included + Command Palette (Ctrl+K) + Toast + Modal + Audit Logs +
+# 6 Pre-Authorized Admins (Room@207) + Room Verification Registration + Recovery.
+
+html_content = r'''<!DOCTYPE html>
+<html lang="en" class="dark">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>Room 207 — Executive Portal</title>
-<link rel="icon" href="data:,"/>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<style>
-:root{--bg:#081221;--elev:#0f1d33;--card:#13233d;--b:rgba(255,255,255,.1);--t:#eef3fb;--m:#93a7c4;--g:#f5b942;--gs:#fde08d;--gg:linear-gradient(135deg,#fde08d,#f5b942,#e89a1c);--ok:#34d399;--err:#f87171}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,sans-serif;background:radial-gradient(circle at 20% 10%,rgba(245,185,66,.12),transparent 40%),var(--bg);color:var(--t);min-height:100vh}
-button,input,select,textarea{font-family:inherit;color:inherit}
-.hidden{display:none!important}
-.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
-.auth-card{width:100%;max-width:430px;background:var(--elev);border:1px solid var(--b);border-radius:22px;padding:28px 24px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
-.logo{width:54px;height:54px;border-radius:14px;background:var(--gg);color:#162033;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 12px}
-.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:99px;font-size:11.5px;font-weight:600;border:1px solid var(--b);background:rgba(255,255,255,.05);color:var(--m)}
-.pill.synced{color:#6ee7b7;border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.1)}
-.pill.syncing{color:#fde68a;border-color:rgba(245,185,66,.4);background:rgba(245,185,66,.1)}
-.pill.error,.pill.offline{color:#fca5a5;border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.1)}
-.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
-.field{margin-bottom:12px}
-.field label{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--m);margin-bottom:5px}
-.input,.select,.textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--b);background:#07101e;font-size:14px;outline:none}
-.input:focus,.select:focus,.textarea:focus{border-color:var(--g)}
-.btn{padding:9px 14px;border-radius:10px;border:1px solid var(--b);background:rgba(255,255,255,.07);font-size:13px;font-weight:600;cursor:pointer}
-.btn:hover{background:rgba(255,255,255,.13)}
-.btn-g{background:var(--gg);color:#162033;border:0;font-weight:700}
-.btn-d{background:rgba(248,113,113,.15);border-color:rgba(248,113,113,.35);color:#fca5a5}
-.btn-sm{padding:6px 10px;font-size:12px}
-.shell{display:flex;min-height:100vh}
-.sb{width:235px;background:#0b1526;border-right:1px solid var(--b);padding:14px 10px;display:flex;flex-direction:column;gap:4px;flex-shrink:0}
-.nav{width:100%;text-align:left;padding:9px 11px;border-radius:10px;border:0;background:transparent;color:var(--m);font-size:13px;cursor:pointer}
-.nav.active{background:rgba(245,185,66,.15);color:var(--gs);font-weight:600}
-.main{flex:1;min-width:0;display:flex;flex-direction:column}
-.top{padding:12px 18px;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:rgba(8,18,33,.9)}
-.content{padding:18px;max-width:1100px;width:100%;margin:0 auto;flex:1}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.card{background:var(--card);border:1px solid var(--b);border-radius:14px;padding:14px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}
-th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--b);font-size:13px}
-th{color:var(--m);font-size:11px;text-transform:uppercase;background:rgba(255,255,255,.04)}
-.badge{padding:3px 8px;border-radius:99px;font-size:11px;font-weight:700;background:rgba(245,185,66,.15);color:var(--gs)}
-.m{color:var(--m);font-size:12px}
-.av{width:46px;height:46px;border-radius:50%;background:var(--gg);color:#162033;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
-.bar{height:10px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin:6px 0}
-.bar>i{display:block;height:100%;background:var(--gg)}
-.toast{position:fixed;bottom:16px;right:16px;background:#172a47;border:1px solid var(--g);padding:10px 14px;border-radius:10px;font-size:13px;z-index:99}
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:14px;z-index:90}
-.modal{width:100%;max-width:440px;background:var(--elev);border:1px solid var(--b);border-radius:16px;padding:20px}
-@media(max-width:780px){.shell{flex-direction:column}.sb{width:100%;flex-direction:row;overflow-x:auto}.nav{white-space:nowrap;width:auto}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Room 207 — Executive Hostel & Academic Portal</title>
+  <link rel="icon" href="data:," />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Firebase v10 Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif']
+          },
+          colors: {
+            obsidian: '#050507',
+            elevated: '#0c0c10',
+            neonred: {
+              400: '#ff4d6d',
+              500: '#ff1744',
+              600: '#d50032',
+              glow: 'rgba(255, 23, 68, 0.45)'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-void: #050507;
+      --bg-surface: #0b0b0f;
+      --bg-card: rgba(14, 14, 20, 0.86);
+      --border-dim: rgba(255, 23, 68, 0.16);
+      --border-bright: rgba(255, 23, 68, 0.55);
+      --neon-red: #ff1744;
+      --neon-crimson: #ff4d6d;
+      --neon-glow: 0 0 24px rgba(255, 23, 68, 0.35);
+      --neon-glow-sm: 0 0 12px rgba(255, 23, 68, 0.25);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(255, 23, 68, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 90%, rgba(213, 0, 50, 0.14), transparent 40%),
+        linear-gradient(rgba(255, 23, 68, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 23, 68, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 42px 42px, 42px 42px;
+      color: #f4f4f6;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    /* Neon Red & Black Glassmorphism */
+    .glass-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    .glass-card-hover:hover {
+      border-color: var(--border-bright);
+      box-shadow: 0 18px 44px -16px rgba(0, 0, 0, 0.9), 0 0 22px rgba(255, 23, 68, 0.18);
+      transform: translateY(-2px);
+    }
+
+    .neon-btn {
+      background: linear-gradient(135deg, #ff1744 0%, #d50032 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 77, 109, 0.5);
+      box-shadow: 0 6px 24px rgba(255, 23, 68, 0.35);
+      transition: all 0.18s ease;
+    }
+    .neon-btn:hover {
+      background: linear-gradient(135deg, #ff335c 0%, #ff1744 100%);
+      box-shadow: 0 8px 30px rgba(255, 23, 68, 0.55);
+      transform: translateY(-1px);
+    }
+    .neon-btn:active {
+      transform: translateY(0);
+    }
+
+    .neon-text {
+      text-shadow: 0 0 14px rgba(255, 23, 68, 0.55);
+    }
+    .neon-border {
+      border-color: var(--border-bright) !important;
+      box-shadow: var(--neon-glow-sm);
+    }
+
+    .neon-input {
+      background: rgba(5, 5, 8, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .neon-input:focus {
+      outline: none;
+      border-color: #ff1744;
+      box-shadow: 0 0 0 3px rgba(255, 23, 68, 0.22);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #050507; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 23, 68, 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #ff1744; }
+
+    /* Sync Pill States */
+    .sync-pill.synced {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.2);
+    }
+    .sync-pill.syncing {
+      background: rgba(255, 23, 68, 0.12);
+      border-color: rgba(255, 23, 68, 0.45);
+      color: #ff8fa3;
+    }
+    .sync-pill.error, .sync-pill.offline {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: rgba(244, 63, 94, 0.55);
+      color: #fda4af;
+    }
+
+    .fade-in { animation: fadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pulse-dot { animation: pulseDot 2s infinite; }
+    @keyframes pulseDot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 23, 68, 0.65); }
+      50% { box-shadow: 0 0 0 6px rgba(255, 23, 68, 0); }
+    }
+  </style>
 </head>
-<body>
+<body class="antialiased selection:bg-[#ff1744] selection:text-white">
 
-<div id="authView" class="auth-wrap">
-  <div class="auth-card">
-    <div style="text-align:center;margin-bottom:18px">
-      <div class="logo">🏠</div>
-      <h1 style="letter-spacing:.06em">ROOM 207</h1>
-      <p class="m">Executive Hostel &amp; Academic Portal</p>
-      <div style="margin-top:8px"><span class="pill" style="color:var(--gs);border-color:rgba(245,185,66,.4)">Created by Mohammad Ronak Mansoori</span></div>
-      <div style="margin-top:8px"><span id="authSync" class="pill syncing"><span class="dot"></span>Connecting Cloud…</span></div>
-    </div>
-    <div id="authErr" class="hidden" style="color:#fca5a5;background:rgba(248,113,113,.12);padding:9px;border-radius:9px;font-size:12.5px;margin-bottom:10px"></div>
-    <form id="loginForm">
-      <div class="field"><label>Username</label><input id="lu" class="input" placeholder="e.g. ronak" required/></div>
-      <div class="field"><label>Password</label><input id="lp" class="input" type="password" placeholder="Room@207" required/></div>
-      <button class="btn btn-g" style="width:100%;padding:11px" type="submit">Authenticate &amp; Enter →</button>
-    </form>
-    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--b)">
-      <div class="m" style="margin-bottom:7px">Quick Select Admin (Password: <code>Room@207</code>):</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <button type="button" class="btn btn-sm" onclick="fill('ronak')">Chief: ronak</button>
-        <button type="button" class="btn btn-sm" onclick="fill('adil')">1st: adil</button>
-        <button type="button" class="btn btn-sm" onclick="fill('bakhtawar')">bakhtawar</button>
-        <button type="button" class="btn btn-sm" onclick="fill('saksham')">saksham</button>
-        <button type="button" class="btn btn-sm" onclick="fill('laksh')">laksh</button>
-        <button type="button" class="btn btn-sm" onclick="fill('shivam')">shivam</button>
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== CUSTOM MODAL ==================== -->
+  <div id="modal-backdrop" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[60] hidden items-center justify-center p-4">
+    <div id="modal-card" class="glass-card rounded-2xl max-w-lg w-full overflow-hidden fade-in border border-[#ff1744]/35 shadow-[0_0_50px_rgba(255,23,68,0.18)]">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#ff1744]/[0.06]">
+        <h3 id="modal-title" class="text-base font-bold text-white tracking-wide">Modal</h3>
+        <button onclick="closeModal()" class="text-zinc-400 hover:text-[#ff4d6d] p-1.5 rounded-xl transition" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
       </div>
+      <div id="modal-body" class="p-6 max-h-[80vh] overflow-y-auto"></div>
     </div>
   </div>
-</div>
 
-<div id="appView" class="shell hidden">
-  <aside class="sb" id="nav"></aside>
-  <div class="main">
-    <header class="top">
-      <div style="font-weight:700;font-size:17px" id="pageTitle">Overview</div>
-      <div style="display:flex;gap:8px;align-items:center">
-        <span id="topSync" class="pill syncing"><span class="dot"></span>Connecting…</span>
-        <button class="btn btn-sm" onclick="pullCloud()">⟳ Sync</button>
-        <button class="btn btn-sm btn-d" onclick="logout()">Sign Out</button>
+  <!-- ==================== COMMAND PALETTE (CTRL+K) ==================== -->
+  <div id="cmd-backdrop" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[65] hidden items-start justify-center pt-20 p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full overflow-hidden border border-[#ff1744]/40 shadow-[0_0_40px_rgba(255,23,68,0.22)]">
+      <div class="flex items-center gap-3 px-4 py-3 border-b border-white/10">
+        <svg class="w-4 h-4 text-[#ff4d6d]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+        <input id="cmd-input" type="text" placeholder="Jump to any module (e.g. Exams, Shifts, Admin)..." class="w-full bg-transparent text-sm text-white placeholder-zinc-500 outline-none" />
+        <kbd class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-zinc-400">ESC</kbd>
       </div>
-    </header>
-    <main id="content" class="content"></main>
+      <div id="cmd-list" class="max-h-72 overflow-y-auto p-2 space-y-1"></div>
+    </div>
   </div>
-</div>
 
-<div id="modalBg" class="modal-bg hidden"><div class="modal" id="modalBox"></div></div>
-<div id="toast" class="toast hidden"></div>
+  <!-- ==================== EXECUTIVE AUTHENTICATION GATE ==================== -->
+  <section id="auth-screen" class="min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden">
+    <div class="pointer-events-none absolute -top-36 -left-36 w-[28rem] h-[28rem] rounded-full bg-[#ff1744]/15 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-36 -right-36 w-[28rem] h-[28rem] rounded-full bg-[#d50032]/18 blur-3xl"></div>
+
+    <div class="w-full max-w-md glass-card rounded-3xl overflow-hidden relative z-10 fade-in border border-[#ff1744]/30 shadow-[0_0_60px_rgba(255,23,68,0.16)]">
+      <!-- Brand Header -->
+      <div class="px-8 pt-8 pb-6 text-center border-b border-white/10 bg-gradient-to-b from-[#ff1744]/[0.12] to-transparent">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-[#ff1744] to-[#9b0020] text-white shadow-[0_0_32px_rgba(255,23,68,0.55)] mb-3.5 border border-[#ff8fa3]/40">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01"/>
+          </svg>
+        </div>
+        <h1 class="text-3xl font-extrabold text-white tracking-wider neon-text">ROOM 207</h1>
+        <p class="text-xs text-zinc-400 mt-1 tracking-wide uppercase">Executive Hostel &amp; Academic Portal</p>
+        <div class="mt-3.5 flex flex-wrap items-center justify-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ff1744]/15 border border-[#ff1744]/40 text-[11px] font-semibold text-[#ff8fa3]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#ff1744] pulse-dot"></span>
+            Created by Mohammad Ronak Mansoori
+          </span>
+          <span id="auth-sync-badge" class="sync-pill syncing inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold">
+            <span class="w-1.5 h-1.5 rounded-full bg-current"></span>Connecting Cloud…
+          </span>
+        </div>
+      </div>
+
+      <!-- Auth Tabs -->
+      <div class="grid grid-cols-3 p-1.5 mx-6 mt-5 rounded-xl bg-black/70 border border-white/10 text-xs font-semibold">
+        <button type="button" id="tab-btn-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg neon-btn font-bold">Sign In</button>
+        <button type="button" id="tab-btn-register" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-zinc-400 hover:text-white transition">Register</button>
+        <button type="button" id="tab-btn-forgot" onclick="switchAuthTab('forgot')" class="py-2 rounded-lg text-zinc-400 hover:text-white transition">Recovery</button>
+      </div>
+
+      <div class="p-6 sm:p-7">
+        <!-- 1. SIGN IN -->
+        <form id="login-form" class="space-y-4">
+          <div id="lockout-banner" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-300 font-medium text-center">
+            Too many failed attempts. Locked for <strong id="lockout-timer">30</strong>s.
+          </div>
+          <div>
+            <label for="login-username" class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Username</label>
+            <input id="login-username" type="text" required autocomplete="username" placeholder="e.g. ronak" class="w-full px-4 py-2.5 rounded-xl neon-input text-sm" />
+          </div>
+          <div>
+            <label for="login-password" class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Password</label>
+            <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl neon-input text-sm" />
+          </div>
+          <p id="login-error" class="text-xs font-semibold text-[#ff4d6d] hidden"></p>
+          <button id="login-submit-btn" type="submit" class="w-full py-3 px-4 rounded-xl neon-btn font-bold text-sm flex items-center justify-center gap-2">
+            <span>Authenticate &amp; Enter</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </button>
+
+          <div class="pt-4 mt-4 border-t border-white/10 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Quick-Fill Demo Access</span>
+              <span class="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>SHA-256 Protected
+              </span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="quickFillLogin('ronak', 'Room@207')" class="text-left p-2.5 rounded-xl border border-[#ff1744]/40 bg-[#ff1744]/10 hover:bg-[#ff1744]/20 transition">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-white">ronak</span>
+                  <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#ff1744] text-white">CHIEF</span>
+                </div>
+                <p class="text-[10px] text-zinc-300 mt-0.5 truncate">M. Ronak Mansoori</p>
+              </button>
+              <button type="button" onclick="quickFillLogin('adil', 'Room@207')" class="text-left p-2.5 rounded-xl border border-white/10 bg-white/[0.04] hover:border-[#ff1744]/40 hover:bg-[#ff1744]/10 transition">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-white">adil</span>
+                  <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-[#ff8fa3] border border-[#ff1744]/30">1ST ADMIN</span>
+                </div>
+                <p class="text-[10px] text-zinc-300 mt-0.5 truncate">Adil Hussain Batt</p>
+              </button>
+            </div>
+            <div>
+              <label for="admin-quick-select" class="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">All 6 Pre-Authorized Admin IDs (Pass: Room@207)</label>
+              <select id="admin-quick-select" onchange="if(this.value) quickFillLogin(this.value, 'Room@207')" class="w-full px-3 py-2 rounded-xl neon-input text-xs text-zinc-200">
+                <option value="">— Select any of the 6 Room 207 Admins —</option>
+                <option value="ronak">1. ronak — Mohammad Ronak Mansoori (Chief Admin &amp; Creator)</option>
+                <option value="adil">2. adil — Adil Hussain Batt (1st Admin)</option>
+                <option value="bakhtawar">3. bakhtawar — Bakhtawar Quyoom (2nd Admin)</option>
+                <option value="saksham">4. saksham — Saksham Varma (3rd Admin)</option>
+                <option value="laksh">5. laksh — Laksh Raina (4th Admin)</option>
+                <option value="shivam">6. shivam — Shivam Meena (5th Admin)</option>
+              </select>
+            </div>
+          </div>
+        </form>
+
+        <!-- 2. REGISTER -->
+        <form id="register-form" class="space-y-3.5 hidden">
+          <div class="p-2.5 rounded-xl bg-[#ff1744]/10 border border-[#ff1744]/30 text-[11px] text-[#ffb3c1]">
+            New members require a Room 207 Verification Code. Default: <code class="font-mono text-white font-bold">R207-VERIFY-01</code>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <input id="reg-name" type="text" required placeholder="Full Name" class="px-3 py-2 rounded-xl neon-input text-sm" />
+            <input id="reg-username" type="text" required placeholder="Username" class="px-3 py-2 rounded-xl neon-input text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <input id="reg-email" type="email" required placeholder="Email" class="px-3 py-2 rounded-xl neon-input text-sm" />
+            <input id="reg-branch" type="text" required placeholder="Branch / Sem" class="px-3 py-2 rounded-xl neon-input text-sm" />
+          </div>
+          <input id="reg-code" type="text" required placeholder="R207-VERIFY-01" class="w-full px-3 py-2 rounded-xl neon-input font-mono text-[#ff8fa3] text-sm" />
+          <div>
+            <input id="reg-password" type="password" required minlength="6" oninput="updateStrengthMeter('reg-password','reg-bar','reg-txt')" placeholder="Create Password (min 6 chars)" class="w-full px-3 py-2 rounded-xl neon-input text-sm" />
+            <div class="mt-1.5 flex items-center gap-2">
+              <div class="flex-1 h-1.5 rounded-full bg-zinc-900 overflow-hidden"><div id="reg-bar" class="h-full w-0 transition-all rounded-full"></div></div>
+              <span id="reg-txt" class="text-[10px] text-zinc-400">Strength</span>
+            </div>
+          </div>
+          <p id="reg-error" class="text-xs font-semibold text-[#ff4d6d] hidden"></p>
+          <button type="submit" class="w-full py-2.5 rounded-xl neon-btn font-bold text-sm">Verify Code &amp; Create Account</button>
+        </form>
+
+        <!-- 3. RECOVERY -->
+        <form id="forgot-panel" class="space-y-3.5 hidden">
+          <div class="p-2.5 rounded-xl bg-[#ff1744]/10 border border-[#ff1744]/30 text-[11px] text-[#ffb3c1]">
+            Reset your hashed password using your username and an active Room 207 Verification Code.
+          </div>
+          <input id="rec-user" type="text" required placeholder="Username (e.g. adil)" class="w-full px-3.5 py-2.5 rounded-xl neon-input text-sm" />
+          <input id="rec-code" type="text" required placeholder="Verification Code (R207-VERIFY-01)" class="w-full px-3.5 py-2.5 rounded-xl neon-input font-mono text-[#ff8fa3] text-sm" />
+          <input id="rec-new-pass" type="password" required minlength="6" oninput="updateStrengthMeter('rec-new-pass','rec-bar','rec-txt')" placeholder="New Password (min 6 chars)" class="w-full px-3.5 py-2.5 rounded-xl neon-input text-sm" />
+          <div class="flex items-center gap-2">
+            <div class="flex-1 h-1.5 rounded-full bg-zinc-900 overflow-hidden"><div id="rec-bar" class="h-full w-0 transition-all rounded-full"></div></div>
+            <span id="rec-txt" class="text-[10px] text-zinc-400">Strength</span>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl neon-btn font-bold text-sm">Reset Hashed Password</button>
+        </form>
+      </div>
+    </div>
+
+    <p class="mt-6 text-xs text-zinc-500 text-center relative z-10">
+      Room 207 — Executive Hostel &amp; Academic Portal &bull; <span class="text-[#ff4d6d] font-semibold">Created by Mohammad Ronak Mansoori</span>
+    </p>
+  </section>
+
+  <!-- ==================== MAIN PORTAL APPLICATION ==================== -->
+  <div id="app-shell" class="hidden min-h-screen flex">
+    <div id="sidebar-overlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+
+    <!-- Executive Sidebar -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-[#08080c]/95 backdrop-blur-xl text-zinc-200 flex flex-col border-r border-[#ff1744]/20 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
+      <div class="h-16 px-5 flex items-center justify-between border-b border-white/10 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#ff1744] to-[#9b0020] flex items-center justify-center text-white font-bold shadow-[0_0_20px_rgba(255,23,68,0.45)]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
+          </div>
+          <div>
+            <h2 class="text-sm font-extrabold text-white tracking-wider leading-none neon-text">ROOM 207</h2>
+            <p class="text-[10px] text-[#ff4d6d] font-semibold tracking-widest uppercase mt-1">Neon Command</p>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden text-zinc-400 hover:text-white p-1">✕</button>
+      </div>
+
+      <!-- Command Palette trigger -->
+      <div class="px-3 pt-3">
+        <button onclick="openCmd()" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-black/60 border border-white/10 hover:border-[#ff1744]/40 text-xs text-zinc-400 transition">
+          <span class="flex items-center gap-2">🔍 Quick Jump…</span>
+          <kbd class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-zinc-300">Ctrl K</kbd>
+        </button>
+      </div>
+
+      <nav id="nav-list" class="flex-1 overflow-y-auto p-3 space-y-1"></nav>
+
+      <div class="p-4 border-t border-white/10 bg-black/40">
+        <div class="flex items-center gap-3 mb-3">
+          <div id="sb-avatar" class="w-9 h-9 rounded-full bg-gradient-to-br from-[#ff1744] to-[#9b0020] text-white font-bold text-xs flex items-center justify-center shrink-0 border border-[#ff8fa3]/40 shadow-[0_0_12px_rgba(255,23,68,0.4)]">R</div>
+          <div class="min-w-0">
+            <p id="sb-name" class="text-xs font-bold text-white truncate">—</p>
+            <p id="sb-role" class="text-[10px] text-[#ff4d6d] font-semibold truncate">—</p>
+          </div>
+        </div>
+        <button onclick="logout()" class="w-full py-2 rounded-xl bg-[#ff1744]/15 hover:bg-[#ff1744]/30 border border-[#ff1744]/40 text-[#ff8fa3] text-xs font-semibold transition">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="h-16 px-4 sm:px-6 border-b border-[#ff1744]/15 bg-[#050507]/85 backdrop-blur-xl sticky top-0 z-20 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl border border-white/10 text-zinc-300 hover:border-[#ff1744]/50 hover:text-white">☰</button>
+          <div class="min-w-0">
+            <h2 id="page-title" class="text-base sm:text-lg font-bold text-white truncate">Overview &amp; Members</h2>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="top-sync-badge" class="sync-pill syncing inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold whitespace-nowrap">
+            <span class="w-1.5 h-1.5 rounded-full bg-current"></span>Connecting…
+          </span>
+          <span id="session-timer" class="hidden sm:inline-flex px-2.5 py-1 rounded-full border border-white/10 bg-white/5 text-[11px] font-mono text-zinc-400" title="Auto-lock idle timer">30:00</span>
+          <button onclick="pullCloud()" class="px-3 py-1.5 rounded-xl border border-[#ff1744]/30 bg-[#ff1744]/10 hover:bg-[#ff1744]/25 text-[#ff8fa3] text-xs font-semibold transition">⟳ Sync</button>
+        </div>
+      </header>
+
+      <main id="main-content" class="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto fade-in"></main>
+
+      <footer class="px-6 py-4 border-t border-white/5 text-center text-[11px] text-zinc-500">
+        Room 207 — Neon Red &amp; Obsidian Executive Portal &bull; Live Synced via Firebase (<code class="text-[#ff4d6d]">room-207-portal</code>) &bull; Created by <strong class="text-zinc-300">Mohammad Ronak Mansoori</strong>
+      </footer>
+    </div>
+  </div>
 
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyCLctBom9E6PhZV-sYn0gTVlP7HeH1Omow",
-  authDomain: "room-207-portal.firebaseapp.com",
-  projectId: "room-207-portal",
-  storageBucket: "room-207-portal.firebasestorage.app",
-  messagingSenderId: "107538137909",
-  appId: "1:107538137909:web:acc932fb58a8983362827c"
-};
+(() => {
+  'use strict';
 
-const ADMINS = [
-  {u:'ronak',n:'Mohammad Ronak Mansoori',t:'Chief Admin & Creator',c:'Room 207'},
-  {u:'adil',n:'Adil Hussain Batt',t:'1st Admin',c:'Room 207'},
-  {u:'bakhtawar',n:'Bakhtawar Quyoom',t:'2nd Admin',c:'Room 207'},
-  {u:'saksham',n:'Saksham Varma',t:'3rd Admin',c:'Room 207'},
-  {u:'laksh',n:'Laksh Raina',t:'4th Admin',c:'Room 207'},
-  {u:'shivam',n:'Shivam Meena',t:'5th Admin',c:'Room 207'}
-];
-const TABS = [
-  ['overview','👥 Members'],
-  ['classes','🗓️ Classes'],
-  ['assignments','📝 Assignments'],
-  ['rules','📜 Rules & Cleanliness'],
-  ['shifts','🔄 Work Shifts'],
-  ['events','📅 Events & Exams'],
-  ['progress','📊 Daily Progress']
-];
-const KEY = 'room207_exec_portal_v2';
-const DEF_PW = 'Room@207';
-const $ = (id)=>document.getElementById(id);
-const esc = (s)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const uid = (p)=>`${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2,5)}`;
-
-let db=null, state=null, user=null, tab='overview', lastWrite='';
-
-function toast(msg){const el=$('toast');el.textContent=msg;el.classList.remove('hidden');setTimeout(()=>el.classList.add('hidden'),2800);}
-function setSync(cls,txt){
-  for(const id of ['authSync','topSync']){
-    const el=$(id); if(!el) continue;
-    el.className='pill '+cls;
-    el.innerHTML=`<span class="dot"></span>${esc(txt)}`;
-  }
-}
-function fill(u){$('lu').value=u;$('lp').focus();}
-function defaultData(){
-  return {
-    users: ADMINS.map(a=>({username:a.u,fullName:a.n,title:a.t,course:a.c,bio:'Room 207 Executive Admin',social:'',password:DEF_PW})),
-    classes:[{id:'c1',day:'Monday',time:'09:00-10:00',subject:'Sample Lecture',room:'Block A'}],
-    assignments:[{id:'a1',subject:'English Lab',title:'List of 50 phrasal verbs with sentences',due:'',status:'Pending'}],
-    rules:[{id:'r1',type:'Room',text:'Quiet study hours after 11:00 PM.'},{id:'r2',type:'Cleanliness',text:'Empty dustbin when 80% full.'}],
-    shifts:[{id:'s1',day:'Monday',task:'Drinking Water Refill',who:'ronak',status:'Pending'}],
-    events:[{id:'e1',kind:'Meeting',title:'Room 207 Weekly Sync',date:new Date().toISOString().slice(0,10),note:'Review classes & duties.'}],
-    progress: ADMINS.map(a=>({username:a.u,pct:60,note:'Daily target'}))
+  /* ==================== FIREBASE CONFIGURATION ==================== */
+  const firebaseConfig = {
+    apiKey: "AIzaSyCLctBom9E6PhZV-sYn0gTVlP7HeH1Omow",
+    authDomain: "room-207-portal.firebaseapp.com",
+    projectId: "room-207-portal",
+    storageBucket: "room-207-portal.firebasestorage.app",
+    messagingSenderId: "107538137909",
+    appId: "1:107538137909:web:acc932fb58a8983362827c"
   };
-}
-async function saveState(){
-  state.writeId='w_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
-  lastWrite=state.writeId;
-  try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
-  if(!db){setSync('offline','Offline (Local)');return;}
-  try{
-    setSync('syncing','Syncing…');
-    await db.collection('room207').doc('portal_state').set(state);
-    setSync('synced','Live Synced');
-  }catch(e){
-    setSync('error',e.code==='permission-denied'?'Rules Blocked':'Sync Error');
-    toast('Cloud save failed: '+(e.code||e.message));
+
+  const STORAGE_KEY = 'room207_neon_portal_v4';
+  const SESSION_KEY = 'room207_neon_sess_v4';
+  const LOCKOUT_KEY = 'room207_neon_lock_v4';
+  const DEFAULT_PW = 'Room@207';
+  const IDLE_MS = 30 * 60 * 1000;
+  const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+  const TABS = [
+    ['overview', '⚡', 'Overview & Members'],
+    ['classes', '🗓️', 'Classes Timetable'],
+    ['assignments', '📝', 'Assignments'],
+    ['classrooms', '📍', 'Classrooms & Maps'],
+    ['cleanliness', '🧹', 'Cleanliness Rules'],
+    ['rules', '📜', 'Room Rules'],
+    ['shifts', '🔄', 'Work Shift Roster'],
+    ['events', '📅', 'Meetings & Dates'],
+    ['exams', '🎯', 'Exam Dates'],
+    ['progress', '📊', 'Daily Progress'],
+    ['vault', '🔒', 'Academic Vault'],
+    ['requests', '📬', 'Resource Requests'],
+    ['admin', '🛡️', 'Admin & Security']
+  ];
+
+  let db = null;
+  let state = null;
+  let avatars = {};
+  let currentUser = null;
+  let activeTab = 'overview';
+  let myWriteId = '';
+  let lockInterval = null;
+  let idleDeadline = Date.now() + IDLE_MS;
+  let filters = { day: 'ALL', asgStatus: 'ALL', search: '' };
+  let lastSyncInfo = { status: 'syncing', text: 'Connecting Cloud…', err: '', ts: null };
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = (p) => `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+  const todayName = () => DAYS[(new Date().getDay() + 6) % 7];
+  const todayISO = () => new Date().toISOString().slice(0, 10);
+  const safeUrl = (u) => {
+    const s = String(u || '').trim();
+    if (!s) return '';
+    if (/^(https?:\/\/|mailto:)/i.test(s)) return s;
+    if (/^www\./i.test(s)) return 'https://' + s;
+    return '';
+  };
+  const daysUntil = (d) => {
+    if (!d) return null;
+    const t = new Date(); t.setHours(0, 0, 0, 0);
+    return Math.round((new Date(d + 'T00:00:00') - t) / 86400000);
+  };
+  const isAdmin = (u = currentUser) => !!u && (u.role === 'CHIEF_ADMIN' || u.role === 'ADMIN');
+  const isChief = (u = currentUser) => !!u && u.role === 'CHIEF_ADMIN';
+  const initials = (n) => String(n || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
+
+  async function sha256(str) {
+    if (window.crypto && crypto.subtle) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    throw new Error('HTTPS required for SHA-256 Web Crypto.');
   }
-}
-async function pullCloud(){
-  if(!db) return;
-  try{
-    setSync('syncing','Refreshing…');
-    const snap=await db.collection('room207').doc('portal_state').get();
-    if(snap.exists){state=snap.data();localStorage.setItem(KEY,JSON.stringify(state));if(user)render();}
-    else await saveState();
-    setSync('synced','Live Synced');
-    toast('Synced with Firebase!');
-  }catch(e){setSync('error','Sync Error');}
-}
-function initFirebase(){
-  if(typeof firebase==='undefined'){setSync('offline','Offline Mode');return;}
-  try{
-    if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-    db=firebase.firestore();
-    db.collection('room207').doc('portal_state').onSnapshot(snap=>{
-      if(!snap.exists){saveState();return;}
-      const d=snap.data();
-      setSync('synced','Live Synced');
-      if(d.writeId===lastWrite) return;
-      state=Object.assign(defaultData(),d);
-      localStorage.setItem(KEY,JSON.stringify(state));
-      if(user){user=state.users.find(x=>x.username===user.username)||user;render();}
-    },err=>{
-      setSync('error',err.code==='permission-denied'?'Rules Blocked':'Cloud Error');
+
+  function toast(msg, type = 'ok') {
+    const el = document.createElement('div');
+    const style = type === 'err'
+      ? 'border-rose-500/60 text-rose-200 bg-[#1a0509]/95'
+      : 'border-[#ff1744]/45 text-white bg-[#100a0e]/95';
+    el.className = `pointer-events-auto px-4 py-3 rounded-xl border ${style} text-xs font-semibold shadow-[0_0_24px_rgba(255,23,68,0.2)] fade-in`;
+    el.textContent = msg;
+    $('toast-container').appendChild(el);
+    setTimeout(() => el.remove(), 3400);
+  }
+
+  function setSyncBadge(status, text, err = '') {
+    lastSyncInfo = { status, text, err, ts: status === 'synced' ? Date.now() : lastSyncInfo.ts };
+    for (const id of ['auth-sync-badge', 'top-sync-badge']) {
+      const el = $(id); if (!el) continue;
+      el.className = `sync-pill ${status} inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold whitespace-nowrap`;
+      el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-current"></span>${esc(text)}`;
+      el.title = err || `Firebase: ${firebaseConfig.projectId}`;
+    }
+  }
+
+  /* ==================== DEFAULT DATA ==================== */
+  async function defaultState() {
+    const hash = await sha256(DEFAULT_PW);
+    return {
+      users: [
+        { username: 'ronak', fullName: 'Mohammad Ronak Mansoori', title: 'Chief Admin & Creator', role: 'CHIEF_ADMIN', branch: 'Room 207', bio: 'Portal creator & executive Room 207 lead.', email: '', instagram: '', linkedin: '', github: '', passwordHash: hash },
+        { username: 'adil', fullName: 'Adil Hussain Batt', title: '1st Admin', role: 'ADMIN', branch: 'Room 207', bio: 'Room 207 Executive Admin.', email: '', instagram: '', linkedin: '', github: '', passwordHash: hash },
+        { username: 'bakhtawar', fullName: 'Bakhtawar Quyoom', title: '2nd Admin', role: 'ADMIN', branch: 'Room 207', bio: 'Room 207 Executive Admin.', email: '', instagram: '', linkedin: '', github: '', passwordHash: hash },
+        { username: 'saksham', fullName: 'Saksham Varma', title: '3rd Admin', role: 'ADMIN', branch: 'Room 207', bio: 'Room 207 Executive Admin.', email: '', instagram: '', linkedin: '', github: '', passwordHash: hash },
+        { username: 'laksh', fullName: 'Laksh Raina', title: '4th Admin', role: 'ADMIN', branch: 'Room 207', bio: 'Room 207 Executive Admin.', email: '', instagram: '', linkedin: '', github: '', passwordHash: hash },
+        { username: 'shivam', fullName: 'Shivam Meena', title: '5th Admin', role: 'ADMIN', branch: 'Room 207', bio: 'Room 207 Executive Admin.', email: '', instagram: '', linkedin: '', github: '', passwordHash: hash }
+      ],
+      classes: [
+        { id: 'c1', day: 'Monday', time: '09:00 - 10:00', subject: 'Sample Lecture (Edit me)', faculty: 'Faculty Name', room: 'Block A - 101', type: 'Lecture' }
+      ],
+      assignments: [
+        { id: 'a1', subject: 'English Lab', title: 'List of 50 phrasal verbs with sentences', due: '', priority: 'Medium', assignedTo: 'ALL', status: 'Pending' }
+      ],
+      classrooms: [
+        { id: 'cr1', name: 'Main Academic Block', building: 'Academic Block A', floor: '1st Floor', subjects: 'Regular Lectures', mapsUrl: 'https://maps.google.com/?q=Academic+Block' }
+      ],
+      cleanRules: [
+        { id: 'cl1', frequency: 'Daily', text: 'Keep desks, beds, and walkways clear before sleeping.' },
+        { id: 'cl2', frequency: 'Daily', text: 'Empty room dustbin when 80% full.' },
+        { id: 'cl3', frequency: 'Weekly', text: 'Sunday full sweeping, mopping, and common-shelf wipe.' }
+      ],
+      roomRules: [
+        { id: 'rr1', level: 'Strict', text: 'Maintain quiet study hours after 11:00 PM (use headphones).' },
+        { id: 'rr2', level: 'Strict', text: 'No outside visitors without prior consent of roommates.' },
+        { id: 'rr3', level: 'Standard', text: 'Switch off lights, fans, and chargers when leaving.' }
+      ],
+      shifts: [
+        { id: 'sh1', day: 'Monday', task: 'Drinking Water Refill', who: 'ronak', status: 'Pending' },
+        { id: 'sh2', day: 'Tuesday', task: 'Sweeping & Dusting', who: 'adil', status: 'Pending' },
+        { id: 'sh3', day: 'Wednesday', task: 'Dustbin & Trash Duty', who: 'bakhtawar', status: 'Pending' },
+        { id: 'sh4', day: 'Thursday', task: 'Drinking Water Refill', who: 'saksham', status: 'Pending' },
+        { id: 'sh5', day: 'Friday', task: 'Common Desk & Floor Mop', who: 'laksh', status: 'Pending' },
+        { id: 'sh6', day: 'Saturday', task: 'Washroom & Weekly Check', who: 'shivam', status: 'Pending' }
+      ],
+      events: [
+        { id: 'ev1', title: 'Room 207 Weekly Sync Meeting', date: todayISO(), time: '21:30', location: 'Room 207', note: 'Review classes, duties, and deadlines.' }
+      ],
+      exams: [],
+      progress: ['ronak', 'adil', 'bakhtawar', 'saksham', 'laksh', 'shivam'].map(u => ({
+        username: u, pct: 60, hours: 2.5, note: 'Daily target active', date: todayISO()
+      })),
+      vault: [],
+      requests: [],
+      verifyCodes: ['R207-VERIFY-01'],
+      auditLogs: [
+        { id: 'log1', ts: Date.now(), actor: 'ronak', action: 'NEON_PORTAL_INIT', detail: 'Neon Red & Obsidian theme + Firebase live sync initialized.' }
+      ],
+      writeId: '',
+      updatedAt: Date.now()
+    };
+  }
+
+  async function normalizeState(raw) {
+    const def = await defaultState();
+    if (!raw || typeof raw !== 'object') return def;
+    const out = Object.assign({}, def, raw);
+    if (!Array.isArray(out.users) || !out.users.length) out.users = def.users;
+    for (const u of def.users) {
+      if (!out.users.some(x => x.username === u.username)) out.users.push(u);
+    }
+    if (!Array.isArray(out.verifyCodes) || !out.verifyCodes.length) out.verifyCodes = def.verifyCodes;
+    for (const k of ['classes', 'assignments', 'classrooms', 'cleanRules', 'roomRules', 'shifts', 'events', 'exams', 'progress', 'vault', 'requests', 'auditLogs']) {
+      if (!Array.isArray(out[k])) out[k] = [];
+    }
+    return out;
+  }
+
+  function addAudit(action, detail) {
+    state.auditLogs.unshift({
+      id: uid('log'),
+      ts: Date.now(),
+      actor: currentUser ? currentUser.username : 'system',
+      action,
+      detail: String(detail || '').slice(0, 220)
     });
-  }catch(e){setSync('error','Init Error');}
-}
-
-$('loginForm').onsubmit=(e)=>{
-  e.preventDefault();
-  const u=$('lu').value.trim().toLowerCase(), p=$('lp').value;
-  const found=state.users.find(x=>x.username===u);
-  if(!found||((found.password||DEF_PW)!==p)){
-    $('authErr').textContent='Invalid username or password. (Default: Room@207)';
-    $('authErr').classList.remove('hidden'); return;
+    if (state.auditLogs.length > 120) state.auditLogs.length = 120;
   }
-  $('authErr').classList.add('hidden');
-  user=found;
-  localStorage.setItem('room207_sess',u);
-  $('authView').classList.add('hidden');
-  $('appView').classList.remove('hidden');
-  render();
-};
-function logout(){user=null;localStorage.removeItem('room207_sess');$('appView').classList.add('hidden');$('authView').classList.remove('hidden');}
 
-function openModal(html){$('modalBox').innerHTML=html;$('modalBg').classList.remove('hidden');}
-function closeModal(){$('modalBg').classList.add('hidden');}
-$('modalBg').onclick=(e)=>{if(e.target===$('modalBg'))closeModal();};
+  async function saveState(action = '', detail = '') {
+    if (action) addAudit(action, detail);
+    state.updatedAt = Date.now();
+    state.writeId = `w_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    myWriteId = state.writeId;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
 
-function del(col,id){state[col]=state[col].filter(x=>x.id!==id);saveState();render();toast('Deleted & synced');}
-function toggle(col,id,a,b){const x=state[col].find(i=>i.id===id);if(x){x.status=x.status===a?b:a;saveState();render();}}
+    if (!db) { setSyncBadge('offline', 'Offline (Local)'); return false; }
+    try {
+      setSyncBadge('syncing', 'Syncing…');
+      await db.collection('room207').doc('portal_state').set(JSON.parse(JSON.stringify(state)));
+      setSyncBadge('synced', 'Live Synced');
+      return true;
+    } catch (err) {
+      setSyncBadge('error', err.code === 'permission-denied' ? 'Rules Blocked' : 'Sync Error', err.message || '');
+      toast(err.code === 'permission-denied'
+        ? 'Firestore Rules blocked write — check Test Mode expiry.'
+        : 'Saved locally; cloud sync failed.', 'err');
+      return false;
+    }
+  }
 
-function editMember(un){
-  const m=state.users.find(x=>x.username===un); if(!m) return;
-  openModal(`<h3 style="margin-bottom:12px">Edit ${esc(m.fullName)}</h3>
-    <form id="mf">
-      <div class="field"><label>Course / Branch</label><input class="input" name="course" value="${esc(m.course||'')}"/></div>
-      <div class="field"><label>Bio</label><textarea class="textarea" name="bio">${esc(m.bio||'')}</textarea></div>
-      <div class="field"><label>Social Link (URL)</label><input class="input" name="social" value="${esc(m.social||'')}" placeholder="https://instagram.com/..."/></div>
-      <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-g">Save &amp; Sync</button></div>
-    </form>`);
-  $('mf').onsubmit=(e)=>{e.preventDefault();const f=new FormData(e.target);m.course=f.get('course');m.bio=f.get('bio');m.social=f.get('social');saveState();closeModal();render();toast('Profile synced!');};
-}
-function addItem(col){
-  const cfg={
-    classes:[['day','Day','Monday'],['time','Time','10:00-11:00'],['subject','Subject',''],['room','Room','']],
-    assignments:[['subject','Subject',''],['title','Task / Topic',''],['due','Due Date','']],
-    rules:[['type','Type (Room/Cleanliness)','Room'],['text','Rule Text','']],
-    shifts:[['day','Day','Monday'],['task','Task / Duty',''],['who','Username','ronak']],
-    events:[['kind','Type (Meeting/Exam)','Exam'],['title','Title',''],['date','Date (YYYY-MM-DD)',''],['note','Note','']]
-  }[col];
-  openModal(`<h3 style="margin-bottom:12px">Add to ${esc(col)}</h3>
-    <form id="af">${cfg.map(([k,l,d])=>`<div class="field"><label>${l}</label><input class="input" name="${k}" value="${d}" required/></div>`).join('')}
-      <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-g">Add &amp; Sync</button></div>
-    </form>`);
-  $('af').onsubmit=(e)=>{
+  async function pullCloud() {
+    if (!db) return toast('Offline — turn off Brave Shields for this site.', 'err');
+    try {
+      setSyncBadge('syncing', 'Refreshing…');
+      const snap = await db.collection('room207').doc('portal_state').get();
+      if (snap.exists) {
+        state = await normalizeState(snap.data());
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+        if (currentUser) {
+          currentUser = state.users.find(x => x.username === currentUser.username) || currentUser;
+          render();
+        }
+        setSyncBadge('synced', 'Live Synced');
+        toast('Pulled latest live data from Firebase!');
+      } else {
+        await saveState('CLOUD_SEED', 'Auto-created room207/portal_state');
+      }
+    } catch (err) {
+      setSyncBadge('error', 'Sync Error', err.message || '');
+      toast('Cloud refresh failed: ' + (err.code || err.message), 'err');
+    }
+  }
+
+  function initFirebase() {
+    if (typeof firebase === 'undefined') { setSyncBadge('offline', 'Offline Mode'); return; }
+    try {
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+      db.collection('room207').doc('portal_state').onSnapshot(async (snap) => {
+        if (!snap.exists) { await saveState('CLOUD_SEED', 'Auto-created initial state.'); return; }
+        const data = snap.data();
+        setSyncBadge('synced', 'Live Synced');
+        if (data.writeId && data.writeId === myWriteId) return;
+        state = await normalizeState(data);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+        if (currentUser && $('modal-backdrop').classList.contains('hidden')) {
+          currentUser = state.users.find(x => x.username === currentUser.username) || currentUser;
+          render();
+        }
+      }, (err) => {
+        setSyncBadge('error', err.code === 'permission-denied' ? 'Rules Blocked' : 'Cloud Error', err.message || '');
+      });
+
+      db.collection('room207_avatars').onSnapshot((qs) => {
+        const next = {};
+        qs.forEach(doc => { next[doc.id] = doc.data(); });
+        avatars = next;
+        if (currentUser && $('modal-backdrop').classList.contains('hidden')) render();
+      }, () => {});
+    } catch (err) {
+      setSyncBadge('error', 'Init Error', err.message || '');
+    }
+  }
+
+  function compressImage(file, maxDim = 320, quality = 0.78) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onerror = () => reject(new Error('Could not read image.'));
+      r.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Invalid image file.'));
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL('image/jpeg', quality));
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(file);
+    });
+  }
+
+  async function saveAvatar(username, dataUrl) {
+    avatars[username] = { dataUrl, updatedAt: Date.now() };
+    if (!db) return toast('Offline: photo not uploaded to cloud.', 'err');
+    try {
+      setSyncBadge('syncing', 'Uploading Photo…');
+      await db.collection('room207_avatars').doc(username).set({ dataUrl, updatedAt: Date.now() });
+      setSyncBadge('synced', 'Live Synced');
+      toast('Photo synced across all devices!');
+    } catch (err) {
+      toast('Photo upload failed: ' + (err.code || err.message), 'err');
+    }
+  }
+
+  /* ==================== LOCKOUT & SESSION ==================== */
+  function getLock() { try { return JSON.parse(localStorage.getItem(LOCKOUT_KEY) || '{"c":0,"u":0}'); } catch (_) { return { c: 0, u: 0 }; } }
+  function setLock(o) { localStorage.setItem(LOCKOUT_KEY, JSON.stringify(o)); }
+  function checkLockTimer() {
+    if (lockInterval) clearInterval(lockInterval);
+    const tick = () => {
+      const left = Math.ceil((getLock().u - Date.now()) / 1000);
+      if (left > 0) {
+        $('lockout-banner').classList.remove('hidden');
+        $('lockout-timer').textContent = left;
+        $('login-submit-btn').disabled = true;
+      } else {
+        $('lockout-banner').classList.add('hidden');
+        $('login-submit-btn').disabled = false;
+        if (lockInterval) { clearInterval(lockInterval); lockInterval = null; }
+      }
+    };
+    tick();
+    if (getLock().u > Date.now()) lockInterval = setInterval(tick, 500);
+  }
+
+  setInterval(() => {
+    if (!currentUser) return;
+    const left = Math.max(0, Math.floor((idleDeadline - Date.now()) / 1000));
+    const el = $('session-timer');
+    if (el) el.textContent = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+    if (left <= 0) { logout(); toast('Session auto-locked after 30 min idle.', 'err'); }
+  }, 1000);
+
+  ['click', 'keydown', 'mousemove'].forEach(ev => document.addEventListener(ev, () => {
+    if (currentUser) idleDeadline = Date.now() + IDLE_MS;
+  }, { passive: true }));
+
+  /* ==================== GLOBAL UI HELPERS ==================== */
+  window.switchAuthTab = (t) => {
+    ['login', 'register', 'forgot'].forEach(x => {
+      $('tab-btn-' + x).className = x === t ? 'py-2 rounded-lg neon-btn font-bold' : 'py-2 rounded-lg text-zinc-400 hover:text-white transition';
+    });
+    $('login-form').classList.toggle('hidden', t !== 'login');
+    $('register-form').classList.toggle('hidden', t !== 'register');
+    $('forgot-panel').classList.toggle('hidden', t !== 'forgot');
+  };
+  window.quickFillLogin = (u, p) => {
+    $('login-username').value = u;
+    $('login-password').value = p;
+    $('login-error').classList.add('hidden');
+  };
+  window.updateStrengthMeter = (inId, barId, txtId) => {
+    const v = $(inId).value; let s = 0;
+    if (v.length >= 6) s++; if (/[A-Z]/.test(v)) s++; if (/\d/.test(v)) s++; if (/[^A-Za-z0-9]/.test(v)) s++;
+    $(barId).className = `h-full transition-all rounded-full ${['', 'bg-rose-500', 'bg-amber-500', 'bg-sky-400', 'bg-emerald-400'][s]}`;
+    $(barId).style.width = ['0%', '25%', '50%', '75%', '100%'][s];
+    $(txtId).textContent = ['Strength', 'Weak', 'Fair', 'Good', 'Strong'][s];
+  };
+  window.toggleSidebar = (open) => {
+    $('sidebar').classList.toggle('-translate-x-full', !open);
+    $('sidebar-overlay').classList.toggle('hidden', !open);
+  };
+  window.openModal = (title, html) => {
+    $('modal-title').textContent = title;
+    $('modal-body').innerHTML = html;
+    $('modal-backdrop').classList.remove('hidden');
+    $('modal-backdrop').classList.add('flex');
+  };
+  window.closeModal = () => {
+    $('modal-backdrop').classList.add('hidden');
+    $('modal-backdrop').classList.remove('flex');
+  };
+  window.logout = () => {
+    currentUser = null;
+    localStorage.removeItem(SESSION_KEY);
+    $('app-shell').classList.add('hidden');
+    $('auth-screen').classList.remove('hidden');
+    closeModal();
+  };
+  window.pullCloud = pullCloud;
+
+  /* ==================== COMMAND PALETTE ==================== */
+  function renderCmdList(q = '') {
+    const list = TABS.filter(t => t[2].toLowerCase().includes(q.toLowerCase()));
+    $('cmd-list').innerHTML = list.map(([id, ico, lbl]) => `
+      <button onclick="goTab('${id}');closeCmd()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-zinc-200 hover:bg-[#ff1744]/15 hover:text-white transition">
+        <span>${ico}</span><span>${esc(lbl)}</span>
+      </button>`).join('') || '<p class="text-xs text-zinc-500 p-3 text-center">No match found</p>';
+  }
+  window.openCmd = () => { $('cmd-backdrop').classList.remove('hidden'); $('cmd-backdrop').classList.add('flex'); $('cmd-input').value = ''; renderCmdList(); $('cmd-input').focus(); };
+  window.closeCmd = () => { $('cmd-backdrop').classList.add('hidden'); $('cmd-backdrop').classList.remove('flex'); };
+  $('cmd-input').oninput = (e) => renderCmdList(e.target.value);
+  $('cmd-backdrop').onclick = (e) => { if (e.target === $('cmd-backdrop')) closeCmd(); };
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && currentUser) { e.preventDefault(); openCmd(); }
+    if (e.key === 'Escape') { closeCmd(); closeModal(); }
+  });
+
+  /* ==================== AUTH HANDLERS ==================== */
+  $('login-form').onsubmit = async (e) => {
     e.preventDefault();
-    const o={id:uid(col[0]),status:'Pending'};
-    new FormData(e.target).forEach((v,k)=>o[k]=v);
-    state[col].unshift(o);saveState();closeModal();render();toast('Added & synced!');
+    if (getLock().u > Date.now()) return;
+    if (!state || !Array.isArray(state.users)) state = await defaultState();
+    const u = $('login-username').value.trim().toLowerCase();
+    const p = $('login-password').value;
+    const found = state.users.find(x => x.username === u);
+    const hash = await sha256(p);
+    const ok = found && ((found.passwordHash && found.passwordHash === hash) || (found.password && found.password === p));
+    if (!ok) {
+      const lk = getLock(); lk.c = (lk.c || 0) + 1;
+      if (lk.c >= 5) { lk.u = Date.now() + 30000; lk.c = 0; setLock(lk); checkLockTimer(); }
+      else setLock(lk);
+      $('login-error').textContent = 'Invalid username or password. (Default: Room@207)';
+      $('login-error').classList.remove('hidden');
+      return;
+    }
+    setLock({ c: 0, u: 0 });
+    $('login-error').classList.add('hidden');
+    currentUser = found;
+    idleDeadline = Date.now() + IDLE_MS;
+    localStorage.setItem(SESSION_KEY, u);
+    $('auth-screen').classList.add('hidden');
+    $('app-shell').classList.remove('hidden');
+    render();
+    toast(`Access granted — welcome ${found.fullName}!`);
   };
-}
-function editProg(un){
-  const p=state.progress.find(x=>x.username===un)||{username:un,pct:0,note:''};
-  openModal(`<h3 style="margin-bottom:12px">Log Progress (@${esc(un)})</h3>
-    <form id="pf">
-      <div class="field"><label>Percent (0-100)</label><input class="input" type="number" min="0" max="100" name="pct" value="${p.pct}" required/></div>
-      <div class="field"><label>Note</label><input class="input" name="note" value="${esc(p.note||'')}"/></div>
-      <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-g">Save</button></div>
-    </form>`);
-  $('pf').onsubmit=(e)=>{
-    e.preventDefault();const f=new FormData(e.target);
-    p.pct=Number(f.get('pct'));p.note=f.get('note');
-    if(!state.progress.includes(p))state.progress.push(p);
-    saveState();closeModal();render();toast('Progress synced!');
-  };
-}
 
-function render(){
-  $('nav').innerHTML=TABS.map(([id,l])=>`<button class="nav ${tab===id?'active':''}" onclick="tab='${id}';render()">${l}</button>`).join('');
-  $('pageTitle').textContent=TABS.find(x=>x[0]===tab)[1];
-  const c=$('content');
-  if(tab==='overview'){
-    c.innerHTML=`<div class="grid">${state.users.map(u=>`
-      <div class="card">
-        <div style="display:flex;gap:11px;align-items:center;margin-bottom:8px">
-          <div class="av">${esc(u.fullName.split(' ').slice(0,2).map(x=>x[0]).join(''))}</div>
-          <div><div style="font-weight:700">${esc(u.fullName)}</div><div class="m">@${esc(u.username)} · ${esc(u.course)}</div><span class="badge">${esc(u.title)}</span></div>
+  $('register-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const name = $('reg-name').value.trim();
+    const u = $('reg-username').value.trim().toLowerCase();
+    const code = $('reg-code').value.trim();
+    if (!state.verifyCodes.includes(code)) {
+      $('reg-error').textContent = 'Invalid Room 207 Verification Code.';
+      $('reg-error').classList.remove('hidden'); return;
+    }
+    if (state.users.some(x => x.username === u)) {
+      $('reg-error').textContent = 'Username already taken.';
+      $('reg-error').classList.remove('hidden'); return;
+    }
+    const hash = await sha256($('reg-password').value);
+    const nu = { username: u, fullName: name, title: 'Verified Member', role: 'MEMBER', branch: $('reg-branch').value.trim(), bio: 'Room 207 Member', email: $('reg-email').value.trim(), instagram: '', linkedin: '', github: '', passwordHash: hash };
+    state.users.push(nu);
+    await saveState('REGISTER', `New verified member @${u}`);
+    currentUser = nu;
+    localStorage.setItem(SESSION_KEY, u);
+    $('auth-screen').classList.add('hidden');
+    $('app-shell').classList.remove('hidden');
+    render();
+    toast('Account created & synced!');
+  };
+
+  $('forgot-panel').onsubmit = async (e) => {
+    e.preventDefault();
+    const u = $('rec-user').value.trim().toLowerCase();
+    const code = $('rec-code').value.trim();
+    const found = state.users.find(x => x.username === u);
+    if (!found || !state.verifyCodes.includes(code)) return toast('Invalid username or verification code.', 'err');
+    found.passwordHash = await sha256($('rec-new-pass').value);
+    delete found.password;
+    await saveState('PASSWORD_RESET', `Password updated for @${u}`);
+    toast('Password reset & live synced! Sign in now.');
+    switchAuthTab('login');
+  };
+
+  /* ==================== CRUD ACTIONS ==================== */
+  window.goTab = (id) => { activeTab = id; toggleSidebar(false); render(); };
+  window.delItem = async (col, id) => {
+    state[col] = state[col].filter(x => x.id !== id);
+    await saveState('DELETE_' + col.toUpperCase(), id);
+    render(); toast('Deleted & live synced.');
+  };
+  window.toggleStatus = async (col, id, a, b) => {
+    const x = state[col].find(i => i.id === id);
+    if (x) { x.status = x.status === a ? b : a; await saveState('UPDATE_' + col.toUpperCase(), `${id} -> ${x.status}`); render(); }
+  };
+  window.editMember = (un) => {
+    const m = state.users.find(x => x.username === un); if (!m) return;
+    openModal(`Edit Profile — ${m.fullName}`, `
+      <form id="mf" class="space-y-3">
+        <div><label class="block text-[10px] uppercase text-zinc-400 mb-1">Branch / Year</label><input name="branch" value="${esc(m.branch || '')}" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/></div>
+        <div><label class="block text-[10px] uppercase text-zinc-400 mb-1">Bio / Responsibility</label><textarea name="bio" class="w-full px-3 py-2 rounded-xl neon-input text-sm">${esc(m.bio || '')}</textarea></div>
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="block text-[10px] uppercase text-zinc-400 mb-1">Instagram URL</label><input name="instagram" value="${esc(m.instagram || '')}" placeholder="https://..." class="w-full px-3 py-2 rounded-xl neon-input text-xs"/></div>
+          <div><label class="block text-[10px] uppercase text-zinc-400 mb-1">GitHub URL</label><input name="github" value="${esc(m.github || '')}" placeholder="https://..." class="w-full px-3 py-2 rounded-xl neon-input text-xs"/></div>
         </div>
-        <p class="m" style="margin-bottom:8px">${esc(u.bio)}</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn btn-sm" onclick="editMember('${esc(u.username)}')">Edit</button>
-          ${u.social?`<a class="btn btn-sm" target="_blank" href="${esc(u.social)}">Social ↗</a>`:''}
+        <div><label class="block text-[10px] uppercase text-zinc-400 mb-1">LinkedIn URL</label><input name="linkedin" value="${esc(m.linkedin || '')}" placeholder="https://..." class="w-full px-3 py-2 rounded-xl neon-input text-xs"/></div>
+        <div><label class="block text-[10px] uppercase text-zinc-400 mb-1">Upload Photo (auto-compressed & synced)</label><input type="file" name="photo" accept="image/*" class="w-full px-3 py-2 rounded-xl neon-input text-xs"/></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-white/10 text-xs text-zinc-300">Cancel</button>
+          <button class="px-4 py-2 rounded-xl neon-btn text-xs font-bold">Save &amp; Sync</button>
         </div>
-      </div>`).join('')}</div>`;
-  } else if(tab==='classes'){
-    c.innerHTML=`<div class="row"><h3>Classes Timetable</h3><button class="btn btn-g btn-sm" onclick="addItem('classes')">+ Add Class</button></div>
-      <table><tr><th>Day</th><th>Time</th><th>Subject</th><th>Room</th><th></th></tr>
-      ${state.classes.map(x=>`<tr><td>${esc(x.day)}</td><td>${esc(x.time)}</td><td>${esc(x.subject)}</td><td>${esc(x.room)}</td><td><button class="btn btn-sm btn-d" onclick="del('classes','${x.id}')">✕</button></td></tr>`).join('')}</table>`;
-  } else if(tab==='assignments'){
-    c.innerHTML=`<div class="row"><h3>Assignments</h3><button class="btn btn-g btn-sm" onclick="addItem('assignments')">+ Add</button></div>
-      <table><tr><th>Subject</th><th>Task</th><th>Due</th><th>Status</th><th></th></tr>
-      ${state.assignments.map(x=>`<tr><td>${esc(x.subject)}</td><td>${esc(x.title)}</td><td>${esc(x.due||'TBD')}</td><td><span class="badge">${esc(x.status)}</span></td>
-      <td><button class="btn btn-sm" onclick="toggle('assignments','${x.id}','Pending','Done')">Toggle</button> <button class="btn btn-sm btn-d" onclick="del('assignments','${x.id}')">✕</button></td></tr>`).join('')}</table>`;
-  } else if(tab==='rules'){
-    c.innerHTML=`<div class="row"><h3>Room &amp; Cleanliness Rules</h3><button class="btn btn-g btn-sm" onclick="addItem('rules')">+ Add Rule</button></div>
-      <div class="grid">${state.rules.map(x=>`<div class="card"><div class="row" style="margin:0 0 6px"><span class="badge">${esc(x.type)}</span><button class="btn btn-sm btn-d" onclick="del('rules','${x.id}')">✕</button></div><div>${esc(x.text)}</div></div>`).join('')}</div>`;
-  } else if(tab==='shifts'){
-    c.innerHTML=`<div class="row"><h3>Weekly Work Shift Roster</h3><button class="btn btn-g btn-sm" onclick="addItem('shifts')">+ Add Shift</button></div>
-      <table><tr><th>Day</th><th>Duty</th><th>Member</th><th>Status</th><th></th></tr>
-      ${state.shifts.map(x=>`<tr><td>${esc(x.day)}</td><td>${esc(x.task)}</td><td>@${esc(x.who)}</td><td><span class="badge">${esc(x.status)}</span></td>
-      <td><button class="btn btn-sm" onclick="toggle('shifts','${x.id}','Pending','Done')">Toggle</button> <button class="btn btn-sm btn-d" onclick="del('shifts','${x.id}')">✕</button></td></tr>`).join('')}</table>`;
-  } else if(tab==='events'){
-    c.innerHTML=`<div class="row"><h3>Meetings &amp; Exam Dates</h3><button class="btn btn-g btn-sm" onclick="addItem('events')">+ Add</button></div>
-      <div class="grid">${state.events.map(x=>`<div class="card"><div class="row" style="margin:0 0 6px"><span class="badge">${esc(x.kind)}</span><button class="btn btn-sm btn-d" onclick="del('events','${x.id}')">✕</button></div><b>${esc(x.title)}</b><div class="m">${esc(x.date)}</div><p class="m">${esc(x.note)}</p></div>`).join('')}</div>`;
-  } else if(tab==='progress'){
-    c.innerHTML=`<div class="row"><h3>Daily Progress Comparison</h3><button class="btn btn-g btn-sm" onclick="editProg('${esc(user.username)}')">Log My Progress</button></div>
-      <div class="card">${state.users.map(u=>{const p=state.progress.find(x=>x.username===u.username)||{pct:0,note:''};return `<div style="margin-bottom:12px"><div class="row" style="margin:0"><b>${esc(u.fullName)}</b><span class="badge">${p.pct}%</span></div><div class="bar"><i style="width:${Math.min(100,p.pct)}%"></i></div><div class="m">${esc(p.note||'')}</div></div>`;}).join('')}</div>`;
+      </form>`);
+    $('mf').onsubmit = async (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      m.branch = f.get('branch'); m.bio = f.get('bio');
+      m.instagram = f.get('instagram'); m.github = f.get('github'); m.linkedin = f.get('linkedin');
+      const photo = f.get('photo');
+      if (photo && photo.size > 0) {
+        try { await saveAvatar(m.username, await compressImage(photo)); } catch (err) { toast(err.message, 'err'); }
+      }
+      await saveState('EDIT_PROFILE', `@${un}`);
+      closeModal(); render(); toast('Profile updated & synced!');
+    };
+  };
+  window.addModal = (col, fields) => {
+    openModal(`Add New Entry`, `
+      <form id="af" class="space-y-3">
+        ${fields.map(([k, l, d, t]) => `<div><label class="block text-[10px] uppercase text-zinc-400 mb-1">${l}</label><input name="${k}" type="${t || 'text'}" value="${esc(d || '')}" required class="w-full px-3 py-2 rounded-xl neon-input text-sm"/></div>`).join('')}
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-white/10 text-xs text-zinc-300">Cancel</button>
+          <button class="px-4 py-2 rounded-xl neon-btn text-xs font-bold">Add &amp; Sync</button>
+        </div>
+      </form>`);
+    $('af').onsubmit = async (e) => {
+      e.preventDefault();
+      const o = { id: uid(col[0]), status: 'Pending' };
+      new FormData(e.target).forEach((v, k) => o[k] = v);
+      state[col].unshift(o);
+      await saveState('ADD_' + col.toUpperCase(), o.title || o.subject || o.text || o.name || o.task || '');
+      closeModal(); render(); toast('Added & live synced!');
+    };
+  };
+  window.logProg = () => {
+    const p = state.progress.find(x => x.username === currentUser.username) || { username: currentUser.username, pct: 0, hours: 0, note: '' };
+    openModal('Log Daily Progress', `
+      <form id="pf" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-[10px] uppercase text-zinc-400 mb-1">Completion (%)</label><input name="pct" type="number" min="0" max="100" value="${p.pct}" required class="w-full px-3 py-2 rounded-xl neon-input text-sm"/></div>
+          <div><label class="block text-[10px] uppercase text-zinc-400 mb-1">Study Hours</label><input name="hours" type="number" step="0.5" min="0" max="24" value="${p.hours || 0}" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/></div>
+        </div>
+        <div><label class="block text-[10px] uppercase text-zinc-400 mb-1">Today's Note</label><input name="note" value="${esc(p.note || '')}" placeholder="Topics finished..." class="w-full px-3 py-2 rounded-xl neon-input text-sm"/></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-white/10 text-xs text-zinc-300">Cancel</button>
+          <button class="px-4 py-2 rounded-xl neon-btn text-xs font-bold">Save &amp; Sync</button>
+        </div>
+      </form>`);
+    $('pf').onsubmit = async (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      p.pct = Number(f.get('pct')); p.hours = Number(f.get('hours')); p.note = f.get('note'); p.date = todayISO();
+      if (!state.progress.includes(p)) state.progress.push(p);
+      await saveState('LOG_PROGRESS', `@${currentUser.username}: ${p.pct}%`);
+      closeModal(); render(); toast('Progress synced!');
+    };
+  };
+  window.genCode = async () => {
+    const code = 'R207-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+    state.verifyCodes.unshift(code);
+    await saveState('GEN_CODE', code);
+    render(); toast(`Generated ${code}`);
+  };
+  window.exportBackup = () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `room207-backup-${todayISO()}.json`; a.click(); URL.revokeObjectURL(a.href);
+  };
+  window.resetDefaults = async () => {
+    if (!isChief()) return;
+    if (!confirm('Reset ALL Room 207 Firestore data back to defaults?')) return;
+    state = await defaultState();
+    await saveState('RESET_ALL', 'Chief Admin reset portal');
+    currentUser = state.users.find(x => x.username === 'ronak');
+    render(); toast('Portal reset to defaults.');
+  };
+
+  /* ==================== RENDER ENGINE ==================== */
+  function renderAvatar(u, sizeCls = 'w-12 h-12') {
+    const av = avatars[u.username];
+    if (av && av.dataUrl) {
+      return `<img src="${esc(av.dataUrl)}" alt="${esc(u.fullName)}" class="${sizeCls} rounded-full object-cover border-2 border-[#ff1744]/60 shadow-[0_0_16px_rgba(255,23,68,0.35)] shrink-0"/>`;
+    }
+    return `<div class="${sizeCls} rounded-full bg-gradient-to-br from-[#ff1744] to-[#9b0020] text-white font-extrabold flex items-center justify-center border border-[#ff8fa3]/40 shadow-[0_0_16px_rgba(255,23,68,0.35)] shrink-0">${esc(initials(u.fullName))}</div>`;
   }
-}
 
-try{state=JSON.parse(localStorage.getItem(KEY))||defaultData();}catch(e){state=defaultData();}
-const sess=localStorage.getItem('room207_sess');
-if(sess){const u=state.users.find(x=>x.username===sess);if(u){user=u;$('authView').classList.add('hidden');$('appView').classList.remove('hidden');render();}}
-initFirebase();
+  function render() {
+    if (!currentUser || !state) return;
+    $('nav-list').innerHTML = TABS.map(([id, ico, lbl]) => `
+      <button onclick="goTab('${id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition ${
+        activeTab === id
+          ? 'bg-[#ff1744]/15 text-white border border-[#ff1744]/45 shadow-[0_0_16px_rgba(255,23,68,0.18)]'
+          : 'text-zinc-400 hover:bg-white/5 hover:text-white border border-transparent'
+      }">
+        <span>${ico}</span><span>${esc(lbl)}</span>
+      </button>`).join('');
+
+    $('page-title').textContent = (TABS.find(x => x[0] === activeTab) || TABS[0])[2];
+    const sbAv = avatars[currentUser.username];
+    $('sb-avatar').outerHTML = sbAv && sbAv.dataUrl
+      ? `<img id="sb-avatar" src="${esc(sbAv.dataUrl)}" class="w-9 h-9 rounded-full object-cover border border-[#ff1744]/60 shrink-0"/>`
+      : `<div id="sb-avatar" class="w-9 h-9 rounded-full bg-gradient-to-br from-[#ff1744] to-[#9b0020] text-white font-bold text-xs flex items-center justify-center shrink-0 border border-[#ff8fa3]/40">${esc(initials(currentUser.fullName))}</div>`;
+    $('sb-name').textContent = currentUser.fullName;
+    $('sb-role').textContent = currentUser.title;
+
+    const mc = $('main-content');
+    const bCls = 'px-3.5 py-2 rounded-xl neon-btn text-xs font-bold';
+
+    if (activeTab === 'overview') {
+      const td = todayName();
+      const todayCls = state.classes.filter(c => c.day === td).length;
+      const openAsg = state.assignments.filter(a => a.status !== 'Done' && a.status !== 'Completed').length;
+      const avgPct = Math.round(state.users.reduce((sum, u) => sum + ((state.progress.find(p => p.username === u.username) || {}).pct || 0), 0) / Math.max(1, state.users.length));
+      const upEx = state.exams.map(e => daysUntil(e.date)).filter(d => d !== null && d >= 0).sort((a, b) => a - b);
+
+      mc.innerHTML = `
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+          <div class="glass-card rounded-2xl p-4"><p class="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">Total Members</p><p class="text-2xl font-extrabold text-white mt-1 neon-text">${state.users.length}</p></div>
+          <div class="glass-card rounded-2xl p-4"><p class="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">Classes (${td.slice(0,3)})</p><p class="text-2xl font-extrabold text-[#ff4d6d] mt-1">${todayCls}</p></div>
+          <div class="glass-card rounded-2xl p-4"><p class="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">Open Tasks</p><p class="text-2xl font-extrabold text-white mt-1">${openAsg}</p></div>
+          <div class="glass-card rounded-2xl p-4"><p class="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">Avg Progress / Next Exam</p><p class="text-2xl font-extrabold text-[#ff4d6d] mt-1">${avgPct}% <span class="text-sm text-zinc-400 font-normal">/ ${upEx.length ? upEx[0] + 'd' : '—'}</span></p></div>
+        </div>
+        <div class="flex items-center justify-between mb-3"><h3 class="text-sm font-bold text-white uppercase tracking-wider">Room 207 Executive Squad</h3><span class="text-[11px] text-emerald-400 font-semibold">● Real-Time Firestore</span></div>
+        <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          ${state.users.map(u => `
+            <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col gap-3">
+              <div class="flex items-center gap-3.5">
+                ${renderAvatar(u)}
+                <div class="min-w-0">
+                  <h3 class="text-sm font-bold text-white truncate">${esc(u.fullName)}</h3>
+                  <p class="text-[11px] text-zinc-400 truncate">@${esc(u.username)} • ${esc(u.branch || 'Room 207')}</p>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-[#ff1744]/15 border border-[#ff1744]/35 text-[#ff8fa3] text-[10px] font-bold">${esc(u.title)}</span>
+                </div>
+              </div>
+              <p class="text-xs text-zinc-400">${esc(u.bio || 'Room 207 Member')}</p>
+              <div class="flex flex-wrap gap-2 mt-auto pt-1">
+                <button onclick="editMember('${esc(u.username)}')" class="px-3 py-1.5 rounded-lg border border-white/10 bg-white/5 hover:border-[#ff1744]/50 hover:text-white text-[11px] font-semibold transition">Edit &amp; Photo</button>
+                ${safeUrl(u.instagram) ? `<a target="_blank" href="${esc(safeUrl(u.instagram))}" class="px-2.5 py-1.5 rounded-lg bg-[#ff1744]/15 text-[#ff8fa3] text-[11px] font-semibold">IG ↗</a>` : ''}
+                ${safeUrl(u.github) ? `<a target="_blank" href="${esc(safeUrl(u.github))}" class="px-2.5 py-1.5 rounded-lg bg-white/10 text-white text-[11px] font-semibold">GH ↗</a>` : ''}
+                ${safeUrl(u.linkedin) ? `<a target="_blank" href="${esc(safeUrl(u.linkedin))}" class="px-2.5 py-1.5 rounded-lg bg-white/10 text-white text-[11px] font-semibold">IN ↗</a>` : ''}
+              </div>
+            </div>`).join('')}
+        </div>`;
+    } else if (activeTab === 'classes') {
+      const td = todayName();
+      mc.innerHTML = `<div class="flex justify-between items-center mb-4"><h3 class="font-bold text-white">Weekly Timetable</h3><button class="${bCls}" onclick="addModal('classes',[['day','Day','Monday'],['time','Time','10:00 - 11:00'],['subject','Subject',''],['faculty','Faculty',''],['room','Room','']])">+ Add Class</button></div>
+        <div class="glass-card rounded-2xl overflow-x-auto"><table class="w-full text-left text-xs"><thead class="text-zinc-400 border-b border-white/10 bg-white/[0.02]"><tr><th class="p-3.5">Day</th><th class="p-3.5">Time</th><th class="p-3.5">Subject</th><th class="p-3.5">Faculty</th><th class="p-3.5">Room</th><th class="p-3.5"></th></tr></thead>
+        <tbody>${state.classes.map(c => `<tr class="border-b border-white/5 ${c.day===td?'bg-[#ff1744]/10':''}"><td class="p-3.5 font-bold text-white">${esc(c.day)}</td><td class="p-3.5 text-[#ff8fa3]">${esc(c.time)}</td><td class="p-3.5">${esc(c.subject)}</td><td class="p-3.5 text-zinc-400">${esc(c.faculty||'—')}</td><td class="p-3.5">${esc(c.room||'—')}</td><td class="p-3.5 text-right"><button onclick="delItem('classes','${c.id}')" class="text-[#ff4d6d] hover:text-white">✕</button></td></tr>`).join('') || '<tr><td colspan="6" class="p-6 text-center text-zinc-500">No classes added yet.</td></tr>'}</tbody></table></div>`;
+    } else if (activeTab === 'assignments') {
+      mc.innerHTML = `<div class="flex justify-between items-center mb-4"><h3 class="font-bold text-white">Assignments Tracker</h3><button class="${bCls}" onclick="addModal('assignments',[['subject','Subject',''],['title','Task / Topic',''],['due','Due Date','','date'],['priority','Priority (High/Medium/Low)','Medium']])">+ Add Assignment</button></div>
+        <div class="glass-card rounded-2xl overflow-x-auto"><table class="w-full text-left text-xs"><thead class="text-zinc-400 border-b border-white/10 bg-white/[0.02]"><tr><th class="p-3.5">Subject</th><th class="p-3.5">Task</th><th class="p-3.5">Due</th><th class="p-3.5">Priority</th><th class="p-3.5">Status</th><th class="p-3.5"></th></tr></thead>
+        <tbody>${state.assignments.map(a => `<tr class="border-b border-white/5"><td class="p-3.5 font-bold text-white">${esc(a.subject)}</td><td class="p-3.5">${esc(a.title)}</td><td class="p-3.5 text-zinc-400">${esc(a.due||'TBD')}</td><td class="p-3.5"><span class="px-2 py-0.5 rounded bg-white/10 text-[10px]">${esc(a.priority||'Medium')}</span></td><td class="p-3.5"><span class="px-2 py-0.5 rounded bg-[#ff1744]/15 border border-[#ff1744]/35 text-[#ff8fa3] font-bold">${esc(a.status)}</span></td><td class="p-3.5 text-right whitespace-nowrap"><button onclick="toggleStatus('assignments','${a.id}','Pending','Done')" class="mr-3 text-emerald-400 font-semibold">Toggle</button><button onclick="delItem('assignments','${a.id}')" class="text-[#ff4d6d]">✕</button></td></tr>`).join('') || '<tr><td colspan="6" class="p-6 text-center text-zinc-500">No assignments yet.</td></tr>'}</tbody></table></div>`;
+    } else if (activeTab === 'classrooms') {
+      mc.innerHTML = `<div class="flex justify-between items-center mb-4"><h3 class="font-bold text-white">Classrooms &amp; Google Maps</h3><button class="${bCls}" onclick="addModal('classrooms',[['name','Room / Lab Name',''],['building','Building',''],['mapsUrl','Google Maps URL','https://maps.google.com']])">+ Add Classroom</button></div>
+        <div class="grid sm:grid-cols-2 gap-4">${state.classrooms.map(c => `<div class="glass-card glass-card-hover rounded-2xl p-5"><div class="flex justify-between items-start"><b class="text-white">${esc(c.name)}</b><button onclick="delItem('classrooms','${c.id}')" class="text-[#ff4d6d] text-xs">✕</button></div><p class="text-xs text-zinc-400 mt-1 mb-4">${esc(c.building)} ${c.floor?'• '+esc(c.floor):''}</p><a target="_blank" href="${esc(safeUrl(c.mapsUrl)||'https://maps.google.com')}" class="${bCls} inline-block">Open in Maps ↗</a></div>`).join('')}</div>`;
+    } else if (activeTab === 'cleanliness' || activeTab === 'rules') {
+      const col = activeTab === 'cleanliness' ? 'cleanRules' : 'roomRules';
+      mc.innerHTML = `<div class="flex justify-between items-center mb-4"><h3 class="font-bold text-white">${activeTab==='cleanliness'?'Cleanliness':'Room 207'} Rules</h3><button class="${bCls}" onclick="addModal('${col}',[['text','Rule Description','']])">+ Add Rule</button></div>
+        <div class="space-y-3">${state[col].map((r, i) => `<div class="glass-card rounded-xl p-4 flex justify-between items-center gap-3 text-xs"><span><b class="text-[#ff4d6d] mr-2">#${i+1}</b>${esc(r.text)}</span><button onclick="delItem('${col}','${r.id}')" class="text-[#ff4d6d]">✕</button></div>`).join('')}</div>`;
+    } else if (activeTab === 'shifts') {
+      mc.innerHTML = `<div class="flex justify-between items-center mb-4"><h3 class="font-bold text-white">Weekly Work Shift Roster</h3><button class="${bCls}" onclick="addModal('shifts',[['day','Day','Monday'],['task','Duty / Task',''],['who','Username','ronak']])">+ Add Shift</button></div>
+        <div class="glass-card rounded-2xl overflow-x-auto"><table class="w-full text-left text-xs"><thead class="text-zinc-400 border-b border-white/10 bg-white/[0.02]"><tr><th class="p-3.5">Day</th><th class="p-3.5">Duty</th><th class="p-3.5">Member</th><th class="p-3.5">Status</th><th class="p-3.5"></th></tr></thead>
+        <tbody>${state.shifts.map(s => `<tr class="border-b border-white/5"><td class="p-3.5 font-bold text-white">${esc(s.day)}</td><td class="p-3.5">${esc(s.task)}</td><td class="p-3.5 text-[#ff8fa3]">@${esc(s.who)}</td><td class="p-3.5"><span class="px-2 py-0.5 rounded ${s.status==='Done'?'bg-emerald-500/15 text-emerald-300':'bg-[#ff1744]/15 text-[#ff8fa3]'} font-bold">${esc(s.status)}</span></td><td class="p-3.5 text-right whitespace-nowrap"><button onclick="toggleStatus('shifts','${s.id}','Pending','Done')" class="mr-3 text-emerald-400 font-semibold">Toggle</button><button onclick="delItem('shifts','${s.id}')" class="text-[#ff4d6d]">✕</button></td></tr>`).join('')}</tbody></table></div>`;
+    } else if (activeTab === 'events' || activeTab === 'exams') {
+      const label = activeTab === 'events' ? 'Meetings & Important Dates' : 'Exam Dates Countdown';
+      mc.innerHTML = `<div class="flex justify-between items-center mb-4"><h3 class="font-bold text-white">${label}</h3><button class="${bCls}" onclick="addModal('${activeTab}',[['title','Title / Subject',''],['date','Date','','date'],['note','Details / Syllabus','']])">+ Add</button></div>
+        <div class="grid sm:grid-cols-2 gap-4">${state[activeTab].map(x => {
+          const d = daysUntil(x.date);
+          const badge = d === null ? 'TBD' : (d < 0 ? 'Past' : (d === 0 ? 'TODAY!' : `${d}d left`));
+          return `<div class="glass-card glass-card-hover rounded-2xl p-5"><div class="flex justify-between items-start gap-2"><b class="text-white">${esc(x.title)}</b><span class="px-2 py-0.5 rounded bg-[#ff1744]/20 border border-[#ff1744]/40 text-[#ff8fa3] text-[10px] font-bold whitespace-nowrap">${badge}</span></div><p class="text-[11px] text-[#ff4d6d] mt-1">${esc(x.date||'TBD')}</p><p class="text-xs text-zinc-400 mt-1 mb-3">${esc(x.note||'')}</p><button onclick="delItem('${activeTab}','${x.id}')" class="text-xs text-rose-400 hover:underline">Delete</button></div>`;
+        }).join('') || '<p class="text-xs text-zinc-500">Nothing scheduled yet.</p>'}</div>`;
+    } else if (activeTab === 'progress') {
+      mc.innerHTML = `<div class="flex justify-between items-center mb-4"><h3 class="font-bold text-white">Daily Progress Comparison</h3><button class="${bCls}" onclick="logProg()">Log My Progress</button></div>
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          ${state.users.map(u => {
+            const p = state.progress.find(x => x.username === u.username) || { pct: 0, hours: 0, note: '' };
+            return `<div><div class="flex justify-between text-xs mb-1.5"><b class="text-white">${esc(u.fullName)}</b><span class="text-[#ff4d6d] font-bold">${p.pct}% <span class="text-zinc-500 font-normal">(${p.hours||0}h)</span></span></div>
+              <div class="h-2.5 rounded-full bg-black/80 border border-white/5 overflow-hidden"><div class="h-full bg-gradient-to-r from-[#9b0020] via-[#ff1744] to-[#ff758f] shadow-[0_0_12px_rgba(255,23,68,0.6)] transition-all duration-300" style="width:${Math.min(100,p.pct)}%"></div></div>
+              <p class="text-[11px] text-zinc-400 mt-1">${esc(p.note||'')}</p></div>`;
+          }).join('')}
+        </div>`;
+    } else if (activeTab === 'vault') {
+      mc.innerHTML = `<div class="flex justify-between items-center mb-4"><h3 class="font-bold text-white">Academic Vault (Notes &amp; Links)</h3><button class="${bCls}" onclick="addModal('vault',[['title','Document Title',''],['subject','Subject',''],['url','Drive / File URL','https://']])">+ Add Note Link</button></div>
+        <div class="grid sm:grid-cols-2 gap-4">${state.vault.map(v => `<div class="glass-card glass-card-hover rounded-2xl p-5"><div class="flex justify-between"><b class="text-white">${esc(v.title)}</b><button onclick="delItem('vault','${v.id}')" class="text-[#ff4d6d] text-xs">✕</button></div><p class="text-xs text-zinc-400 mt-1 mb-4">${esc(v.subject)}</p><a target="_blank" href="${esc(safeUrl(v.url)||'#')}" class="${bCls} inline-block">Open Resource ↗</a></div>`).join('') || '<p class="text-xs text-zinc-500">No vault notes added yet.</p>'}</div>`;
+    } else if (activeTab === 'requests') {
+      mc.innerHTML = `<div class="flex justify-between items-center mb-4"><h3 class="font-bold text-white">Resource Requests &amp; Approvals</h3><button class="${bCls}" onclick="addModal('requests',[['title','Request Title',''],['note','Reason / Detail','']])">+ New Request</button></div>
+        <div class="space-y-3">${state.requests.map(r => `<div class="glass-card rounded-2xl p-4 flex justify-between items-center gap-3 text-xs"><div><b class="text-white">${esc(r.title)}</b><p class="text-zinc-400 mt-0.5">${esc(r.note)}</p></div><div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded bg-[#ff1744]/15 text-[#ff8fa3] font-bold">${esc(r.status)}</span><button onclick="toggleStatus('requests','${r.id}','Pending','Approved')" class="text-emerald-400 font-semibold">Approve</button><button onclick="delItem('requests','${r.id}')" class="text-[#ff4d6d]">✕</button></div></div>`).join('') || '<p class="text-xs text-zinc-500">No requests yet.</p>'}</div>`;
+    } else if (activeTab === 'admin') {
+      mc.innerHTML = `
+        <div class="grid md:grid-cols-2 gap-4 mb-5">
+          <div class="glass-card rounded-2xl p-5 text-xs space-y-2.5">
+            <h3 class="font-bold text-sm text-white">Firebase Cloud Diagnostics</h3>
+            <p class="text-zinc-400">Project: <code class="text-[#ff4d6d]">${firebaseConfig.projectId}</code><br/>Document: <code>room207/portal_state</code><br/>Status: <strong class="text-white">${esc(lastSyncInfo.text)}</strong></p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button class="${bCls}" onclick="pullCloud()">Force Pull</button>
+              <button class="px-3.5 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-semibold" onclick="exportBackup()">Export JSON</button>
+              ${isChief() ? `<button class="px-3.5 py-2 rounded-xl border border-rose-500/40 bg-rose-500/15 text-rose-300 text-xs font-semibold" onclick="resetDefaults()">Reset Defaults</button>` : ''}
+            </div>
+          </div>
+          <div class="glass-card rounded-2xl p-5 text-xs space-y-2.5">
+            <div class="flex justify-between items-center"><h3 class="font-bold text-sm text-white">Room Verification Codes</h3><button class="${bCls}" onclick="genCode()">+ Generate</button></div>
+            <div class="flex flex-wrap gap-2">${state.verifyCodes.map(c => `<code class="px-2.5 py-1 rounded-lg bg-black/60 border border-[#ff1744]/35 text-[#ff8fa3]">${esc(c)}</code>`).join('')}</div>
+          </div>
+        </div>
+        <div class="glass-card rounded-2xl overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="text-zinc-400 border-b border-white/10 bg-white/[0.02]"><tr><th class="p-3.5">Time</th><th class="p-3.5">Actor</th><th class="p-3.5">Action</th><th class="p-3.5">Details</th></tr></thead>
+            <tbody>${state.auditLogs.slice(0, 30).map(l => `<tr class="border-b border-white/5"><td class="p-3.5 text-zinc-400 whitespace-nowrap">${new Date(l.ts).toLocaleString('en-IN')}</td><td class="p-3.5">@${esc(l.actor)}</td><td class="p-3.5 text-[#ff4d6d] font-semibold">${esc(l.action)}</td><td class="p-3.5">${esc(l.detail)}</td></tr>`).join('')}</tbody>
+          </table>
+        </div>`;
+    }
+  }
+
+  /* ==================== BOOT ==================== */
+  (async function boot() {
+    checkLockTimer();
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      state = await normalizeState(raw);
+    } catch (_) {
+      state = await defaultState();
+    }
+    const sess = localStorage.getItem(SESSION_KEY);
+    if (sess) {
+      const u = state.users.find(x => x.username === sess);
+      if (u) {
+        currentUser = u;
+        $('auth-screen').classList.add('hidden');
+        $('app-shell').classList.remove('hidden');
+        render();
+      }
+    }
+    initFirebase();
+  })();
+})();
 </script>
 </body>
 </html>
+'''
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+lines = html_content.splitlines()
+print(f"Created index.html successfully: {len(lines)} lines, {len(html_content)} bytes")
