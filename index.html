@@ -1,0 +1,2047 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Room 207 — Community & Executive Portal</title>
+  <link rel="icon" href="data:," />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Firebase v10 Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif']
+          },
+          colors: {
+            obsidian: '#050507',
+            elevated: '#0c0c10',
+            neonred: {
+              400: '#ff4d6d',
+              500: '#ff1744',
+              600: '#d50032'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-void: #050507;
+      --bg-card: rgba(14, 14, 20, 0.88);
+      --border-dim: rgba(255, 23, 68, 0.18);
+      --border-bright: rgba(255, 23, 68, 0.55);
+      --neon-red: #ff1744;
+      --neon-crimson: #ff4d6d;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(255, 23, 68, 0.13), transparent 36%),
+        radial-gradient(circle at 88% 90%, rgba(213, 0, 50, 0.15), transparent 40%),
+        linear-gradient(rgba(255, 23, 68, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 23, 68, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 42px 42px, 42px 42px;
+      color: #f4f4f6;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, h4, .font-display { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+
+    .glass-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    .glass-card-hover:hover {
+      border-color: var(--border-bright);
+      box-shadow: 0 18px 44px -16px rgba(0, 0, 0, 0.9), 0 0 22px rgba(255, 23, 68, 0.18);
+      transform: translateY(-2px);
+    }
+
+    .neon-btn {
+      background: linear-gradient(135deg, #ff1744 0%, #d50032 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 77, 109, 0.5);
+      box-shadow: 0 6px 24px rgba(255, 23, 68, 0.35);
+      transition: all 0.18s ease;
+    }
+    .neon-btn:hover {
+      background: linear-gradient(135deg, #ff335c 0%, #ff1744 100%);
+      box-shadow: 0 8px 30px rgba(255, 23, 68, 0.55);
+      transform: translateY(-1px);
+    }
+    .neon-btn:active { transform: translateY(0); }
+    .neon-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .neon-text { text-shadow: 0 0 14px rgba(255, 23, 68, 0.55); }
+
+    .neon-input {
+      background: rgba(5, 5, 8, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .neon-input:focus {
+      outline: none;
+      border-color: #ff1744;
+      box-shadow: 0 0 0 3px rgba(255, 23, 68, 0.22);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #050507; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 23, 68, 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #ff1744; }
+
+    .sync-pill.synced {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.2);
+    }
+    .sync-pill.syncing {
+      background: rgba(255, 23, 68, 0.12);
+      border-color: rgba(255, 23, 68, 0.45);
+      color: #ff8fa3;
+    }
+    .sync-pill.error, .sync-pill.offline {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: rgba(244, 63, 94, 0.55);
+      color: #fda4af;
+    }
+
+    .fade-in { animation: fadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pulse-dot { animation: pulseDot 2s infinite; }
+    @keyframes pulseDot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 23, 68, 0.65); }
+      50% { box-shadow: 0 0 0 6px rgba(255, 23, 68, 0); }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#ff1744] selection:text-white">
+
+  <!-- TOASTS -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[80] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- MODAL -->
+  <div id="modal-backdrop" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[60] hidden items-center justify-center p-4">
+    <div id="modal-card" class="glass-card rounded-2xl max-w-lg w-full overflow-hidden fade-in border border-[#ff1744]/35 shadow-[0_0_50px_rgba(255,23,68,0.18)]">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#ff1744]/[0.06]">
+        <h3 id="modal-title" class="text-base font-bold text-white tracking-wide truncate pr-3">Modal</h3>
+        <button onclick="closeModal()" class="text-zinc-400 hover:text-[#ff4d6d] p-1.5 rounded-xl transition shrink-0" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 max-h-[82vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN PDF VIEWER MODAL -->
+  <div id="pdf-backdrop" class="fixed inset-0 bg-black/90 backdrop-blur-md z-[70] hidden flex-col p-3 sm:p-5">
+    <div class="glass-card rounded-2xl flex-1 flex flex-col overflow-hidden border border-[#ff1744]/40 max-w-6xl w-full mx-auto">
+      <div class="px-4 py-3 border-b border-white/10 bg-[#ff1744]/[0.08] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-lg">📄</span>
+          <h3 id="pdf-viewer-title" class="text-xs sm:text-sm font-bold text-white truncate">PDF Viewer</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <a id="pdf-newtab-btn" href="#" target="_blank" class="px-3 py-1.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-semibold text-zinc-200">New Tab ↗</a>
+          <a id="pdf-download-btn" href="#" download="document.pdf" class="px-3 py-1.5 rounded-xl neon-btn text-xs font-bold">⬇ Download</a>
+          <button onclick="closePdfViewer()" class="px-2.5 py-1.5 rounded-xl border border-white/10 text-zinc-400 hover:text-white text-xs font-bold">✕</button>
+        </div>
+      </div>
+      <div id="pdf-viewer-body" class="flex-1 bg-[#0b0b10] relative flex items-center justify-center">
+        <iframe id="pdf-frame" class="w-full h-full border-0" title="PDF Preview"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMMAND PALETTE (CTRL+K) -->
+  <div id="cmd-backdrop" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[65] hidden items-start justify-center pt-20 p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full overflow-hidden border border-[#ff1744]/40 shadow-[0_0_40px_rgba(255,23,68,0.22)]">
+      <div class="flex items-center gap-3 px-4 py-3 border-b border-white/10">
+        <svg class="w-4 h-4 text-[#ff4d6d]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+        <input id="cmd-input" type="text" placeholder="Jump to any module (e.g. Community, Vault, Admin)..." class="w-full bg-transparent text-sm text-white placeholder-zinc-500 outline-none" />
+        <kbd class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-zinc-400">ESC</kbd>
+      </div>
+      <div id="cmd-list" class="max-h-72 overflow-y-auto p-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== AUTHENTICATION GATE ==================== -->
+  <section id="auth-screen" class="min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden">
+    <div class="pointer-events-none absolute -top-36 -left-36 w-[28rem] h-[28rem] rounded-full bg-[#ff1744]/15 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-36 -right-36 w-[28rem] h-[28rem] rounded-full bg-[#d50032]/18 blur-3xl"></div>
+
+    <div class="w-full max-w-md glass-card rounded-3xl overflow-hidden relative z-10 fade-in border border-[#ff1744]/30 shadow-[0_0_60px_rgba(255,23,68,0.16)]">
+      <!-- Brand Header -->
+      <div class="px-8 pt-8 pb-6 text-center border-b border-white/10 bg-gradient-to-b from-[#ff1744]/[0.12] to-transparent">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-[#ff1744] to-[#9b0020] text-white shadow-[0_0_32px_rgba(255,23,68,0.55)] mb-3.5 border border-[#ff8fa3]/40">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01"/>
+          </svg>
+        </div>
+        <h1 class="text-3xl font-extrabold text-white tracking-wider neon-text">ROOM 207</h1>
+        <p class="text-xs text-zinc-400 mt-1 tracking-wide uppercase">Community &amp; Executive Academic Portal</p>
+        <div class="mt-3.5 flex flex-wrap items-center justify-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ff1744]/15 border border-[#ff1744]/40 text-[11px] font-semibold text-[#ff8fa3]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#ff1744] pulse-dot"></span>
+            Chief Admin: Mohammad Ronak Mansoori
+          </span>
+          <span id="auth-sync-badge" class="sync-pill syncing inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold">
+            <span class="w-1.5 h-1.5 rounded-full bg-current"></span>Connecting Cloud…
+          </span>
+        </div>
+      </div>
+
+      <!-- Auth Tabs -->
+      <div class="grid grid-cols-2 p-1.5 mx-6 mt-5 rounded-xl bg-black/70 border border-white/10 text-xs font-semibold">
+        <button type="button" id="tab-btn-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg neon-btn font-bold">Sign In</button>
+        <button type="button" id="tab-btn-register" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-zinc-400 hover:text-white transition">Register</button>
+      </div>
+
+      <div class="p-6 sm:p-7">
+        <!-- 1. SIGN IN -->
+        <form id="login-form" class="space-y-4">
+          <div id="lockout-banner" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-300 font-medium text-center">
+            Too many failed attempts. Locked for <strong id="lockout-timer">30</strong>s.
+          </div>
+          <div>
+            <label for="login-username" class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Username</label>
+            <input id="login-username" type="text" required autocomplete="username" placeholder="Enter your username" class="w-full px-4 py-2.5 rounded-xl neon-input text-sm" />
+          </div>
+          <div>
+            <label for="login-password" class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Personal Password</label>
+            <input id="login-password" type="password" required autocomplete="current-password" placeholder="Enter your unique password" class="w-full px-4 py-2.5 rounded-xl neon-input text-sm" />
+          </div>
+          <p id="login-error" class="text-xs font-semibold text-[#ff4d6d] hidden"></p>
+          <button id="login-submit-btn" type="submit" class="w-full py-3 px-4 rounded-xl neon-btn font-bold text-sm flex items-center justify-center gap-2">
+            <span>Authenticate &amp; Enter</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </button>
+
+          <div class="pt-4 mt-4 border-t border-white/10 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Quick-Select Username</span>
+              <span class="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Individual SHA-256 Passwords
+              </span>
+            </div>
+            <select id="admin-quick-select" onchange="if(this.value) quickFillUser(this.value)" class="w-full px-3 py-2 rounded-xl neon-input text-xs text-zinc-200">
+              <option value="">— Select Admin Username (Password Required) —</option>
+              <option value="ronak">1. ronak — Mohammad Ronak Mansoori (Chief Admin)</option>
+              <option value="adil">2. adil — Adil Hussain Batt (1st Admin)</option>
+              <option value="bakhtawar">3. bakhtawar — Bakhtawar Quyoom (2nd Admin)</option>
+              <option value="saksham">4. saksham — Saksham Varma (3rd Admin)</option>
+              <option value="laksh">5. laksh — Laksh Raina (4th Admin)</option>
+              <option value="shivam">6. shivam — Shivam Meena (5th Admin)</option>
+            </select>
+            <div class="flex items-center justify-between text-[11px] text-zinc-400">
+              <span>Want to change username/password?</span>
+              <a href="credentials.html" class="text-[#ff4d6d] hover:underline font-semibold">Credentials Manager ↗</a>
+            </div>
+          </div>
+        </form>
+
+        <!-- 2. SIMPLE REGISTER (ADMIN / CHIEF ADMIN APPROVAL REQUIRED) -->
+        <form id="register-form" class="space-y-3.5 hidden">
+          <div class="p-3 rounded-xl bg-[#ff1744]/10 border border-[#ff1744]/35 text-[11px] text-[#ffb3c1]">
+            <strong>Approval Required:</strong> Register below — your account will stay <strong>Waiting for Approval</strong> until approved by an Admin or Chief Admin.
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <input id="reg-name" type="text" required placeholder="Full Name" class="px-3 py-2 rounded-xl neon-input text-sm" />
+            <input id="reg-username" type="text" required placeholder="Username" class="px-3 py-2 rounded-xl neon-input text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <input id="reg-email" type="email" required placeholder="Email" class="px-3 py-2 rounded-xl neon-input text-sm" />
+            <input id="reg-branch" type="text" required placeholder="Branch / Sem" class="px-3 py-2 rounded-xl neon-input text-sm" />
+          </div>
+          <input id="reg-reason" type="text" placeholder="Room / Batch info (Optional)" class="w-full px-3 py-2 rounded-xl neon-input text-sm" />
+          <div>
+            <input id="reg-password" type="password" required minlength="6" oninput="updateStrengthMeter('reg-password','reg-bar','reg-txt')" placeholder="Create Password (min 6 chars)" class="w-full px-3 py-2 rounded-xl neon-input text-sm" />
+            <div class="mt-1.5 flex items-center gap-2">
+              <div class="flex-1 h-1.5 rounded-full bg-zinc-900 overflow-hidden"><div id="reg-bar" class="h-full w-0 transition-all rounded-full"></div></div>
+              <span id="reg-txt" class="text-[10px] text-zinc-400">Strength</span>
+            </div>
+          </div>
+          <p id="reg-error" class="text-xs font-semibold text-[#ff4d6d] hidden"></p>
+          <div id="reg-success" class="hidden p-4 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-center space-y-1">
+            <p class="text-sm font-extrabold text-amber-300">⏳ Waiting for Approval</p>
+            <p id="reg-success-detail" class="text-[11px] text-zinc-200"></p>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl neon-btn font-bold text-sm">Register</button>
+        </form>
+      </div>
+    </div>
+
+    <p class="mt-6 text-xs text-zinc-500 text-center relative z-10">
+      Room 207 Community &amp; Executive Portal &bull; <span class="text-[#ff4d6d] font-semibold">Chief Admin: Mohammad Ronak Mansoori</span>
+    </p>
+  </section>
+
+  <!-- ==================== MAIN PORTAL APPLICATION ==================== -->
+  <div id="app-shell" class="hidden min-h-screen flex">
+    <div id="sidebar-overlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-[#08080c]/95 backdrop-blur-xl text-zinc-200 flex flex-col border-r border-[#ff1744]/20 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
+      <div class="h-16 px-5 flex items-center justify-between border-b border-white/10 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#ff1744] to-[#9b0020] flex items-center justify-center text-white font-bold shadow-[0_0_20px_rgba(255,23,68,0.45)]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
+          </div>
+          <div>
+            <h2 class="text-sm font-extrabold text-white tracking-wider leading-none neon-text">ROOM 207</h2>
+            <p class="text-[10px] text-[#ff4d6d] font-semibold tracking-widest uppercase mt-1">Community HQ</p>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden text-zinc-400 hover:text-white p-1">✕</button>
+      </div>
+
+      <div class="px-3 pt-3">
+        <button onclick="openCmd()" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-black/60 border border-white/10 hover:border-[#ff1744]/40 text-xs text-zinc-400 transition">
+          <span class="flex items-center gap-2">🔍 Quick Jump…</span>
+          <kbd class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-zinc-300">Ctrl K</kbd>
+        </button>
+      </div>
+
+      <nav id="nav-list" class="flex-1 overflow-y-auto p-3 space-y-1"></nav>
+
+      <div class="p-4 border-t border-white/10 bg-black/40">
+        <div class="flex items-center gap-3 mb-3">
+          <div id="sb-avatar" class="w-9 h-9 rounded-full bg-gradient-to-br from-[#ff1744] to-[#9b0020] text-white font-bold text-xs flex items-center justify-center shrink-0 border border-[#ff8fa3]/40">R</div>
+          <div class="min-w-0">
+            <p id="sb-name" class="text-xs font-bold text-white truncate">—</p>
+            <p id="sb-role" class="text-[10px] text-[#ff4d6d] font-semibold truncate">—</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="goTab('credentials')" class="py-2 rounded-xl border border-white/10 bg-white/5 hover:border-[#ff1744]/40 text-zinc-200 text-[11px] font-semibold transition">🔑 Login ID</button>
+          <button onclick="logout()" class="py-2 rounded-xl bg-[#ff1744]/15 hover:bg-[#ff1744]/30 border border-[#ff1744]/40 text-[#ff8fa3] text-[11px] font-semibold transition">Sign Out</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="h-16 px-4 sm:px-6 border-b border-[#ff1744]/15 bg-[#050507]/85 backdrop-blur-xl sticky top-0 z-20 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl border border-white/10 text-zinc-300 hover:border-[#ff1744]/50 hover:text-white">☰</button>
+          <h2 id="page-title" class="text-base sm:text-lg font-bold text-white truncate">Overview &amp; Members</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="top-sync-badge" class="sync-pill syncing inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold whitespace-nowrap">
+            <span class="w-1.5 h-1.5 rounded-full bg-current"></span>Connecting…
+          </span>
+          <span id="session-timer" class="hidden sm:inline-flex px-2.5 py-1 rounded-full border border-white/10 bg-white/5 text-[11px] font-mono text-zinc-400" title="Auto-lock idle timer">30:00</span>
+          <button onclick="pullCloud()" class="px-3 py-1.5 rounded-xl border border-[#ff1744]/30 bg-[#ff1744]/10 hover:bg-[#ff1744]/25 text-[#ff8fa3] text-xs font-semibold transition">⟳ Sync</button>
+        </div>
+      </header>
+
+      <main id="main-content" class="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto fade-in"></main>
+
+      <footer class="px-6 py-4 border-t border-white/5 text-center text-[11px] text-zinc-500">
+        Room 207 Community &amp; Executive Portal &bull; Live Synced via Firebase (<code class="text-[#ff4d6d]">room-207-portal</code>) &bull; Chief Admin: <strong class="text-zinc-300">Mohammad Ronak Mansoori</strong>
+      </footer>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==================== FIREBASE CONFIG ==================== */
+  const firebaseConfig = {
+    apiKey: "AIzaSyCLctBom9E6PhZV-sYn0gTVlP7HeH1Omow",
+    authDomain: "room-207-portal.firebaseapp.com",
+    projectId: "room-207-portal",
+    storageBucket: "room-207-portal.firebasestorage.app",
+    messagingSenderId: "107538137909",
+    appId: "1:107538137909:web:acc932fb58a8983362827c"
+  };
+
+  const STORAGE_KEY = 'room207_community_portal_v5';
+  const SESSION_KEY = 'room207_community_sess_v5';
+  const LOCKOUT_KEY = 'room207_community_lock_v5';
+  const IDLE_MS = 30 * 60 * 1000;
+  const MAX_PDF_BYTES = 200 * 1024 * 1024; // 200 MB max per PDF via Firebase Storage
+  const FIRESTORE_FALLBACK_MAX = 10 * 1024 * 1024; // 10 MB auto-fallback if Storage not enabled
+  const CHUNK_CHARS = 600000;            // ~600 KB per Firestore doc (well under 1 MiB limit)
+  const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+  const ADMIN_DEFAULTS = [
+    { username: 'ronak', fullName: 'Mohammad Ronak Mansoori', title: 'Chief Admin & Creator', role: 'CHIEF_ADMIN', defPw: 'Ronak@207' },
+    { username: 'adil', fullName: 'Adil Hussain Batt', title: '1st Admin', role: 'ADMIN', defPw: 'Adil@207' },
+    { username: 'bakhtawar', fullName: 'Bakhtawar Quyoom', title: '2nd Admin', role: 'ADMIN', defPw: 'Bakhtawar@207' },
+    { username: 'saksham', fullName: 'Saksham Varma', title: '3rd Admin', role: 'ADMIN', defPw: 'Saksham@207' },
+    { username: 'laksh', fullName: 'Laksh Raina', title: '4th Admin', role: 'ADMIN', defPw: 'Laksh@207' },
+    { username: 'shivam', fullName: 'Shivam Meena', title: '5th Admin', role: 'ADMIN', defPw: 'Shivam@207' }
+  ];
+
+  const TABS = [
+    ['overview', '⚡', 'Overview & Squad'],
+    ['community', '💬', 'Community Hub'],
+    ['classes', '🗓️', 'Classes Timetable'],
+    ['assignments', '📝', 'Assignments (PDF)'],
+    ['vault', '📚', 'Notes & PDFs'],
+    ['classrooms', '📍', 'Classrooms & Maps'],
+    ['cleanliness', '🧹', 'Cleanliness Rules'],
+    ['rules', '📜', 'Room Rules'],
+    ['shifts', '🔄', 'Work Shift Roster'],
+    ['events', '📅', 'Meetings & Dates'],
+    ['exams', '🎯', 'Exam Dates'],
+    ['progress', '📊', 'Daily Progress'],
+    ['requests', '📬', 'Resource Requests'],
+    ['credentials', '🔑', 'My Login & Password'],
+    ['admin', '🛡️', 'Admin & Approvals']
+  ];
+
+  let db = null;
+  let storage = null;
+  let state = null;
+  let avatars = {};
+  let currentUser = null;
+  let activeTab = 'overview';
+  let communityFilter = 'ALL';
+  let myWriteId = '';
+  let lockInterval = null;
+  let activePdfUrl = '';
+  let idleDeadline = Date.now() + IDLE_MS;
+  let lastSyncInfo = { status: 'syncing', text: 'Connecting Cloud…', err: '', ts: null };
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = (p) => `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+  const todayName = () => DAYS[(new Date().getDay() + 6) % 7];
+  const todayISO = () => new Date().toISOString().slice(0, 10);
+  const fmtBytes = (b) => {
+    if (!b) return '';
+    if (b < 1024) return b + ' B';
+    if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+    return (b / 1048576).toFixed(2) + ' MB';
+  };
+  const safeUrl = (u) => {
+    const s = String(u || '').trim();
+    if (!s) return '';
+    if (/^(https?:\/\/|mailto:)/i.test(s)) return s;
+    if (/^www\./i.test(s)) return 'https://' + s;
+    return '';
+  };
+  const daysUntil = (d) => {
+    if (!d) return null;
+    const t = new Date(); t.setHours(0, 0, 0, 0);
+    return Math.round((new Date(d + 'T00:00:00') - t) / 86400000);
+  };
+  const isChief = (u = currentUser) => !!u && u.role === 'CHIEF_ADMIN';
+  const isAdmin = (u = currentUser) => !!u && (u.role === 'CHIEF_ADMIN' || u.role === 'ADMIN');
+  const hasAsgAccess = (u = currentUser) => isAdmin(u) || !!(u && u.canAccessAssignments);
+  const hasVaultAccess = (u = currentUser) => isAdmin(u) || !!(u && u.canAccessVault);
+  const initials = (n) => String(n || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
+
+  async function sha256(str) {
+    if (window.crypto && crypto.subtle) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    throw new Error('HTTPS required for SHA-256 Web Crypto.');
+  }
+
+  function toast(msg, type = 'ok') {
+    const el = document.createElement('div');
+    const style = type === 'err'
+      ? 'border-rose-500/60 text-rose-200 bg-[#1a0509]/95'
+      : 'border-[#ff1744]/45 text-white bg-[#100a0e]/95';
+    el.className = `pointer-events-auto px-4 py-3 rounded-xl border ${style} text-xs font-semibold shadow-[0_0_24px_rgba(255,23,68,0.2)] fade-in`;
+    el.textContent = msg;
+    $('toast-container').appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  }
+
+  function setSyncBadge(status, text, err = '') {
+    lastSyncInfo = { status, text, err, ts: status === 'synced' ? Date.now() : lastSyncInfo.ts };
+    for (const id of ['auth-sync-badge', 'top-sync-badge']) {
+      const el = $(id); if (!el) continue;
+      el.className = `sync-pill ${status} inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold whitespace-nowrap`;
+      el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-current"></span>${esc(text)}`;
+      el.title = err || `Firebase: ${firebaseConfig.projectId}`;
+    }
+  }
+
+  /* ==================== DIRECT PDF UPLOAD & VIEW (FIRESTORE CHUNKING) ==================== */
+  function readFileAsBase64(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onerror = () => reject(new Error('Could not read PDF file.'));
+      r.onload = () => {
+        const res = String(r.result || '');
+        const idx = res.indexOf(',');
+        resolve(idx >= 0 ? res.slice(idx + 1) : res);
+      };
+      r.readAsDataURL(file);
+    });
+  }
+
+  function uploadViaFirebaseStorage(file, fileId, onProgress) {
+    return new Promise((resolve, reject) => {
+      if (!storage) return reject(new Error('STORAGE_UNAVAILABLE'));
+      const storagePath = `room207_pdfs/${fileId}.pdf`;
+      const ref = storage.ref().child(storagePath);
+      const task = ref.put(file, { contentType: 'application/pdf' });
+      task.on(
+        'state_changed',
+        (snap) => {
+          const pct = snap.totalBytes ? Math.round((snap.bytesTransferred / snap.totalBytes) * 100) : 0;
+          if (onProgress) onProgress(`Uploading to Cloud Storage… ${pct}% (${fmtBytes(snap.bytesTransferred)} / ${fmtBytes(snap.totalBytes)})`);
+        },
+        (err) => reject(err),
+        async () => {
+          try {
+            const storageUrl = await task.snapshot.ref.getDownloadURL();
+            resolve({ fileId, fileName: file.name, fileSize: file.size, storageUrl, storagePath, fileChunks: 0 });
+          } catch (e) {
+            reject(e);
+          }
+        }
+      );
+    });
+  }
+
+  async function uploadPdfToCloud(file, onProgress) {
+    if (!db) throw new Error('Firebase offline — turn off Brave Shields to upload PDFs.');
+    if (!file) throw new Error('Please choose a PDF file.');
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+    if (!isPdf) throw new Error('Only PDF (.pdf) files are allowed.');
+    if (file.size > MAX_PDF_BYTES) throw new Error(`PDF is too large (${fmtBytes(file.size)}). Max allowed is 200 MB.`);
+
+    const fileId = uid('pdf');
+    setSyncBadge('syncing', 'Uploading PDF…');
+
+    // 1. Try Firebase Storage first (supports up to 200 MB with live progress)
+    if (storage) {
+      try {
+        if (onProgress) onProgress('Starting Firebase Storage upload…');
+        const meta = await uploadViaFirebaseStorage(file, fileId, onProgress);
+        setSyncBadge('synced', 'Live Synced');
+        return meta;
+      } catch (storageErr) {
+        // If file > 10 MB, Firestore chunking cannot safely store it
+        if (file.size > FIRESTORE_FALLBACK_MAX) {
+          setSyncBadge('synced', 'Live Synced');
+          throw new Error(
+            `Files over 10 MB (up to 200 MB) require Firebase Storage to be enabled in Firebase Console (Build -> Storage). Error: ${storageErr.code || storageErr.message}`
+          );
+        }
+        if (onProgress) onProgress('Storage not enabled — using Firestore direct upload…');
+      }
+    } else if (file.size > FIRESTORE_FALLBACK_MAX) {
+      setSyncBadge('synced', 'Live Synced');
+      throw new Error('Files over 10 MB (up to 200 MB) require Firebase Storage enabled in Firebase Console.');
+    }
+
+    // 2. Auto-fallback to Firestore chunking for PDFs <= 10 MB
+    if (onProgress) onProgress('Reading PDF…');
+    const b64 = await readFileAsBase64(file);
+    const totalChunks = Math.max(1, Math.ceil(b64.length / CHUNK_CHARS));
+    for (let i = 0; i < totalChunks; i++) {
+      if (onProgress) onProgress(`Uploading part ${i + 1} / ${totalChunks}…`);
+      const slice = b64.slice(i * CHUNK_CHARS, (i + 1) * CHUNK_CHARS);
+      await db.collection('room207_file_chunks').doc(`${fileId}_${i}`).set({
+        fileId,
+        index: i,
+        data: slice,
+        uploadedBy: currentUser ? currentUser.username : 'admin',
+        ts: Date.now()
+      });
+    }
+    setSyncBadge('synced', 'Live Synced');
+    return {
+      fileId,
+      fileName: file.name,
+      fileSize: file.size,
+      fileChunks: totalChunks
+    };
+  }
+
+  async function deletePdfFromCloud(item) {
+    if (!item) return;
+    if (item.storagePath && storage) {
+      try { await storage.ref().child(item.storagePath).delete(); } catch (_) {}
+    }
+    if (db && item.fileId && item.fileChunks) {
+      for (let i = 0; i < item.fileChunks; i++) {
+        try { await db.collection('room207_file_chunks').doc(`${item.fileId}_${i}`).delete(); } catch (_) {}
+      }
+    }
+  }
+
+  async function fetchPdfBlobUrl(fileId, fileChunks) {
+    if (!db) throw new Error('Firebase offline — turn off Brave Shields to load PDFs.');
+    const parts = [];
+    for (let i = 0; i < fileChunks; i++) {
+      const snap = await db.collection('room207_file_chunks').doc(`${fileId}_${i}`).get();
+      if (!snap.exists) throw new Error(`Missing PDF part ${i + 1}. File may have been deleted.`);
+      parts.push(snap.data().data || '');
+    }
+    const b64 = parts.join('');
+    const binary = atob(b64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    const blob = new Blob([bytes], { type: 'application/pdf' });
+    return URL.createObjectURL(blob);
+  }
+
+  window.openPdfItem = async (col, itemId, downloadOnly = false) => {
+    const item = (state[col] || []).find(x => x.id === itemId);
+    if (!item || (!item.fileId && !item.storageUrl)) return toast('No PDF attached to this item.', 'err');
+
+    // Direct streaming for Firebase Storage PDFs (fast even for 50-200 MB files)
+    if (item.storageUrl) {
+      if (downloadOnly) {
+        const a = document.createElement('a');
+        a.href = item.storageUrl;
+        a.target = '_blank';
+        a.download = item.fileName || 'Room207_Document.pdf';
+        a.click();
+        return;
+      }
+      $('pdf-viewer-title').textContent = `${item.title || item.subject || 'Document'} (${item.fileName || 'file.pdf'})`;
+      $('pdf-frame').src = item.storageUrl;
+      $('pdf-newtab-btn').href = item.storageUrl;
+      $('pdf-download-btn').href = item.storageUrl;
+      $('pdf-download-btn').download = item.fileName || 'Room207_Document.pdf';
+      $('pdf-backdrop').classList.remove('hidden');
+      $('pdf-backdrop').classList.add('flex');
+      return;
+    }
+
+    toast('Loading PDF from Firebase…');
+    try {
+      const blobUrl = await fetchPdfBlobUrl(item.fileId, item.fileChunks || 1);
+      if (downloadOnly) {
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = item.fileName || 'Room207_Document.pdf';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
+        return;
+      }
+      if (activePdfUrl) URL.revokeObjectURL(activePdfUrl);
+      activePdfUrl = blobUrl;
+      $('pdf-viewer-title').textContent = `${item.title || item.subject || 'Document'} (${item.fileName || 'file.pdf'})`;
+      $('pdf-frame').src = blobUrl;
+      $('pdf-newtab-btn').href = blobUrl;
+      $('pdf-download-btn').href = blobUrl;
+      $('pdf-download-btn').download = item.fileName || 'Room207_Document.pdf';
+      $('pdf-backdrop').classList.remove('hidden');
+      $('pdf-backdrop').classList.add('flex');
+    } catch (err) {
+      toast('Could not open PDF: ' + (err.message || err.code), 'err');
+    }
+  };
+
+  window.closePdfViewer = () => {
+    $('pdf-backdrop').classList.add('hidden');
+    $('pdf-backdrop').classList.remove('flex');
+    $('pdf-frame').src = 'about:blank';
+    if (activePdfUrl) { URL.revokeObjectURL(activePdfUrl); activePdfUrl = ''; }
+  };
+
+  /* ==================== DEFAULT DATA ==================== */
+  async function defaultState() {
+    const users = [];
+    for (const a of ADMIN_DEFAULTS) {
+      users.push({
+        id: 'u_' + a.username,
+        username: a.username,
+        fullName: a.fullName,
+        title: a.title,
+        role: a.role,
+        branch: 'Room 207',
+        bio: a.role === 'CHIEF_ADMIN' ? 'Chief Admin & Founder of Room 207 Community.' : 'Room 207 Executive Admin.',
+        email: '',
+        instagram: '',
+        linkedin: '',
+        github: '',
+        canAccessAssignments: true,
+        canAccessVault: true,
+        passwordHash: await sha256(a.defPw)
+      });
+    }
+    return {
+      users,
+      removedUsers: [],
+      pendingRegistrations: [],
+      accessRequests: [],
+      communityPosts: [
+        {
+          id: 'post_welcome',
+          author: 'ronak',
+          authorName: 'Mohammad Ronak Mansoori',
+          authorRole: 'CHIEF_ADMIN',
+          category: 'Announcement',
+          title: 'Welcome to Room 207 Community HQ',
+          body: 'Official community space for announcements, study discussions, doubts, and hostel updates. Assignments & Notes now support direct PDF uploads—request access from Admins if you are a new member.',
+          pinned: true,
+          likes: ['ronak'],
+          comments: [],
+          ts: Date.now()
+        }
+      ],
+      classes: [
+        { id: 'c1', day: 'Monday', time: '09:00 - 10:00', subject: 'Sample Lecture (Edit me)', faculty: 'Faculty Name', room: 'Block A - 101', type: 'Lecture' }
+      ],
+      assignments: [
+        { id: 'a1', subject: 'English Language Lab', title: 'List of 50 phrasal verbs with sentences', due: '', priority: 'Medium', assignedTo: 'ALL', status: 'Pending' }
+      ],
+      classrooms: [
+        { id: 'cr1', name: 'Main Academic Block', building: 'Academic Block A', floor: '1st Floor', subjects: 'Regular Lectures', mapsUrl: 'https://maps.google.com/?q=Academic+Block' }
+      ],
+      cleanRules: [
+        { id: 'cl1', frequency: 'Daily', text: 'Keep desks, beds, and walkways clear before sleeping.' },
+        { id: 'cl2', frequency: 'Daily', text: 'Empty room dustbin when 80% full.' },
+        { id: 'cl3', frequency: 'Weekly', text: 'Sunday full sweeping, mopping, and common-shelf wipe.' }
+      ],
+      roomRules: [
+        { id: 'rr1', level: 'Strict', text: 'Maintain quiet study hours after 11:00 PM (use headphones).' },
+        { id: 'rr2', level: 'Strict', text: 'No outside visitors without prior consent of roommates.' },
+        { id: 'rr3', level: 'Standard', text: 'Switch off lights, fans, and chargers when leaving.' }
+      ],
+      shifts: [
+        { id: 'sh1', day: 'Monday', task: 'Drinking Water Refill', who: 'ronak', status: 'Pending' },
+        { id: 'sh2', day: 'Tuesday', task: 'Sweeping & Dusting', who: 'adil', status: 'Pending' },
+        { id: 'sh3', day: 'Wednesday', task: 'Dustbin & Trash Duty', who: 'bakhtawar', status: 'Pending' },
+        { id: 'sh4', day: 'Thursday', task: 'Drinking Water Refill', who: 'saksham', status: 'Pending' },
+        { id: 'sh5', day: 'Friday', task: 'Common Desk & Floor Mop', who: 'laksh', status: 'Pending' },
+        { id: 'sh6', day: 'Saturday', task: 'Washroom & Weekly Check', who: 'shivam', status: 'Pending' }
+      ],
+      events: [
+        { id: 'ev1', title: 'Room 207 Weekly Sync Meeting', date: todayISO(), time: '21:30', location: 'Room 207', note: 'Review classes, duties, and deadlines.' }
+      ],
+      exams: [],
+      progress: ADMIN_DEFAULTS.map(a => ({
+        username: a.username, pct: 60, hours: 2.5, note: 'Daily target active', date: todayISO()
+      })),
+      vault: [
+        {
+          id: 'v_englab',
+          title: 'English Language Lab — Discourse Markers, Phrasal Verbs, Collocations & Idioms',
+          subject: 'English Language Lab',
+          content: 'Topics covered: Discourse Markers, Phrasal Verbs (fork out, splash out, come off), Collocations, and 30 Idioms. Upload your PDF directly using the "+ Upload PDF Note" button.'
+        }
+      ],
+      requests: [],
+      verifyCodes: ['R207-CHIEF-01'],
+      auditLogs: [
+        { id: 'log1', ts: Date.now(), actor: 'ronak', action: 'DIRECT_PDF_ENABLED', detail: 'Direct PDF upload & in-app viewer activated for Notes & Assignments.' }
+      ],
+      writeId: '',
+      updatedAt: Date.now()
+    };
+  }
+
+  async function normalizeState(raw) {
+    const def = await defaultState();
+    if (!raw || typeof raw !== 'object') return def;
+    const out = Object.assign({}, def, raw);
+    out.removedUsers = Array.isArray(out.removedUsers) ? out.removedUsers : [];
+    out.pendingRegistrations = Array.isArray(out.pendingRegistrations) ? out.pendingRegistrations : [];
+    out.accessRequests = Array.isArray(out.accessRequests) ? out.accessRequests : [];
+    out.communityPosts = Array.isArray(out.communityPosts) ? out.communityPosts : def.communityPosts;
+    if (!Array.isArray(out.users) || !out.users.length) out.users = def.users;
+
+    // Deduplicate users by username (keeps first) and ensure permission flags
+    const seen = new Set();
+    out.users = out.users.filter(u => {
+      if (!u || !u.username) return false;
+      const key = String(u.username).toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }).map(u => ({
+      id: u.id || ('u_' + u.username),
+      canAccessAssignments: u.role === 'CHIEF_ADMIN' || u.role === 'ADMIN' ? true : !!u.canAccessAssignments,
+      canAccessVault: u.role === 'CHIEF_ADMIN' || u.role === 'ADMIN' ? true : !!u.canAccessVault,
+      ...u
+    }));
+
+    if (!out.users.some(u => u.role === 'CHIEF_ADMIN')) out.users.unshift(def.users[0]);
+    if (!Array.isArray(out.verifyCodes) || !out.verifyCodes.length) out.verifyCodes = def.verifyCodes;
+    for (const k of ['classes', 'assignments', 'classrooms', 'cleanRules', 'roomRules', 'shifts', 'events', 'exams', 'progress', 'vault', 'requests', 'auditLogs']) {
+      if (!Array.isArray(out[k])) out[k] = [];
+    }
+    return out;
+  }
+
+  function addAudit(action, detail) {
+    state.auditLogs.unshift({
+      id: uid('log'),
+      ts: Date.now(),
+      actor: currentUser ? currentUser.username : 'system',
+      action,
+      detail: String(detail || '').slice(0, 220)
+    });
+    if (state.auditLogs.length > 150) state.auditLogs.length = 150;
+  }
+
+  async function saveState(action = '', detail = '') {
+    if (action) addAudit(action, detail);
+    state.updatedAt = Date.now();
+    state.writeId = `w_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    myWriteId = state.writeId;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+
+    if (!db) { setSyncBadge('offline', 'Offline (Local)'); return false; }
+    try {
+      setSyncBadge('syncing', 'Syncing…');
+      await db.collection('room207').doc('portal_state').set(JSON.parse(JSON.stringify(state)));
+      setSyncBadge('synced', 'Live Synced');
+      return true;
+    } catch (err) {
+      setSyncBadge('error', err.code === 'permission-denied' ? 'Rules Blocked' : 'Sync Error', err.message || '');
+      toast(err.code === 'permission-denied'
+        ? 'Firestore Rules blocked write — check Test Mode expiry.'
+        : 'Saved locally; cloud sync failed.', 'err');
+      return false;
+    }
+  }
+
+  function refreshCurrentUser() {
+    if (!currentUser) return false;
+    const fresh = state.users.find(x => (currentUser.id && x.id === currentUser.id) || x.username === currentUser.username);
+    if (!fresh) {
+      logout();
+      toast('Your account was removed by the Chief Admin.', 'err');
+      return false;
+    }
+    currentUser = fresh;
+    localStorage.setItem(SESSION_KEY, fresh.username);
+    return true;
+  }
+
+  async function pullCloud() {
+    if (!db) return toast('Offline — turn off Brave Shields for this site.', 'err');
+    try {
+      setSyncBadge('syncing', 'Refreshing…');
+      const snap = await db.collection('room207').doc('portal_state').get();
+      if (snap.exists) {
+        state = await normalizeState(snap.data());
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+        if (currentUser && refreshCurrentUser()) render();
+        setSyncBadge('synced', 'Live Synced');
+        toast('Synced latest live data from Firebase!');
+      } else {
+        await saveState('CLOUD_SEED', 'Auto-created room207/portal_state');
+      }
+    } catch (err) {
+      setSyncBadge('error', 'Sync Error', err.message || '');
+      toast('Cloud refresh failed: ' + (err.code || err.message), 'err');
+    }
+  }
+
+  function initFirebase() {
+    if (typeof firebase === 'undefined') { setSyncBadge('offline', 'Offline Mode'); return; }
+    try {
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+      if (typeof firebase.storage === "function") { try { storage = firebase.storage(); } catch (_) { storage = null; } }
+      db.collection('room207').doc('portal_state').onSnapshot(async (snap) => {
+        if (!snap.exists) { await saveState('CLOUD_SEED', 'Auto-created initial state.'); return; }
+        const data = snap.data();
+        setSyncBadge('synced', 'Live Synced');
+        if (data.writeId && data.writeId === myWriteId) return;
+        state = await normalizeState(data);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+        if (currentUser && refreshCurrentUser() && $('modal-backdrop').classList.contains('hidden')) {
+          render();
+        }
+      }, (err) => {
+        setSyncBadge('error', err.code === 'permission-denied' ? 'Rules Blocked' : 'Cloud Error', err.message || '');
+      });
+
+      db.collection('room207_avatars').onSnapshot((qs) => {
+        const next = {};
+        qs.forEach(doc => { next[doc.id] = doc.data(); });
+        avatars = next;
+        if (currentUser && $('modal-backdrop').classList.contains('hidden')) render();
+      }, () => {});
+    } catch (err) {
+      setSyncBadge('error', 'Init Error', err.message || '');
+    }
+  }
+
+  function compressImage(file, maxDim = 320, quality = 0.78) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onerror = () => reject(new Error('Could not read image.'));
+      r.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Invalid image file.'));
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL('image/jpeg', quality));
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(file);
+    });
+  }
+
+  async function saveAvatar(username, dataUrl) {
+    avatars[username] = { dataUrl, updatedAt: Date.now() };
+    if (!db) return toast('Offline: photo not uploaded to cloud.', 'err');
+    try {
+      setSyncBadge('syncing', 'Uploading Photo…');
+      await db.collection('room207_avatars').doc(username).set({ dataUrl, updatedAt: Date.now() });
+      setSyncBadge('synced', 'Live Synced');
+      toast('Photo synced across all devices!');
+    } catch (err) {
+      toast('Photo upload failed: ' + (err.code || err.message), 'err');
+    }
+  }
+
+  /* ==================== LOCKOUT & IDLE SESSION ==================== */
+  function getLock() { try { return JSON.parse(localStorage.getItem(LOCKOUT_KEY) || '{"c":0,"u":0}'); } catch (_) { return { c: 0, u: 0 }; } }
+  function setLock(o) { localStorage.setItem(LOCKOUT_KEY, JSON.stringify(o)); }
+  function checkLockTimer() {
+    if (lockInterval) clearInterval(lockInterval);
+    const tick = () => {
+      const left = Math.ceil((getLock().u - Date.now()) / 1000);
+      if (left > 0) {
+        $('lockout-banner').classList.remove('hidden');
+        $('lockout-timer').textContent = left;
+        $('login-submit-btn').disabled = true;
+      } else {
+        $('lockout-banner').classList.add('hidden');
+        $('login-submit-btn').disabled = false;
+        if (lockInterval) { clearInterval(lockInterval); lockInterval = null; }
+      }
+    };
+    tick();
+    if (getLock().u > Date.now()) lockInterval = setInterval(tick, 500);
+  }
+
+  setInterval(() => {
+    if (!currentUser) return;
+    const left = Math.max(0, Math.floor((idleDeadline - Date.now()) / 1000));
+    const el = $('session-timer');
+    if (el) el.textContent = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+    if (left <= 0) { logout(); toast('Session auto-locked after 30 min idle.', 'err'); }
+  }, 1000);
+
+  ['click', 'keydown', 'mousemove'].forEach(ev => document.addEventListener(ev, () => {
+    if (currentUser) idleDeadline = Date.now() + IDLE_MS;
+  }, { passive: true }));
+
+  /* ==================== GLOBAL UI HELPERS ==================== */
+  window.switchAuthTab = (t) => {
+    ['login', 'register'].forEach(x => {
+      $('tab-btn-' + x).className = x === t ? 'py-2 rounded-lg neon-btn font-bold' : 'py-2 rounded-lg text-zinc-400 hover:text-white transition';
+    });
+    $('login-form').classList.toggle('hidden', t !== 'login');
+    $('register-form').classList.toggle('hidden', t !== 'register');
+  };
+  window.quickFillUser = (u) => {
+    $('login-username').value = u;
+    $('login-password').value = '';
+    $('login-password').focus();
+    $('login-error').classList.add('hidden');
+  };
+  window.updateStrengthMeter = (inId, barId, txtId) => {
+    const v = $(inId).value; let s = 0;
+    if (v.length >= 6) s++; if (/[A-Z]/.test(v)) s++; if (/\d/.test(v)) s++; if (/[^A-Za-z0-9]/.test(v)) s++;
+    $(barId).className = `h-full transition-all rounded-full ${['', 'bg-rose-500', 'bg-amber-500', 'bg-sky-400', 'bg-emerald-400'][s]}`;
+    $(barId).style.width = ['0%', '25%', '50%', '75%', '100%'][s];
+    $(txtId).textContent = ['Strength', 'Weak', 'Fair', 'Good', 'Strong'][s];
+  };
+  window.toggleSidebar = (open) => {
+    $('sidebar').classList.toggle('-translate-x-full', !open);
+    $('sidebar-overlay').classList.toggle('hidden', !open);
+  };
+  window.openModal = (title, html) => {
+    $('modal-title').textContent = title;
+    $('modal-body').innerHTML = html;
+    $('modal-backdrop').classList.remove('hidden');
+    $('modal-backdrop').classList.add('flex');
+  };
+  window.closeModal = () => {
+    $('modal-backdrop').classList.add('hidden');
+    $('modal-backdrop').classList.remove('flex');
+  };
+  window.logout = () => {
+    currentUser = null;
+    localStorage.removeItem(SESSION_KEY);
+    $('app-shell').classList.add('hidden');
+    $('auth-screen').classList.remove('hidden');
+    closeModal();
+    closePdfViewer();
+  };
+  window.pullCloud = pullCloud;
+
+  /* ==================== COMMAND PALETTE ==================== */
+  function renderCmdList(q = '') {
+    const list = TABS.filter(t => t[2].toLowerCase().includes(q.toLowerCase()));
+    $('cmd-list').innerHTML = list.map(([id, ico, lbl]) => `
+      <button onclick="goTab('${id}');closeCmd()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-zinc-200 hover:bg-[#ff1744]/15 hover:text-white transition">
+        <span>${ico}</span><span>${esc(lbl)}</span>
+      </button>`).join('') || '<p class="text-xs text-zinc-500 p-3 text-center">No match found</p>';
+  }
+  window.openCmd = () => { $('cmd-backdrop').classList.remove('hidden'); $('cmd-backdrop').classList.add('flex'); $('cmd-input').value = ''; renderCmdList(); $('cmd-input').focus(); };
+  window.closeCmd = () => { $('cmd-backdrop').classList.add('hidden'); $('cmd-backdrop').classList.remove('flex'); };
+  $('cmd-input').oninput = (e) => renderCmdList(e.target.value);
+  $('cmd-backdrop').onclick = (e) => { if (e.target === $('cmd-backdrop')) closeCmd(); };
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && currentUser) { e.preventDefault(); openCmd(); }
+    if (e.key === 'Escape') { closeCmd(); closeModal(); closePdfViewer(); }
+  });
+
+  /* ==================== AUTH HANDLERS ==================== */
+  $('login-form').onsubmit = async (e) => {
+    e.preventDefault();
+    if (getLock().u > Date.now()) return;
+    if (!state || !Array.isArray(state.users)) state = await defaultState();
+    const u = $('login-username').value.trim().toLowerCase();
+    const p = $('login-password').value;
+
+    const pending = state.pendingRegistrations.find(x => x.username === u);
+    if (pending) {
+      $('login-error').textContent = '⏳ Waiting for Approval — Your registration has not been approved by Admin / Chief Admin yet.';
+      $('login-error').classList.remove('hidden');
+      return;
+    }
+
+    const found = state.users.find(x => x.username === u);
+    const hash = await sha256(p);
+    const ok = found && ((found.passwordHash && found.passwordHash === hash) || (found.password && found.password === p));
+    if (!ok) {
+      const lk = getLock(); lk.c = (lk.c || 0) + 1;
+      if (lk.c >= 5) { lk.u = Date.now() + 30000; lk.c = 0; setLock(lk); checkLockTimer(); }
+      else setLock(lk);
+      $('login-error').textContent = 'Invalid username or password.';
+      $('login-error').classList.remove('hidden');
+      return;
+    }
+    setLock({ c: 0, u: 0 });
+    $('login-error').classList.add('hidden');
+    currentUser = found;
+    idleDeadline = Date.now() + IDLE_MS;
+    localStorage.setItem(SESSION_KEY, found.username);
+    $('auth-screen').classList.add('hidden');
+    $('app-shell').classList.remove('hidden');
+    render();
+    toast(`Welcome, ${found.fullName}!`);
+  };
+
+  $('register-form').onsubmit = async (e) => {
+    e.preventDefault();
+    $('reg-error').classList.add('hidden');
+    $('reg-success').classList.add('hidden');
+    const name = $('reg-name').value.trim();
+    const u = $('reg-username').value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+    if (u.length < 3) {
+      $('reg-error').textContent = 'Username must be at least 3 valid characters.';
+      $('reg-error').classList.remove('hidden'); return;
+    }
+    if (state.users.some(x => x.username === u) || state.pendingRegistrations.some(x => x.username === u)) {
+      $('reg-error').textContent = 'This username is already taken or awaiting approval.';
+      $('reg-error').classList.remove('hidden'); return;
+    }
+    const hash = await sha256($('reg-password').value);
+    state.pendingRegistrations.unshift({
+      id: uid('reg'),
+      username: u,
+      fullName: name,
+      email: $('reg-email').value.trim(),
+      branch: $('reg-branch').value.trim(),
+      reason: $('reg-reason').value.trim(),
+      passwordHash: hash,
+      requestedAt: Date.now()
+    });
+    await saveState('REGISTRATION_REQUEST', `@${u} (${name}) applied to join`);
+    $('register-form').reset();
+    $('reg-success-detail').textContent = `Account @${u} is waiting for Admin / Chief Admin approval. You can sign in once approved.`;
+    $('reg-success').classList.remove('hidden');
+    toast('Waiting for Approval — request sent to Admin & Chief Admin!');
+  };
+
+  /* ==================== DIRECT PDF UPLOAD MODALS (ASSIGNMENTS & NOTES) ==================== */
+  window.openUploadNoteModal = () => {
+    if (!isAdmin()) return toast('Only Admins can upload Notes PDFs.', 'err');
+    openModal('Upload PDF Note (Direct File)', `
+      <form id="pdf-note-form" class="space-y-3.5">
+        <div>
+          <label class="block text-[10px] uppercase text-zinc-400 mb-1">Note / Chapter Title</label>
+          <input name="title" required placeholder="e.g. English Lab — Unit 1 Notes" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase text-zinc-400 mb-1">Subject</label>
+          <input name="subject" required placeholder="e.g. English Language Lab" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase text-zinc-400 mb-1">Select PDF File (Required • Max 200 MB)</label>
+          <input id="note-pdf-file" type="file" accept="application/pdf,.pdf" required class="w-full px-3 py-2.5 rounded-xl neon-input text-xs file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-[#ff1744] file:text-white file:font-bold"/>
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase text-zinc-400 mb-1">Short Description (Optional)</label>
+          <textarea name="content" rows="2" placeholder="Topics inside this PDF..." class="w-full px-3 py-2 rounded-xl neon-input text-sm"></textarea>
+        </div>
+        <p id="pdf-upload-status" class="text-xs text-[#ff8fa3] font-semibold hidden"></p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-white/10 text-xs text-zinc-300">Cancel</button>
+          <button id="note-pdf-submit" type="submit" class="px-4 py-2 rounded-xl neon-btn text-xs font-bold">Upload PDF &amp; Sync</button>
+        </div>
+      </form>`);
+    $('pdf-note-form').onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = $('note-pdf-submit'), st = $('pdf-upload-status');
+      const file = $('note-pdf-file').files[0];
+      const f = new FormData(e.target);
+      btn.disabled = true; st.classList.remove('hidden');
+      try {
+        const meta = await uploadPdfToCloud(file, (m) => { st.textContent = m; });
+        state.vault.unshift({
+          id: uid('v'),
+          title: String(f.get('title') || '').trim(),
+          subject: String(f.get('subject') || '').trim(),
+          content: String(f.get('content') || '').trim(),
+          uploadedBy: currentUser.username,
+          uploadedAt: Date.now(),
+          ...meta
+        });
+        await saveState('UPLOAD_NOTE_PDF', `${meta.fileName} (${fmtBytes(meta.fileSize)})`);
+        closeModal(); render(); toast('PDF Note uploaded & live synced!');
+      } catch (err) {
+        st.textContent = err.message || 'Upload failed.';
+        toast(err.message || 'PDF upload failed.', 'err');
+        btn.disabled = false;
+      }
+    };
+  };
+
+  window.openAddAssignmentModal = () => {
+    if (!isAdmin()) return toast('Only Admins can add Assignments.', 'err');
+    openModal('Add Assignment + PDF File', `
+      <form id="pdf-asg-form" class="space-y-3.5">
+        <div>
+          <label class="block text-[10px] uppercase text-zinc-400 mb-1">Subject</label>
+          <input name="subject" required placeholder="e.g. Data Structures" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase text-zinc-400 mb-1">Assignment Title / Task</label>
+          <input name="title" required placeholder="e.g. Assignment 2 — Linked Lists" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] uppercase text-zinc-400 mb-1">Due Date</label>
+            <input name="due" type="date" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase text-zinc-400 mb-1">Priority</label>
+            <select name="priority" class="w-full px-3 py-2 rounded-xl neon-input text-sm">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase text-zinc-400 mb-1">Attach PDF File (Max 200 MB)</label>
+          <input id="asg-pdf-file" type="file" accept="application/pdf,.pdf" class="w-full px-3 py-2.5 rounded-xl neon-input text-xs file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-[#ff1744] file:text-white file:font-bold"/>
+        </div>
+        <p id="asg-upload-status" class="text-xs text-[#ff8fa3] font-semibold hidden"></p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-white/10 text-xs text-zinc-300">Cancel</button>
+          <button id="asg-pdf-submit" type="submit" class="px-4 py-2 rounded-xl neon-btn text-xs font-bold">Save Assignment &amp; PDF</button>
+        </div>
+      </form>`);
+    $('pdf-asg-form').onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = $('asg-pdf-submit'), st = $('asg-upload-status');
+      const file = $('asg-pdf-file').files[0];
+      const f = new FormData(e.target);
+      btn.disabled = true;
+      try {
+        let meta = {};
+        if (file) {
+          st.classList.remove('hidden');
+          meta = await uploadPdfToCloud(file, (m) => { st.textContent = m; });
+        }
+        state.assignments.unshift({
+          id: uid('a'),
+          subject: String(f.get('subject') || '').trim(),
+          title: String(f.get('title') || '').trim(),
+          due: String(f.get('due') || ''),
+          priority: String(f.get('priority') || 'Medium'),
+          status: 'Pending',
+          uploadedBy: currentUser.username,
+          ...meta
+        });
+        await saveState('ADD_ASSIGNMENT', f.get('title') + (meta.fileName ? ` [${meta.fileName}]` : ''));
+        closeModal(); render(); toast(file ? 'Assignment + PDF uploaded & synced!' : 'Assignment added & synced!');
+      } catch (err) {
+        st.classList.remove('hidden');
+        st.textContent = err.message || 'Upload failed.';
+        toast(err.message || 'Upload failed.', 'err');
+        btn.disabled = false;
+      }
+    };
+  };
+
+  window.attachPdfToExisting = (col, itemId) => {
+    if (!isAdmin()) return;
+    const item = (state[col] || []).find(x => x.id === itemId);
+    if (!item) return;
+    openModal(`Attach PDF — ${item.title || item.subject}`, `
+      <form id="att-pdf-form" class="space-y-3.5">
+        <div>
+          <label class="block text-[10px] uppercase text-zinc-400 mb-1">Choose PDF File (Max 200 MB)</label>
+          <input id="att-pdf-file" type="file" accept="application/pdf,.pdf" required class="w-full px-3 py-2.5 rounded-xl neon-input text-xs file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-[#ff1744] file:text-white file:font-bold"/>
+        </div>
+        <p id="att-status" class="text-xs text-[#ff8fa3] font-semibold hidden"></p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-white/10 text-xs text-zinc-300">Cancel</button>
+          <button id="att-btn" type="submit" class="px-4 py-2 rounded-xl neon-btn text-xs font-bold">Upload PDF</button>
+        </div>
+      </form>`);
+    $('att-pdf-form').onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = $('att-btn'), st = $('att-status');
+      const file = $('att-pdf-file').files[0];
+      btn.disabled = true; st.classList.remove('hidden');
+      try {
+        if (item.fileId || item.storagePath) await deletePdfFromCloud(item);
+        const meta = await uploadPdfToCloud(file, (m) => { st.textContent = m; });
+        Object.assign(item, meta);
+        await saveState('ATTACH_PDF', `${item.title || item.id} -> ${meta.fileName}`);
+        closeModal(); render(); toast('PDF attached & live synced!');
+      } catch (err) {
+        st.textContent = err.message || 'Upload failed.';
+        toast(err.message || 'Upload failed.', 'err');
+        btn.disabled = false;
+      }
+    };
+  };
+
+  /* ==================== CHIEF ADMIN APPROVALS & AUTHORITY ==================== */
+  window.approveReg = async (regId, role = 'MEMBER') => {
+    if (!isAdmin()) return toast('Only Admin or Chief Admin can approve registrations.', 'err');
+    if (role === 'ADMIN' && !isChief()) return toast('Only Chief Admin can approve as Admin.', 'err');
+    const req = state.pendingRegistrations.find(x => x.id === regId);
+    if (!req) return;
+    state.pendingRegistrations = state.pendingRegistrations.filter(x => x.id !== regId);
+    if (!state.users.some(x => x.username === req.username)) {
+      state.users.push({
+        id: 'u_' + req.username + '_' + Date.now().toString(36),
+        username: req.username,
+        fullName: req.fullName,
+        title: role === 'ADMIN' ? 'Community Admin' : 'Community Member',
+        role,
+        branch: req.branch || 'Room 207',
+        bio: req.reason || 'Room 207 Community Member',
+        email: req.email || '',
+        instagram: '',
+        linkedin: '',
+        github: '',
+        canAccessAssignments: role === 'ADMIN',
+        canAccessVault: role === 'ADMIN',
+        passwordHash: req.passwordHash
+      });
+    }
+    await saveState('APPROVE_MEMBER', `Chief Admin approved @${req.username} as ${role}`);
+    render();
+    toast(`Approved @${req.username} as ${role}!`);
+  };
+
+  window.rejectReg = async (regId) => {
+    if (!isAdmin()) return toast('Only Admin or Chief Admin can reject registrations.', 'err');
+    const req = state.pendingRegistrations.find(x => x.id === regId);
+    if (!req) return;
+    state.pendingRegistrations = state.pendingRegistrations.filter(x => x.id !== regId);
+    await saveState('REJECT_MEMBER', `Chief Admin rejected @${req.username}`);
+    render();
+    toast(`Rejected @${req.username}.`);
+  };
+
+  window.setUserRole = async (un, newRole) => {
+    if (!isChief()) return toast('Only Chief Admin can change roles.', 'err');
+    const u = state.users.find(x => x.username === un);
+    if (!u || u.role === 'CHIEF_ADMIN') return;
+    u.role = newRole;
+    u.title = newRole === 'ADMIN' ? 'Room 207 Admin' : 'Community Member';
+    if (newRole === 'ADMIN') { u.canAccessAssignments = true; u.canAccessVault = true; }
+    await saveState('ROLE_CHANGE', `@${un} -> ${newRole}`);
+    render();
+    toast(`@${un} is now ${newRole}.`);
+  };
+
+  window.toggleMemberAccess = async (un, field) => {
+    if (!isAdmin()) return toast('Admin permission required.', 'err');
+    const u = state.users.find(x => x.username === un);
+    if (!u || isAdmin(u)) return;
+    u[field] = !u[field];
+    if (u[field]) {
+      const targetScope = field === 'canAccessAssignments' ? 'assignments' : 'vault';
+      state.accessRequests = state.accessRequests.filter(r => !(r.username === un && r.scope === targetScope));
+    }
+    await saveState('ACCESS_UPDATE', `@${un} ${field}=${u[field]}`);
+    render();
+    toast(`${u.fullName}'s access updated & synced.`);
+  };
+
+  window.requestContentAccess = async (scope) => {
+    if (isAdmin()) return;
+    if (state.accessRequests.some(r => r.username === currentUser.username && r.scope === scope)) {
+      return toast('Your request is already pending Admin approval.');
+    }
+    state.accessRequests.unshift({
+      id: uid('acc'),
+      username: currentUser.username,
+      fullName: currentUser.fullName,
+      scope,
+      ts: Date.now()
+    });
+    await saveState('ACCESS_REQUEST', `@${currentUser.username} requested ${scope}`);
+    render();
+    toast('Access request sent to Admins!');
+  };
+
+  window.handleAccessReq = async (reqId, allow) => {
+    if (!isAdmin()) return toast('Admin permission required.', 'err');
+    const r = state.accessRequests.find(x => x.id === reqId);
+    if (!r) return;
+    state.accessRequests = state.accessRequests.filter(x => x.id !== reqId);
+    if (allow) {
+      const u = state.users.find(x => x.username === r.username);
+      if (u) {
+        if (r.scope === 'assignments') u.canAccessAssignments = true;
+        if (r.scope === 'vault') u.canAccessVault = true;
+      }
+    }
+    await saveState(allow ? 'ACCESS_GRANTED' : 'ACCESS_DENIED', `@${r.username} (${r.scope})`);
+    render();
+    toast(allow ? `Granted ${r.scope} access to @${r.username}!` : `Denied request from @${r.username}.`);
+  };
+
+  window.removeMember = async (un) => {
+    if (!isChief()) return toast('Only Chief Admin can remove members.', 'err');
+    const target = state.users.find(x => x.username === un);
+    if (!target || target.role === 'CHIEF_ADMIN') return toast('Chief Admin cannot be removed.', 'err');
+    if (!confirm(`Remove ${target.fullName} (@${un}) from Room 207?\nThey will be logged out immediately.`)) return;
+
+    state.users = state.users.filter(x => x.username !== un);
+    state.progress = state.progress.filter(x => x.username !== un);
+    state.accessRequests = state.accessRequests.filter(x => x.username !== un);
+    state.removedUsers = state.removedUsers.filter(r => (typeof r === 'string' ? r : r.username) !== un);
+    state.removedUsers.unshift({ ...target, removedAt: Date.now() });
+    delete avatars[un];
+    if (db) { try { await db.collection('room207_avatars').doc(un).delete(); } catch (_) {} }
+    await saveState('REMOVE_MEMBER', `Removed @${un} (${target.fullName})`);
+    render();
+    toast(`Removed @${un} & synced.`);
+  };
+
+  window.restoreMember = async (un) => {
+    if (!isChief()) return;
+    const rec = state.removedUsers.find(r => (typeof r === 'string' ? r : r.username) === un);
+    if (!rec) return;
+    state.removedUsers = state.removedUsers.filter(r => (typeof r === 'string' ? r : r.username) !== un);
+    if (typeof rec === 'object' && rec.username && !state.users.some(x => x.username === un)) {
+      const restored = { ...rec }; delete restored.removedAt;
+      state.users.push(restored);
+    }
+    await saveState('RESTORE_MEMBER', `Restored @${un}`);
+    render();
+    toast(`Restored @${un}!`);
+  };
+
+  window.applyUniqueAdminPasswords = async () => {
+    if (!isChief()) return;
+    if (!confirm('Set unique individual default passwords for all 6 admins?\n(Ronak@207, Adil@207, Bakhtawar@207, Saksham@207, Laksh@207, Shivam@207)')) return;
+    for (const a of ADMIN_DEFAULTS) {
+      const u = state.users.find(x => x.id === 'u_' + a.username || x.username === a.username);
+      if (u) { u.passwordHash = await sha256(a.defPw); delete u.password; }
+    }
+    await saveState('UNIQUE_ADMIN_PASSWORDS', 'Chief Admin applied unique passwords to all 6 admins');
+    toast('Unique passwords applied & synced to Firebase!');
+  };
+
+  window.chiefEditCreds = (un) => {
+    if (!isChief()) return;
+    const target = state.users.find(x => x.username === un); if (!target) return;
+    openModal(`Manage Credentials — ${target.fullName}`, `
+      <form id="cef" class="space-y-3">
+        <div><label class="block text-[10px] uppercase text-zinc-400 mb-1">Username</label><input name="newUser" value="${esc(target.username)}" required class="w-full px-3 py-2 rounded-xl neon-input text-sm"/></div>
+        <div><label class="block text-[10px] uppercase text-zinc-400 mb-1">New Password (leave blank to keep current)</label><input name="newPass" type="password" minlength="6" placeholder="Min 6 characters" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-white/10 text-xs text-zinc-300">Cancel</button>
+          <button class="px-4 py-2 rounded-xl neon-btn text-xs font-bold">Update &amp; Sync</button>
+        </div>
+      </form>`);
+    $('cef').onsubmit = async (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      const nu = String(f.get('newUser') || '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+      const np = String(f.get('newPass') || '');
+      if (nu.length < 3) return toast('Username must be at least 3 chars.', 'err');
+      if (nu !== target.username && state.users.some(x => x.username === nu)) return toast('Username already taken.', 'err');
+      const oldU = target.username;
+      target.username = nu;
+      if (np) { target.passwordHash = await sha256(np); delete target.password; }
+      if (oldU === currentUser.username) localStorage.setItem(SESSION_KEY, nu);
+      await saveState('CHIEF_CREDS_UPDATE', `Updated credentials for @${oldU} -> @${nu}`);
+      closeModal(); render(); toast('Credentials updated & synced!');
+    };
+  };
+
+  /* ==================== COMMUNITY HUB ACTIONS ==================== */
+  window.setCommFilter = (cat) => { communityFilter = cat; render(); };
+  window.newCommunityPost = () => {
+    openModal('Create Community Post', `
+      <form id="cpf" class="space-y-3">
+        <div>
+          <label class="block text-[10px] uppercase text-zinc-400 mb-1">Category</label>
+          <select name="category" class="w-full px-3 py-2 rounded-xl neon-input text-sm">
+            ${isAdmin() ? '<option value="Announcement">📢 Announcement</option>' : ''}
+            <option value="Discussion">💬 Discussion</option>
+            <option value="Doubt">❓ Doubt / Study Help</option>
+            <option value="Event">🎉 Hostel / Event</option>
+          </select>
+        </div>
+        <div><label class="block text-[10px] uppercase text-zinc-400 mb-1">Title</label><input name="title" required placeholder="Short headline..." class="w-full px-3 py-2 rounded-xl neon-input text-sm"/></div>
+        <div><label class="block text-[10px] uppercase text-zinc-400 mb-1">Message</label><textarea name="body" rows="4" required placeholder="Share with Room 207 community..." class="w-full px-3 py-2 rounded-xl neon-input text-sm"></textarea></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-white/10 text-xs text-zinc-300">Cancel</button>
+          <button class="px-4 py-2 rounded-xl neon-btn text-xs font-bold">Publish Post</button>
+        </div>
+      </form>`);
+    $('cpf').onsubmit = async (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      state.communityPosts.unshift({
+        id: uid('post'),
+        author: currentUser.username,
+        authorName: currentUser.fullName,
+        authorRole: currentUser.role,
+        category: f.get('category'),
+        title: f.get('title').trim(),
+        body: f.get('body').trim(),
+        pinned: false,
+        likes: [],
+        comments: [],
+        ts: Date.now()
+      });
+      await saveState('COMMUNITY_POST', f.get('title').trim());
+      closeModal(); render(); toast('Post published to Community!');
+    };
+  };
+
+  window.toggleLike = async (postId) => {
+    const p = state.communityPosts.find(x => x.id === postId); if (!p) return;
+    p.likes = Array.isArray(p.likes) ? p.likes : [];
+    const idx = p.likes.indexOf(currentUser.username);
+    if (idx >= 0) p.likes.splice(idx, 1); else p.likes.push(currentUser.username);
+    await saveState();
+    render();
+  };
+
+  window.togglePin = async (postId) => {
+    if (!isAdmin()) return;
+    const p = state.communityPosts.find(x => x.id === postId); if (!p) return;
+    p.pinned = !p.pinned;
+    await saveState('PIN_POST', p.title);
+    render();
+  };
+
+  window.deletePost = async (postId) => {
+    const p = state.communityPosts.find(x => x.id === postId); if (!p) return;
+    if (!isAdmin() && p.author !== currentUser.username) return;
+    state.communityPosts = state.communityPosts.filter(x => x.id !== postId);
+    await saveState('DELETE_POST', p.title);
+    render(); toast('Post deleted.');
+  };
+
+  window.addComment = async (postId, inputId) => {
+    const el = $(inputId); if (!el) return;
+    const txt = el.value.trim(); if (!txt) return;
+    const p = state.communityPosts.find(x => x.id === postId); if (!p) return;
+    p.comments = Array.isArray(p.comments) ? p.comments : [];
+    p.comments.push({ id: uid('cm'), author: currentUser.username, authorName: currentUser.fullName, text: txt, ts: Date.now() });
+    await saveState('COMMUNITY_COMMENT', p.title);
+    render();
+  };
+
+  /* ==================== GENERAL CRUD ==================== */
+  window.goTab = (id) => { activeTab = id; toggleSidebar(false); render(); };
+  window.delItem = async (col, id) => {
+    if (!isAdmin() && ['classes', 'assignments', 'vault', 'classrooms', 'cleanRules', 'roomRules', 'shifts', 'events', 'exams'].includes(col)) {
+      return toast('Admin authority required to delete.', 'err');
+    }
+    const target = (state[col] || []).find(x => x.id === id);
+    if (target && (target.fileId || target.storagePath)) {
+      await deletePdfFromCloud(target);
+    }
+    state[col] = state[col].filter(x => x.id !== id);
+    await saveState('DELETE_' + col.toUpperCase(), id);
+    render(); toast('Deleted & live synced.');
+  };
+  window.toggleStatus = async (col, id, a, b) => {
+    const x = state[col].find(i => i.id === id);
+    if (x) { x.status = x.status === a ? b : a; await saveState('UPDATE_' + col.toUpperCase(), `${id} -> ${x.status}`); render(); }
+  };
+  window.editMember = (un) => {
+    const m = state.users.find(x => x.username === un); if (!m) return;
+    if (!isChief() && m.username !== currentUser.username) return toast('You can only edit your own profile.', 'err');
+    openModal(`Edit Profile — ${m.fullName}`, `
+      <form id="mf" class="space-y-3">
+        <div><label class="block text-[10px] uppercase text-zinc-400 mb-1">Branch / Year</label><input name="branch" value="${esc(m.branch || '')}" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/></div>
+        <div><label class="block text-[10px] uppercase text-zinc-400 mb-1">Bio / Responsibility</label><textarea name="bio" class="w-full px-3 py-2 rounded-xl neon-input text-sm">${esc(m.bio || '')}</textarea></div>
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="block text-[10px] uppercase text-zinc-400 mb-1">Instagram URL</label><input name="instagram" value="${esc(m.instagram || '')}" placeholder="https://..." class="w-full px-3 py-2 rounded-xl neon-input text-xs"/></div>
+          <div><label class="block text-[10px] uppercase text-zinc-400 mb-1">GitHub URL</label><input name="github" value="${esc(m.github || '')}" placeholder="https://..." class="w-full px-3 py-2 rounded-xl neon-input text-xs"/></div>
+        </div>
+        <div><label class="block text-[10px] uppercase text-zinc-400 mb-1">LinkedIn URL</label><input name="linkedin" value="${esc(m.linkedin || '')}" placeholder="https://..." class="w-full px-3 py-2 rounded-xl neon-input text-xs"/></div>
+        <div><label class="block text-[10px] uppercase text-zinc-400 mb-1">Upload Photo (auto-compressed & synced)</label><input type="file" name="photo" accept="image/*" class="w-full px-3 py-2 rounded-xl neon-input text-xs"/></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-white/10 text-xs text-zinc-300">Cancel</button>
+          <button class="px-4 py-2 rounded-xl neon-btn text-xs font-bold">Save &amp; Sync</button>
+        </div>
+      </form>`);
+    $('mf').onsubmit = async (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      m.branch = f.get('branch'); m.bio = f.get('bio');
+      m.instagram = f.get('instagram'); m.github = f.get('github'); m.linkedin = f.get('linkedin');
+      const photo = f.get('photo');
+      if (photo && photo.size > 0) {
+        try { await saveAvatar(m.username, await compressImage(photo)); } catch (err) { toast(err.message, 'err'); }
+      }
+      await saveState('EDIT_PROFILE', `@${un}`);
+      closeModal(); render(); toast('Profile updated & synced!');
+    };
+  };
+  window.addModal = (col, fields) => {
+    openModal(`Add New Entry`, `
+      <form id="af" class="space-y-3">
+        ${fields.map(([k, l, d, t]) => `<div><label class="block text-[10px] uppercase text-zinc-400 mb-1">${l}</label>${
+          t === 'textarea'
+            ? `<textarea name="${k}" rows="3" class="w-full px-3 py-2 rounded-xl neon-input text-sm">${esc(d || '')}</textarea>`
+            : `<input name="${k}" type="${t || 'text'}" value="${esc(d || '')}" required class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>`
+        }</div>`).join('')}
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-white/10 text-xs text-zinc-300">Cancel</button>
+          <button class="px-4 py-2 rounded-xl neon-btn text-xs font-bold">Add &amp; Sync</button>
+        </div>
+      </form>`);
+    $('af').onsubmit = async (e) => {
+      e.preventDefault();
+      const o = { id: uid(col[0]), status: 'Pending' };
+      new FormData(e.target).forEach((v, k) => o[k] = v);
+      state[col].unshift(o);
+      await saveState('ADD_' + col.toUpperCase(), o.title || o.subject || o.text || o.name || o.task || '');
+      closeModal(); render(); toast('Added & live synced!');
+    };
+  };
+  window.logProg = () => {
+    const p = state.progress.find(x => x.username === currentUser.username) || { username: currentUser.username, pct: 0, hours: 0, note: '' };
+    openModal('Log Daily Progress', `
+      <form id="pf" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-[10px] uppercase text-zinc-400 mb-1">Completion (%)</label><input name="pct" type="number" min="0" max="100" value="${p.pct}" required class="w-full px-3 py-2 rounded-xl neon-input text-sm"/></div>
+          <div><label class="block text-[10px] uppercase text-zinc-400 mb-1">Study Hours</label><input name="hours" type="number" step="0.5" min="0" max="24" value="${p.hours || 0}" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/></div>
+        </div>
+        <div><label class="block text-[10px] uppercase text-zinc-400 mb-1">Today's Note</label><input name="note" value="${esc(p.note || '')}" placeholder="Topics finished..." class="w-full px-3 py-2 rounded-xl neon-input text-sm"/></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-white/10 text-xs text-zinc-300">Cancel</button>
+          <button class="px-4 py-2 rounded-xl neon-btn text-xs font-bold">Save &amp; Sync</button>
+        </div>
+      </form>`);
+    $('pf').onsubmit = async (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      p.pct = Number(f.get('pct')); p.hours = Number(f.get('hours')); p.note = f.get('note'); p.date = todayISO();
+      if (!state.progress.includes(p)) state.progress.push(p);
+      await saveState('LOG_PROGRESS', `@${currentUser.username}: ${p.pct}%`);
+      closeModal(); render(); toast('Progress synced!');
+    };
+  };
+  window.genCode = async () => {
+    if (!isChief()) return toast('Only Chief Admin can generate codes.', 'err');
+    const code = 'R207-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+    state.verifyCodes.unshift(code);
+    await saveState('GEN_CODE', code);
+    render(); toast(`Generated ${code}`);
+  };
+  window.revokeCode = async (code) => {
+    if (!isChief()) return;
+    if (state.verifyCodes.length <= 1) return toast('Keep at least 1 active code.', 'err');
+    state.verifyCodes = state.verifyCodes.filter(c => c !== code);
+    await saveState('REVOKE_CODE', code);
+    render(); toast(`Revoked ${code}`);
+  };
+  window.exportBackup = () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `room207-backup-${todayISO()}.json`; a.click(); URL.revokeObjectURL(a.href);
+  };
+  window.resetDefaults = async () => {
+    if (!isChief()) return;
+    if (!confirm('Reset ALL Room 207 Firestore data back to defaults?')) return;
+    state = await defaultState();
+    await saveState('RESET_ALL', 'Chief Admin reset portal');
+    currentUser = state.users.find(x => x.role === 'CHIEF_ADMIN');
+    render(); toast('Portal reset to defaults.');
+  };
+
+  /* ==================== RENDER ENGINE ==================== */
+  function renderAvatar(u, sizeCls = 'w-12 h-12') {
+    const av = avatars[u.username];
+    if (av && av.dataUrl) {
+      return `<img src="${esc(av.dataUrl)}" alt="${esc(u.fullName)}" class="${sizeCls} rounded-full object-cover border-2 border-[#ff1744]/60 shadow-[0_0_16px_rgba(255,23,68,0.35)] shrink-0"/>`;
+    }
+    return `<div class="${sizeCls} rounded-full bg-gradient-to-br from-[#ff1744] to-[#9b0020] text-white font-extrabold flex items-center justify-center border border-[#ff8fa3]/40 shadow-[0_0_16px_rgba(255,23,68,0.35)] shrink-0">${esc(initials(u.fullName))}</div>`;
+  }
+
+  function renderLockedGate(scope, title) {
+    const already = state.accessRequests.some(r => r.username === currentUser.username && r.scope === scope);
+    return `
+      <div class="glass-card rounded-3xl p-8 max-w-lg mx-auto text-center border border-[#ff1744]/35 mt-8">
+        <div class="w-16 h-16 rounded-2xl bg-[#ff1744]/15 border border-[#ff1744]/40 text-3xl flex items-center justify-center mx-auto mb-4">🔒</div>
+        <h3 class="text-lg font-extrabold text-white">${esc(title)} — Admin Approval Required</h3>
+        <p class="text-xs text-zinc-400 mt-2 leading-relaxed">
+          Assignments and Academic Notes PDFs in Room 207 are protected. Request permission from the Chief Admin or a Room 207 Admin to open them.
+        </p>
+        <div class="mt-5">
+          ${already
+            ? `<span class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-bold">⏳ Request Sent — Awaiting Admin Approval</span>`
+            : `<button onclick="requestContentAccess('${scope}')" class="px-5 py-2.5 rounded-xl neon-btn text-xs font-bold">Request Permission from Admins</button>`}
+        </div>
+      </div>`;
+  }
+
+  function render() {
+    if (!currentUser || !state) return;
+    const pendingCount = isAdmin() ? (state.pendingRegistrations.length + state.accessRequests.length) : 0;
+
+    $('nav-list').innerHTML = TABS.map(([id, ico, lbl]) => {
+      const badge = id === 'admin' && pendingCount > 0
+        ? `<span class="ml-auto px-1.5 py-0.5 rounded-full bg-[#ff1744] text-white text-[10px] font-extrabold">${pendingCount}</span>`
+        : '';
+      const lockIcon = ((id === 'assignments' && !hasAsgAccess()) || (id === 'vault' && !hasVaultAccess()))
+        ? `<span class="ml-auto text-[10px] text-zinc-500">🔒</span>` : '';
+      return `
+        <button onclick="goTab('${id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition ${
+          activeTab === id
+            ? 'bg-[#ff1744]/15 text-white border border-[#ff1744]/45 shadow-[0_0_16px_rgba(255,23,68,0.18)]'
+            : 'text-zinc-400 hover:bg-white/5 hover:text-white border border-transparent'
+        }">
+          <span>${ico}</span><span>${esc(lbl)}</span>${badge}${lockIcon}
+        </button>`;
+    }).join('');
+
+    $('page-title').textContent = (TABS.find(x => x[0] === activeTab) || TABS[0])[2];
+    const sbAv = avatars[currentUser.username];
+    $('sb-avatar').outerHTML = sbAv && sbAv.dataUrl
+      ? `<img id="sb-avatar" src="${esc(sbAv.dataUrl)}" class="w-9 h-9 rounded-full object-cover border border-[#ff1744]/60 shrink-0"/>`
+      : `<div id="sb-avatar" class="w-9 h-9 rounded-full bg-gradient-to-br from-[#ff1744] to-[#9b0020] text-white font-bold text-xs flex items-center justify-center shrink-0 border border-[#ff8fa3]/40">${esc(initials(currentUser.fullName))}</div>`;
+    $('sb-name').textContent = currentUser.fullName;
+    $('sb-role').textContent = currentUser.title;
+
+    const mc = $('main-content');
+    const bCls = 'px-3.5 py-2 rounded-xl neon-btn text-xs font-bold';
+
+    if (activeTab === 'overview') {
+      const td = todayName();
+      const todayCls = state.classes.filter(c => c.day === td).length;
+      const openAsg = state.assignments.filter(a => a.status !== 'Done' && a.status !== 'Completed').length;
+      const avgPct = Math.round(state.users.reduce((sum, u) => sum + ((state.progress.find(p => p.username === u.username) || {}).pct || 0), 0) / Math.max(1, state.users.length));
+
+      mc.innerHTML = `
+        ${isAdmin() && state.pendingRegistrations.length ? `
+          <div class="glass-card rounded-2xl p-4 mb-5 border border-[#ff1744]/55 bg-[#ff1744]/10 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs"><strong class="text-white">⏳ Approval Alert:</strong> <span class="text-[#ffb3c1]">${state.pendingRegistrations.length} new registration request(s) waiting for your approval.</span></div>
+            <button onclick="goTab('admin')" class="${bCls}">Review Approvals →</button>
+          </div>` : ''}
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+          <div class="glass-card rounded-2xl p-4"><p class="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">Community Members</p><p class="text-2xl font-extrabold text-white mt-1 neon-text">${state.users.length}</p></div>
+          <div class="glass-card rounded-2xl p-4"><p class="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">Community Posts</p><p class="text-2xl font-extrabold text-[#ff4d6d] mt-1">${state.communityPosts.length}</p></div>
+          <div class="glass-card rounded-2xl p-4"><p class="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">Classes (${td.slice(0,3)}) / Tasks</p><p class="text-2xl font-extrabold text-white mt-1">${todayCls} <span class="text-sm text-zinc-400 font-normal">/ ${openAsg}</span></p></div>
+          <div class="glass-card rounded-2xl p-4"><p class="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">Avg Progress</p><p class="text-2xl font-extrabold text-[#ff4d6d] mt-1">${avgPct}%</p></div>
+        </div>
+        <div class="flex items-center justify-between mb-3"><h3 class="text-sm font-bold text-white uppercase tracking-wider">Room 207 Squad &amp; Community</h3><button onclick="goTab('community')" class="${bCls}">Open Community Hub →</button></div>
+        <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          ${state.users.map(u => `
+            <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col gap-3">
+              <div class="flex items-center gap-3.5">
+                ${renderAvatar(u)}
+                <div class="min-w-0">
+                  <h3 class="text-sm font-bold text-white truncate">${esc(u.fullName)}</h3>
+                  <p class="text-[11px] text-zinc-400 truncate">@${esc(u.username)} • ${esc(u.branch || 'Room 207')}</p>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-md ${u.role==='CHIEF_ADMIN'?'bg-[#ff1744] text-white':'bg-[#ff1744]/15 border border-[#ff1744]/35 text-[#ff8fa3]'} text-[10px] font-bold">${esc(u.title)}</span>
+                </div>
+              </div>
+              <p class="text-xs text-zinc-400">${esc(u.bio || 'Room 207 Member')}</p>
+              <div class="flex flex-wrap gap-2 mt-auto pt-1">
+                ${(isChief() || u.username === currentUser.username) ? `<button onclick="editMember('${esc(u.username)}')" class="px-3 py-1.5 rounded-lg border border-white/10 bg-white/5 hover:border-[#ff1744]/50 hover:text-white text-[11px] font-semibold transition">Edit &amp; Photo</button>` : ''}
+                ${isChief() && u.role !== 'CHIEF_ADMIN' ? `<button onclick="removeMember('${esc(u.username)}')" class="px-3 py-1.5 rounded-lg border border-rose-500/40 bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[11px] font-semibold transition">Remove</button>` : ''}
+                ${safeUrl(u.instagram) ? `<a target="_blank" href="${esc(safeUrl(u.instagram))}" class="px-2.5 py-1.5 rounded-lg bg-[#ff1744]/15 text-[#ff8fa3] text-[11px] font-semibold">IG ↗</a>` : ''}
+                ${safeUrl(u.github) ? `<a target="_blank" href="${esc(safeUrl(u.github))}" class="px-2.5 py-1.5 rounded-lg bg-white/10 text-white text-[11px] font-semibold">GH ↗</a>` : ''}
+                ${safeUrl(u.linkedin) ? `<a target="_blank" href="${esc(safeUrl(u.linkedin))}" class="px-2.5 py-1.5 rounded-lg bg-white/10 text-white text-[11px] font-semibold">IN ↗</a>` : ''}
+              </div>
+            </div>`).join('')}
+        </div>`;
+
+    } else if (activeTab === 'community') {
+      const cats = ['ALL', 'Announcement', 'Discussion', 'Doubt', 'Event'];
+      const posts = [...state.communityPosts]
+        .filter(p => communityFilter === 'ALL' || p.category === communityFilter)
+        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.ts - a.ts));
+
+      mc.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex flex-wrap gap-1.5">
+            ${cats.map(c => `<button onclick="setCommFilter('${c}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${communityFilter===c ? 'neon-btn' : 'border border-white/10 bg-white/5 text-zinc-400 hover:text-white'}">${c}</button>`).join('')}
+          </div>
+          <button onclick="newCommunityPost()" class="${bCls}">+ New Post</button>
+        </div>
+        <div class="space-y-4">
+          ${posts.map(p => {
+            const liked = Array.isArray(p.likes) && p.likes.includes(currentUser.username);
+            const cmId = 'cm_' + p.id;
+            return `
+            <div class="glass-card rounded-2xl p-5 ${p.pinned ? 'border-[#ff1744]/55 shadow-[0_0_24px_rgba(255,23,68,0.14)]' : ''}">
+              <div class="flex items-start justify-between gap-3 mb-2">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    ${p.pinned ? '<span class="px-2 py-0.5 rounded bg-[#ff1744] text-white text-[10px] font-bold">📌 PINNED</span>' : ''}
+                    <span class="px-2 py-0.5 rounded bg-[#ff1744]/15 border border-[#ff1744]/35 text-[#ff8fa3] text-[10px] font-bold">${esc(p.category)}</span>
+                    <span class="text-xs font-bold text-white">${esc(p.authorName)}</span>
+                    <span class="text-[10px] text-zinc-500">@${esc(p.author)} • ${new Date(p.ts).toLocaleString('en-IN')}</span>
+                  </div>
+                  <h3 class="text-base font-bold text-white mt-2">${esc(p.title)}</h3>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  ${isAdmin() ? `<button onclick="togglePin('${p.id}')" class="text-xs text-zinc-400 hover:text-[#ff4d6d]" title="Pin/Unpin">📌</button>` : ''}
+                  ${(isAdmin() || p.author === currentUser.username) ? `<button onclick="deletePost('${p.id}')" class="text-xs text-rose-400 hover:text-white">✕</button>` : ''}
+                </div>
+              </div>
+              <p class="text-xs text-zinc-300 leading-relaxed whitespace-pre-line">${esc(p.body)}</p>
+              <div class="flex items-center gap-4 mt-4 pt-3 border-t border-white/10 text-xs">
+                <button onclick="toggleLike('${p.id}')" class="flex items-center gap-1.5 font-semibold ${liked ? 'text-[#ff4d6d]' : 'text-zinc-400 hover:text-white'}">
+                  <span>${liked ? '❤️' : '🤍'}</span><span>${(p.likes || []).length} Likes</span>
+                </button>
+                <span class="text-zinc-500">💬 ${(p.comments || []).length} Comments</span>
+              </div>
+              <div class="mt-3 space-y-2">
+                ${(p.comments || []).map(cm => `
+                  <div class="px-3 py-2 rounded-xl bg-black/50 border border-white/5 text-xs">
+                    <span class="font-bold text-[#ff8fa3]">${esc(cm.authorName)}</span>
+                    <span class="text-zinc-500 text-[10px] ml-1">@${esc(cm.author)}</span>
+                    <p class="text-zinc-300 mt-0.5">${esc(cm.text)}</p>
+                  </div>`).join('')}
+                <div class="flex gap-2 pt-1">
+                  <input id="${cmId}" type="text" placeholder="Write a reply..." onkeydown="if(event.key==='Enter'){event.preventDefault();addComment('${p.id}','${cmId}');}" class="flex-1 px-3 py-2 rounded-xl neon-input text-xs"/>
+                  <button onclick="addComment('${p.id}','${cmId}')" class="px-3.5 py-2 rounded-xl border border-[#ff1744]/40 bg-[#ff1744]/15 hover:bg-[#ff1744]/30 text-[#ff8fa3] text-xs font-bold">Reply</button>
+                </div>
+              </div>
+            </div>`;
+          }).join('') || '<div class="glass-card rounded-2xl p-8 text-center text-xs text-zinc-500">No posts in this category yet.</div>'}
+        </div>`;
+
+    } else if (activeTab === 'assignments') {
+      if (!hasAsgAccess()) { mc.innerHTML = renderLockedGate('assignments', 'Assignments (PDF)'); return; }
+      mc.innerHTML = `
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+          <div>
+            <h3 class="font-bold text-white">Assignments &amp; Direct PDF Files</h3>
+            <p class="text-[11px] text-zinc-400">Upload PDF directly—anyone with access can view or download right here.</p>
+          </div>
+          ${isAdmin() ? `<button class="${bCls}" onclick="openAddAssignmentModal()">+ Upload Assignment PDF</button>` : '<span class="text-[11px] text-emerald-400 font-semibold">✓ Admin Access Granted</span>'}
+        </div>
+        <div class="glass-card rounded-2xl overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="text-zinc-400 border-b border-white/10 bg-white/[0.02]">
+              <tr><th class="p-3.5">Subject</th><th class="p-3.5">Assignment</th><th class="p-3.5">PDF File</th><th class="p-3.5">Due</th><th class="p-3.5">Status</th><th class="p-3.5"></th></tr>
+            </thead>
+            <tbody>
+              ${state.assignments.map(a => `
+                <tr class="border-b border-white/5">
+                  <td class="p-3.5 font-bold text-white">${esc(a.subject)}</td>
+                  <td class="p-3.5">${esc(a.title)}<div class="text-[10px] text-zinc-500">${esc(a.priority || 'Medium')} Priority</div></td>
+                  <td class="p-3.5 whitespace-nowrap">
+                    ${a.fileId
+                      ? `<button onclick="openPdfItem('assignments','${a.id}',false)" class="px-2.5 py-1 rounded-lg neon-btn text-[11px] font-bold mr-1.5">📄 Open PDF</button>
+                         <button onclick="openPdfItem('assignments','${a.id}',true)" class="px-2 py-1 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-[11px]" title="Download PDF">⬇</button>
+                         <div class="text-[10px] text-zinc-400 mt-1 truncate max-w-[170px]">${esc(a.fileName || '')} ${a.fileSize ? '(' + fmtBytes(a.fileSize) + ')' : ''}</div>`
+                      : (isAdmin()
+                          ? `<button onclick="attachPdfToExisting('assignments','${a.id}')" class="px-2.5 py-1 rounded-lg border border-[#ff1744]/40 bg-[#ff1744]/10 text-[#ff8fa3] text-[11px] font-semibold">+ Attach PDF</button>`
+                          : '<span class="text-zinc-500">No PDF</span>')}
+                  </td>
+                  <td class="p-3.5 text-zinc-400 whitespace-nowrap">${esc(a.due || 'TBD')}</td>
+                  <td class="p-3.5"><span class="px-2 py-0.5 rounded bg-[#ff1744]/15 border border-[#ff1744]/35 text-[#ff8fa3] font-bold">${esc(a.status)}</span></td>
+                  <td class="p-3.5 text-right whitespace-nowrap">
+                    ${isAdmin() ? `<button onclick="toggleStatus('assignments','${a.id}','Pending','Done')" class="mr-3 text-emerald-400 font-semibold">Toggle</button><button onclick="delItem('assignments','${a.id}')" class="text-[#ff4d6d]">✕</button>` : ''}
+                  </td>
+                </tr>`).join('') || '<tr><td colspan="6" class="p-6 text-center text-zinc-500">No assignments uploaded yet.</td></tr>'}
+            </tbody>
+          </table>
+        </div>`;
+
+    } else if (activeTab === 'vault') {
+      if (!hasVaultAccess()) { mc.innerHTML = renderLockedGate('vault', 'Notes & PDFs'); return; }
+      mc.innerHTML = `
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+          <div>
+            <h3 class="font-bold text-white">Notes &amp; Direct PDF Vault</h3>
+            <p class="text-[11px] text-zinc-400">No external links needed—PDFs are stored directly in Room 207 Firebase.</p>
+          </div>
+          ${isAdmin() ? `<button class="${bCls}" onclick="openUploadNoteModal()">+ Upload PDF Note</button>` : '<span class="text-[11px] text-emerald-400 font-semibold">✓ Admin Access Granted</span>'}
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          ${state.vault.map(v => `
+            <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col gap-2.5">
+              <div class="flex justify-between items-start gap-2">
+                <b class="text-white text-sm">${esc(v.title)}</b>
+                ${isAdmin() ? `<button onclick="delItem('vault','${v.id}')" class="text-[#ff4d6d] text-xs shrink-0">✕</button>` : ''}
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                <span class="px-2 py-0.5 rounded bg-[#ff1744]/15 border border-[#ff1744]/35 text-[#ff8fa3] font-semibold">${esc(v.subject)}</span>
+                ${v.fileName ? `<span class="text-zinc-400 truncate max-w-[200px]">📎 ${esc(v.fileName)} (${fmtBytes(v.fileSize)})</span>` : ''}
+              </div>
+              ${v.content ? `<p class="text-xs text-zinc-300 leading-relaxed">${esc(v.content)}</p>` : ''}
+              <div class="flex flex-wrap gap-2 mt-auto pt-2">
+                ${v.fileId
+                  ? `<button onclick="openPdfItem('vault','${v.id}',false)" class="${bCls}">📄 Open PDF</button>
+                     <button onclick="openPdfItem('vault','${v.id}',true)" class="px-3.5 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-semibold">⬇ Download</button>`
+                  : (isAdmin() ? `<button onclick="attachPdfToExisting('vault','${v.id}')" class="px-3.5 py-2 rounded-xl border border-[#ff1744]/40 bg-[#ff1744]/15 text-[#ff8fa3] text-xs font-bold">+ Upload PDF to this Note</button>` : '')}
+              </div>
+            </div>`).join('') || '<p class="text-xs text-zinc-500">No PDF notes uploaded yet.</p>'}
+        </div>`;
+
+    } else if (activeTab === 'classes') {
+      const td = todayName();
+      mc.innerHTML = `<div class="flex justify-between items-center mb-4"><h3 class="font-bold text-white">Weekly Timetable</h3>${isAdmin() ? `<button class="${bCls}" onclick="addModal('classes',[['day','Day','Monday'],['time','Time','10:00 - 11:00'],['subject','Subject',''],['faculty','Faculty',''],['room','Room','']])">+ Add Class</button>` : ''}</div>
+        <div class="glass-card rounded-2xl overflow-x-auto"><table class="w-full text-left text-xs"><thead class="text-zinc-400 border-b border-white/10 bg-white/[0.02]"><tr><th class="p-3.5">Day</th><th class="p-3.5">Time</th><th class="p-3.5">Subject</th><th class="p-3.5">Faculty</th><th class="p-3.5">Room</th><th class="p-3.5"></th></tr></thead>
+        <tbody>${state.classes.map(c => `<tr class="border-b border-white/5 ${c.day===td?'bg-[#ff1744]/10':''}"><td class="p-3.5 font-bold text-white">${esc(c.day)}</td><td class="p-3.5 text-[#ff8fa3]">${esc(c.time)}</td><td class="p-3.5">${esc(c.subject)}</td><td class="p-3.5 text-zinc-400">${esc(c.faculty||'—')}</td><td class="p-3.5">${esc(c.room||'—')}</td><td class="p-3.5 text-right">${isAdmin() ? `<button onclick="delItem('classes','${c.id}')" class="text-[#ff4d6d]">✕</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
+
+    } else if (activeTab === 'classrooms') {
+      mc.innerHTML = `<div class="flex justify-between items-center mb-4"><h3 class="font-bold text-white">Classrooms &amp; Google Maps</h3>${isAdmin() ? `<button class="${bCls}" onclick="addModal('classrooms',[['name','Room / Lab Name',''],['building','Building',''],['mapsUrl','Google Maps URL','https://maps.google.com']])">+ Add Classroom</button>` : ''}</div>
+        <div class="grid sm:grid-cols-2 gap-4">${state.classrooms.map(c => `<div class="glass-card glass-card-hover rounded-2xl p-5"><div class="flex justify-between items-start"><b class="text-white">${esc(c.name)}</b>${isAdmin() ? `<button onclick="delItem('classrooms','${c.id}')" class="text-[#ff4d6d] text-xs">✕</button>` : ''}</div><p class="text-xs text-zinc-400 mt-1 mb-4">${esc(c.building)} ${c.floor?'• '+esc(c.floor):''}</p><a target="_blank" href="${esc(safeUrl(c.mapsUrl)||'https://maps.google.com')}" class="${bCls} inline-block">Open in Maps ↗</a></div>`).join('')}</div>`;
+
+    } else if (activeTab === 'cleanliness' || activeTab === 'rules') {
+      const col = activeTab === 'cleanliness' ? 'cleanRules' : 'roomRules';
+      mc.innerHTML = `<div class="flex justify-between items-center mb-4"><h3 class="font-bold text-white">${activeTab==='cleanliness'?'Cleanliness':'Room 207'} Rules</h3>${isAdmin() ? `<button class="${bCls}" onclick="addModal('${col}',[['text','Rule Description','']])">+ Add Rule</button>` : ''}</div>
+        <div class="space-y-3">${state[col].map((r, i) => `<div class="glass-card rounded-xl p-4 flex justify-between items-center gap-3 text-xs"><span><b class="text-[#ff4d6d] mr-2">#${i+1}</b>${esc(r.text)}</span>${isAdmin() ? `<button onclick="delItem('${col}','${r.id}')" class="text-[#ff4d6d]">✕</button>` : ''}</div>`).join('')}</div>`;
+
+    } else if (activeTab === 'shifts') {
+      mc.innerHTML = `<div class="flex justify-between items-center mb-4"><h3 class="font-bold text-white">Weekly Work Shift Roster</h3>${isAdmin() ? `<button class="${bCls}" onclick="addModal('shifts',[['day','Day','Monday'],['task','Duty / Task',''],['who','Username','ronak']])">+ Add Shift</button>` : ''}</div>
+        <div class="glass-card rounded-2xl overflow-x-auto"><table class="w-full text-left text-xs"><thead class="text-zinc-400 border-b border-white/10 bg-white/[0.02]"><tr><th class="p-3.5">Day</th><th class="p-3.5">Duty</th><th class="p-3.5">Member</th><th class="p-3.5">Status</th><th class="p-3.5"></th></tr></thead>
+        <tbody>${state.shifts.map(s => `<tr class="border-b border-white/5"><td class="p-3.5 font-bold text-white">${esc(s.day)}</td><td class="p-3.5">${esc(s.task)}</td><td class="p-3.5 text-[#ff8fa3]">@${esc(s.who)}</td><td class="p-3.5"><span class="px-2 py-0.5 rounded ${s.status==='Done'?'bg-emerald-500/15 text-emerald-300':'bg-[#ff1744]/15 text-[#ff8fa3]'} font-bold">${esc(s.status)}</span></td><td class="p-3.5 text-right whitespace-nowrap">${isAdmin() ? `<button onclick="toggleStatus('shifts','${s.id}','Pending','Done')" class="mr-3 text-emerald-400 font-semibold">Toggle</button><button onclick="delItem('shifts','${s.id}')" class="text-[#ff4d6d]">✕</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
+
+    } else if (activeTab === 'events' || activeTab === 'exams') {
+      const label = activeTab === 'events' ? 'Meetings & Important Dates' : 'Exam Dates Countdown';
+      mc.innerHTML = `<div class="flex justify-between items-center mb-4"><h3 class="font-bold text-white">${label}</h3>${isAdmin() ? `<button class="${bCls}" onclick="addModal('${activeTab}',[['title','Title / Subject',''],['date','Date','','date'],['note','Details / Syllabus','']])">+ Add</button>` : ''}</div>
+        <div class="grid sm:grid-cols-2 gap-4">${state[activeTab].map(x => {
+          const d = daysUntil(x.date);
+          const badge = d === null ? 'TBD' : (d < 0 ? 'Past' : (d === 0 ? 'TODAY!' : `${d}d left`));
+          return `<div class="glass-card glass-card-hover rounded-2xl p-5"><div class="flex justify-between items-start gap-2"><b class="text-white">${esc(x.title)}</b><span class="px-2 py-0.5 rounded bg-[#ff1744]/20 border border-[#ff1744]/40 text-[#ff8fa3] text-[10px] font-bold whitespace-nowrap">${badge}</span></div><p class="text-[11px] text-[#ff4d6d] mt-1">${esc(x.date||'TBD')}</p><p class="text-xs text-zinc-400 mt-1 mb-3">${esc(x.note||'')}</p>${isAdmin() ? `<button onclick="delItem('${activeTab}','${x.id}')" class="text-xs text-rose-400 hover:underline">Delete</button>` : ''}</div>`;
+        }).join('') || '<p class="text-xs text-zinc-500">Nothing scheduled yet.</p>'}</div>`;
+
+    } else if (activeTab === 'progress') {
+      mc.innerHTML = `<div class="flex justify-between items-center mb-4"><h3 class="font-bold text-white">Daily Progress Comparison</h3><button class="${bCls}" onclick="logProg()">Log My Progress</button></div>
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          ${state.users.map(u => {
+            const p = state.progress.find(x => x.username === u.username) || { pct: 0, hours: 0, note: '' };
+            return `<div><div class="flex justify-between text-xs mb-1.5"><b class="text-white">${esc(u.fullName)}</b><span class="text-[#ff4d6d] font-bold">${p.pct}% <span class="text-zinc-500 font-normal">(${p.hours||0}h)</span></span></div>
+              <div class="h-2.5 rounded-full bg-black/80 border border-white/5 overflow-hidden"><div class="h-full bg-gradient-to-r from-[#9b0020] via-[#ff1744] to-[#ff758f] shadow-[0_0_12px_rgba(255,23,68,0.6)] transition-all duration-300" style="width:${Math.min(100,p.pct)}%"></div></div>
+              <p class="text-[11px] text-zinc-400 mt-1">${esc(p.note||'')}</p></div>`;
+          }).join('')}
+        </div>`;
+
+    } else if (activeTab === 'requests') {
+      mc.innerHTML = `<div class="flex justify-between items-center mb-4"><h3 class="font-bold text-white">Resource Requests &amp; Approvals</h3><button class="${bCls}" onclick="addModal('requests',[['title','Request Title',''],['note','Reason / Detail','']])">+ New Request</button></div>
+        <div class="space-y-3">${state.requests.map(r => `<div class="glass-card rounded-2xl p-4 flex justify-between items-center gap-3 text-xs"><div><b class="text-white">${esc(r.title)}</b><p class="text-zinc-400 mt-0.5">${esc(r.note)}</p></div><div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded bg-[#ff1744]/15 text-[#ff8fa3] font-bold">${esc(r.status)}</span>${isAdmin() ? `<button onclick="toggleStatus('requests','${r.id}','Pending','Approved')" class="text-emerald-400 font-semibold">Approve</button><button onclick="delItem('requests','${r.id}')" class="text-[#ff4d6d]">✕</button>` : ''}</div></div>`).join('') || '<p class="text-xs text-zinc-500">No requests yet.</p>'}</div>`;
+
+    } else if (activeTab === 'credentials') {
+      mc.innerHTML = `
+        <div class="max-w-lg mx-auto space-y-5">
+          <div class="glass-card rounded-2xl p-6">
+            <h3 class="text-base font-bold text-white mb-1">Change My Username &amp; Password</h3>
+            <p class="text-xs text-zinc-400 mb-4">Your updated credentials sync live to Firebase so you can log in from any device.</p>
+            <form id="self-cred-form" class="space-y-3.5">
+              <div><label class="block text-[10px] uppercase text-zinc-400 mb-1">Current Password (Required)</label><input id="sc-cur" type="password" required class="w-full px-3.5 py-2.5 rounded-xl neon-input text-sm"/></div>
+              <div><label class="block text-[10px] uppercase text-zinc-400 mb-1">Username</label><input id="sc-user" type="text" value="${esc(currentUser.username)}" required class="w-full px-3.5 py-2.5 rounded-xl neon-input text-sm"/></div>
+              <div><label class="block text-[10px] uppercase text-zinc-400 mb-1">New Password (leave blank to keep current)</label><input id="sc-new" type="password" minlength="6" placeholder="Min 6 characters" class="w-full px-3.5 py-2.5 rounded-xl neon-input text-sm"/></div>
+              <button type="submit" class="w-full py-2.5 rounded-xl neon-btn text-xs font-bold">Update Credentials &amp; Sync</button>
+            </form>
+          </div>
+          <div class="glass-card rounded-2xl p-5 flex items-center justify-between gap-3 text-xs">
+            <div><b class="text-white">Standalone Credentials File</b><p class="text-zinc-400 mt-0.5">You can also open the dedicated Credentials Manager page.</p></div>
+            <a href="credentials.html" class="px-3.5 py-2 rounded-xl border border-[#ff1744]/40 bg-[#ff1744]/15 text-[#ff8fa3] font-bold whitespace-nowrap">Open File ↗</a>
+          </div>
+        </div>`;
+      $('self-cred-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const curHash = await sha256($('sc-cur').value);
+        const match = (currentUser.passwordHash && currentUser.passwordHash === curHash) || (currentUser.password && currentUser.password === $('sc-cur').value);
+        if (!match) return toast('Current password is incorrect.', 'err');
+        const nu = $('sc-user').value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+        if (nu.length < 3) return toast('Username must be at least 3 chars.', 'err');
+        if (nu !== currentUser.username && state.users.some(x => x.username === nu)) return toast('Username already taken.', 'err');
+        const oldU = currentUser.username;
+        currentUser.username = nu;
+        const np = $('sc-new').value;
+        if (np) { currentUser.passwordHash = await sha256(np); delete currentUser.password; }
+        localStorage.setItem(SESSION_KEY, nu);
+        await saveState('SELF_CREDS_UPDATE', `@${oldU} updated login credentials`);
+        render();
+        toast('Your username/password has been updated & live synced!');
+      };
+
+    } else if (activeTab === 'admin') {
+      if (!isAdmin()) {
+        mc.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-xs text-zinc-400">🛡️ This panel is restricted to Room 207 Admins and the Chief Admin.</div>`;
+        return;
+      }
+      mc.innerHTML = `
+        <div class="glass-card rounded-2xl p-5 mb-5 border border-[#ff1744]/40">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-sm text-white">⏳ Waiting for Approval — Pending Registrations</h3>
+            <span class="px-2 py-0.5 rounded-full bg-[#ff1744]/20 text-[#ff8fa3] text-[10px] font-bold">${state.pendingRegistrations.length} Waiting</span>
+          </div>
+          ${state.pendingRegistrations.length ? `<div class="space-y-2.5">${state.pendingRegistrations.map(r => `
+            <div class="p-3.5 rounded-xl bg-black/60 border border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div>
+                <b class="text-white">${esc(r.fullName)}</b> <span class="text-[#ff8fa3]">@${esc(r.username)}</span>
+                <p class="text-zinc-400 text-[11px]">${esc(r.branch)} • ${esc(r.email)}${r.reason ? ' • ' + esc(r.reason) : ''}</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="approveReg('${r.id}','MEMBER')" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold">Approve Member</button>
+                ${isChief() ? `<button onclick="approveReg('${r.id}','ADMIN')" class="px-3 py-1.5 rounded-lg bg-[#ff1744]/20 border border-[#ff1744]/45 text-[#ff8fa3] font-bold">Approve Admin</button>` : ''}
+                <button onclick="rejectReg('${r.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 font-bold">Reject</button>
+              </div>
+            </div>`).join('')}</div>` : '<p class="text-xs text-zinc-500">No pending registration requests.</p>'}
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 mb-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-sm text-white">🔒 Assignments &amp; Notes Access Requests</h3>
+            <span class="px-2 py-0.5 rounded-full bg-white/10 text-zinc-300 text-[10px] font-bold">${state.accessRequests.length} Pending</span>
+          </div>
+          ${state.accessRequests.length ? `<div class="space-y-2">${state.accessRequests.map(r => `
+            <div class="p-3 rounded-xl bg-black/50 border border-white/5 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <span><b class="text-white">${esc(r.fullName)}</b> (@${esc(r.username)}) requested access to <strong class="text-[#ff4d6d] uppercase">${esc(r.scope)}</strong></span>
+              <div class="flex gap-2">
+                <button onclick="handleAccessReq('${r.id}',true)" class="px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold">Grant</button>
+                <button onclick="handleAccessReq('${r.id}',false)" class="px-3 py-1 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 font-bold">Deny</button>
+              </div>
+            </div>`).join('')}</div>` : '<p class="text-xs text-zinc-500">No pending content access requests.</p>'}
+        </div>
+
+        <div class="glass-card rounded-2xl overflow-x-auto mb-5">
+          <div class="px-5 py-3.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-sm text-white">Members, Roles &amp; Content Permissions</h3>
+            ${isChief() ? `<button onclick="applyUniqueAdminPasswords()" class="px-3 py-1.5 rounded-xl border border-[#ff1744]/40 bg-[#ff1744]/15 text-[#ff8fa3] text-[11px] font-bold">Apply Unique Passwords to 6 Admins</button>` : ''}
+          </div>
+          <table class="w-full text-left text-xs">
+            <thead class="text-zinc-400 border-b border-white/10 bg-white/[0.02]"><tr><th class="p-3.5">Member</th><th class="p-3.5">Role</th><th class="p-3.5">Assignments</th><th class="p-3.5">Notes / Vault</th><th class="p-3.5 text-right">Controls</th></tr></thead>
+            <tbody>
+              ${state.users.map(u => `
+                <tr class="border-b border-white/5">
+                  <td class="p-3.5"><b class="text-white">${esc(u.fullName)}</b><div class="text-[10px] text-zinc-400">@${esc(u.username)}</div></td>
+                  <td class="p-3.5"><span class="px-2 py-0.5 rounded ${u.role==='CHIEF_ADMIN'?'bg-[#ff1744] text-white':'bg-white/10 text-zinc-200'} text-[10px] font-bold">${esc(u.role)}</span></td>
+                  <td class="p-3.5">${isAdmin(u) ? '<span class="text-emerald-400">Full (Admin)</span>' : `<button onclick="toggleMemberAccess('${esc(u.username)}','canAccessAssignments')" class="px-2.5 py-1 rounded-lg ${u.canAccessAssignments?'bg-emerald-500/20 text-emerald-300':'bg-zinc-800 text-zinc-400'} font-semibold">${u.canAccessAssignments?'Allowed ✓':'Locked ✕'}</button>`}</td>
+                  <td class="p-3.5">${isAdmin(u) ? '<span class="text-emerald-400">Full (Admin)</span>' : `<button onclick="toggleMemberAccess('${esc(u.username)}','canAccessVault')" class="px-2.5 py-1 rounded-lg ${u.canAccessVault?'bg-emerald-500/20 text-emerald-300':'bg-zinc-800 text-zinc-400'} font-semibold">${u.canAccessVault?'Allowed ✓':'Locked ✕'}</button>`}</td>
+                  <td class="p-3.5 text-right whitespace-nowrap space-x-2">
+                    ${isChief() ? `<button onclick="chiefEditCreds('${esc(u.username)}')" class="text-[#ff8fa3] hover:underline font-semibold">Creds</button>` : ''}
+                    ${isChief() && u.role !== 'CHIEF_ADMIN' ? `<button onclick="setUserRole('${esc(u.username)}','${u.role==='ADMIN'?'MEMBER':'ADMIN'}')" class="text-sky-400 hover:underline font-semibold">${u.role==='ADMIN'?'Demote':'Make Admin'}</button>` : ''}
+                    ${isChief() && u.role !== 'CHIEF_ADMIN' ? `<button onclick="removeMember('${esc(u.username)}')" class="text-rose-400 hover:underline font-semibold">Remove</button>` : ''}
+                  </td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 mb-5 text-xs space-y-2.5">
+          <h3 class="font-bold text-sm text-white">Firebase Cloud Diagnostics</h3>
+          <p class="text-zinc-400">Project: <code class="text-[#ff4d6d]">${firebaseConfig.projectId}</code> &bull; Status: <strong class="text-white">${esc(lastSyncInfo.text)}</strong></p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button class="${bCls}" onclick="pullCloud()">Force Pull</button>
+            <button class="px-3.5 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-semibold" onclick="exportBackup()">Export JSON</button>
+            ${isChief() ? `<button class="px-3.5 py-2 rounded-xl border border-rose-500/40 bg-rose-500/15 text-rose-300 text-xs font-semibold" onclick="resetDefaults()">Reset Defaults</button>` : ''}
+          </div>
+        </div>
+
+        ${isChief() && state.removedUsers.length ? `
+        <div class="glass-card rounded-2xl p-5 mb-5 text-xs">
+          <h3 class="font-bold text-sm text-white mb-3">Removed Accounts (Chief Admin Only)</h3>
+          <div class="space-y-2">
+            ${state.removedUsers.map(r => {
+              const un = typeof r === 'string' ? r : r.username;
+              const nm = typeof r === 'string' ? un : (r.fullName || un);
+              return `<div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-black/50 border border-white/5">
+                <span><strong class="text-white">${esc(nm)}</strong> <span class="text-zinc-400">(@${esc(un)})</span></span>
+                <button onclick="restoreMember('${esc(un)}')" class="px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-semibold">Restore</button>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>` : ''}
+
+        <div class="glass-card rounded-2xl overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="text-zinc-400 border-b border-white/10 bg-white/[0.02]"><tr><th class="p-3.5">Time</th><th class="p-3.5">Actor</th><th class="p-3.5">Action</th><th class="p-3.5">Details</th></tr></thead>
+            <tbody>${state.auditLogs.slice(0, 30).map(l => `<tr class="border-b border-white/5"><td class="p-3.5 text-zinc-400 whitespace-nowrap">${new Date(l.ts).toLocaleString('en-IN')}</td><td class="p-3.5">@${esc(l.actor)}</td><td class="p-3.5 text-[#ff4d6d] font-semibold">${esc(l.action)}</td><td class="p-3.5">${esc(l.detail)}</td></tr>`).join('')}</tbody>
+          </table>
+        </div>`;
+    }
+  }
+
+  /* ==================== BOOT ==================== */
+  (async function boot() {
+    checkLockTimer();
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      state = await normalizeState(raw);
+    } catch (_) {
+      state = await defaultState();
+    }
+    const sess = localStorage.getItem(SESSION_KEY);
+    if (sess) {
+      const u = state.users.find(x => x.username === sess);
+      if (u) {
+        currentUser = u;
+        $('auth-screen').classList.add('hidden');
+        $('app-shell').classList.remove('hidden');
+        render();
+      }
+    }
+    initFirebase();
+  })();
+})();
+</script>
+</body>
+</html>
