@@ -170,6 +170,42 @@
     .auth-aura {
       box-shadow: 0 28px 90px -20px rgba(0, 0, 0, 0.95), 0 0 65px rgba(255, 94, 108, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.09);
     }
+
+    /* Premium Museum Glass Display Case for Certificates */
+    .cert-glass-case {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.10) 0%, rgba(36, 16, 58, 0.82) 45%, rgba(16, 7, 28, 0.95) 100%);
+      border: 1px solid rgba(255, 180, 190, 0.30);
+      box-shadow:
+        0 20px 50px -18px rgba(0, 0, 0, 0.92),
+        0 0 32px rgba(255, 94, 108, 0.14),
+        inset 0 1px 1px rgba(255, 255, 255, 0.24),
+        inset 0 -1px 1px rgba(255, 94, 108, 0.18);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .cert-glass-case:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 133, 141, 0.65);
+      box-shadow:
+        0 26px 60px -18px rgba(0, 0, 0, 0.96),
+        0 0 42px rgba(255, 94, 108, 0.26),
+        inset 0 1px 1px rgba(255, 255, 255, 0.32);
+    }
+    .cert-glass-slide {
+      position: relative;
+      background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.09), rgba(12, 5, 22, 0.92));
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      box-shadow: inset 0 0 24px rgba(255, 255, 255, 0.07), 0 8px 24px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+    .cert-glass-slide::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.04) 28%, transparent 48%, rgba(255, 133, 141, 0.06) 100%);
+      pointer-events: none;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-rose-400 selection:text-[#12081c] pb-16 lg:pb-0">
@@ -590,81 +626,23 @@
     { username: 'shivam', fullName: 'Shivam Meena', title: '5th Admin', role: 'ADMIN', defPw: 'Shivam@207' }
   ];
 
-  const DEFAULT_BED_TAGS = [
-    { id: 'bed_1', label: 'Back Bunk • Upper', occupant: 'Mohammad Ronak Mansoori', username: 'ronak', note: 'Chief Admin Bed', x: 50, y: 31 },
-    { id: 'bed_2', label: 'Back Bunk • Lower', occupant: 'Adil Hussain Batt', username: 'adil', note: '1st Admin Bed', x: 49, y: 49 },
-    { id: 'bed_3', label: 'Right Bunk • Upper', occupant: 'Bakhtawar Quyoom', username: 'bakhtawar', note: '2nd Admin Bed', x: 77, y: 44 },
-    { id: 'bed_4', label: 'Right Bunk • Lower', occupant: 'Saksham Varma', username: 'saksham', note: '3rd Admin Bed', x: 79, y: 63 },
-    { id: 'bed_5', label: 'Middle Single Bed', occupant: 'Laksh Raina', username: 'laksh', note: '4th Admin Bed', x: 61, y: 58 },
-    { id: 'bed_6', label: 'Side Single Bed', occupant: 'Shivam Meena', username: 'shivam', note: '5th Admin Bed', x: 31, y: 65 }
-  ];
-
-
   const NIT_SRI_BRANCHES = ['CSE', 'IT', 'ECE', 'EE', 'ME', 'CE', 'CHE', 'MME'];
 
   const NIT_SRI_CURRICULUM = {
-    'Sem 1': [
-      { code: 'MAL-101', name: 'Engineering Mathematics I', credits: 4, dept: 'ALL' },
-      { code: 'PHL-101', name: 'Engineering Physics', credits: 4, dept: 'ALL' },
-      { code: 'CSL-101', name: 'Programming in C & Problem Solving', credits: 4, dept: 'ALL' },
-      { code: 'EEL-101', name: 'Basic Electrical Engineering', credits: 3, dept: 'ALL' },
-      { code: 'MEL-101', name: 'Engineering Graphics & Workshop', credits: 3, dept: 'ALL' },
-      { code: 'HUL-101', name: 'Communication Skills & Humanities', credits: 2, dept: 'ALL' }
-    ],
-    'Sem 2': [
-      { code: 'MAL-102', name: 'Engineering Mathematics II', credits: 4, dept: 'ALL' },
-      { code: 'CYL-101', name: 'Engineering Chemistry', credits: 4, dept: 'ALL' },
-      { code: 'ECL-101', name: 'Basic Electronics Engineering', credits: 3, dept: 'ALL' },
-      { code: 'MEL-102', name: 'Engineering Mechanics', credits: 4, dept: 'ALL' },
-      { code: 'CEL-101', name: 'Environmental Studies', credits: 2, dept: 'ALL' },
-      { code: 'CSL-102', name: 'Object Oriented Programming (C++)', credits: 3, dept: 'ALL' }
-    ],
-    'Sem 3': [
-      { code: 'CST-201', name: 'Data Structures & Algorithms', credits: 4, dept: 'CSE/IT' },
-      { code: 'CST-202', name: 'Discrete Mathematics', credits: 4, dept: 'CSE/IT' },
-      { code: 'CST-203', name: 'Digital Logic & Computer Design', credits: 4, dept: 'CSE/IT/ECE' },
-      { code: 'MAL-201', name: 'Engineering Mathematics III (Probability & Stats)', credits: 4, dept: 'ALL' },
-      { code: 'ECT-201', name: 'Signals & Systems / Network Theory', credits: 4, dept: 'ECE/EE' },
-      { code: 'MET-201', name: 'Thermodynamics & Strength of Materials', credits: 4, dept: 'ME/CE' }
-    ],
-    'Sem 4': [
-      { code: 'CST-204', name: 'Design & Analysis of Algorithms', credits: 4, dept: 'CSE/IT' },
-      { code: 'CST-205', name: 'Operating Systems', credits: 4, dept: 'CSE/IT' },
-      { code: 'CST-206', name: 'Computer Organization & Architecture', credits: 4, dept: 'CSE/IT' },
-      { code: 'CST-207', name: 'Database Management Systems', credits: 4, dept: 'CSE/IT' },
-      { code: 'ECT-204', name: 'Microprocessors & Analog Circuits', credits: 4, dept: 'ECE/EE' },
-      { code: 'MET-204', name: 'Fluid Mechanics & Manufacturing', credits: 4, dept: 'ME/CE' }
-    ],
-    'Sem 5': [
-      { code: 'CST-301', name: 'Computer Networks', credits: 4, dept: 'CSE/IT' },
-      { code: 'CST-302', name: 'Theory of Computation', credits: 4, dept: 'CSE/IT' },
-      { code: 'CST-303', name: 'Software Engineering', credits: 3, dept: 'CSE/IT' },
-      { code: 'ITT-301', name: 'Web Technologies & Cloud Basics', credits: 4, dept: 'CSE/IT' },
-      { code: 'HUL-301', name: 'Engineering Economics & Management', credits: 3, dept: 'ALL' }
-    ],
-    'Sem 6': [
-      { code: 'CST-305', name: 'Compiler Design', credits: 4, dept: 'CSE/IT' },
-      { code: 'CST-306', name: 'Artificial Intelligence & Machine Learning', credits: 4, dept: 'CSE/IT' },
-      { code: 'CST-307', name: 'Information Security & Cryptography', credits: 3, dept: 'CSE/IT' },
-      { code: 'CST-308', name: 'Distributed Systems / Elective I', credits: 3, dept: 'ALL' },
-      { code: 'CSP-309', name: 'Minor Project I', credits: 3, dept: 'ALL' }
-    ],
-    'Sem 7': [
-      { code: 'CST-401', name: 'Deep Learning / Department Elective II', credits: 3, dept: 'CSE/IT' },
-      { code: 'CST-402', name: 'Cloud Computing & DevOps / Open Elective', credits: 3, dept: 'ALL' },
-      { code: 'CSP-401', name: 'Major Project Phase I', credits: 6, dept: 'ALL' },
-      { code: 'CSI-401', name: 'Industrial Training / Internship Evaluation', credits: 2, dept: 'ALL' }
-    ],
-    'Sem 8': [
-      { code: 'CST-405', name: 'Department Elective III', credits: 3, dept: 'ALL' },
-      { code: 'CST-406', name: 'Open Elective II', credits: 3, dept: 'ALL' },
-      { code: 'CSP-402', name: 'Major Project Phase II & Viva', credits: 10, dept: 'ALL' }
-    ]
+    'Sem 1': [],
+    'Sem 2': [],
+    'Sem 3': [],
+    'Sem 4': [],
+    'Sem 5': [],
+    'Sem 6': [],
+    'Sem 7': [],
+    'Sem 8': []
   };
 
   const TABS = [
     ['overview', '👥', 'Member Directory'],
     ['personal', '👤', 'Personal Dashboard'],
+    ['achievements', '🏆', 'Achievements'],
     ['community', '🌐', 'Social Feed'],
     ['tasks', '✅', 'Tasks & Maintenance'],
     ['ledger', '💰', 'Daily Expense Ledger'],
@@ -702,6 +680,10 @@
   let bookFolders = [];           // Live synced from room207_book_folders/{id}
   let liveBooksItems = [];        // Live synced from room207_books/{id}
   let selectedBookSubject = '';
+  let liveAchievements = [];      // Live synced from room207_achievements/{id}
+  let liveAchievementsReady = false;
+  let achFilterUser = 'ALL';
+  let achFilterCat = 'ALL';
   let currentUser = null;
   let activeTab = 'overview';
   let communityFilter = 'ALL';
@@ -1020,7 +1002,6 @@
       classes: [
         { id: 'c1', day: 'Monday', time: '09:00 - 10:00', subject: 'Sample Lecture (Edit me)', faculty: 'Faculty Name', room: 'Block A - 101', type: 'Lecture' }
       ],
-      bedTags: DEFAULT_BED_TAGS.map(b => ({ ...b })),
       assignments: [],
       classrooms: [
         { id: 'cr1', name: 'Main Academic Block', building: 'Academic Block A', floor: '1st Floor', subjects: 'Regular Lectures', mapsUrl: 'https://maps.google.com/?q=Academic+Block' }
@@ -1148,9 +1129,6 @@
     }));
 
     if (!out.users.some(u => u.role === 'CHIEF_ADMIN')) out.users.unshift(def.users[0]);
-    if (!Array.isArray(out.bedTags) || out.bedTags.length !== 6) {
-      out.bedTags = DEFAULT_BED_TAGS.map((d, idx) => Object.assign({}, d, (Array.isArray(out.bedTags) && out.bedTags[idx]) ? out.bedTags[idx] : {}));
-    }
     if (!Array.isArray(out.verifyCodes) || !out.verifyCodes.length) out.verifyCodes = def.verifyCodes;
     out.alertConfig = Object.assign({ phone: '917889679626', ntfyTopic: 'nexus207-7889679626', pushEnabled: true, soundEnabled: true }, out.alertConfig || {});
     if (!String(out.alertConfig.ntfyTopic || '').trim()) out.alertConfig.ntfyTopic = 'nexus207-7889679626';
@@ -1990,6 +1968,28 @@
         liveBooksItems = items;
         if (currentUser && activeTab === 'books' && $('modal-backdrop').classList.contains('hidden')) render();
       }, () => {});
+
+      // Dedicated real-time Achievements & Certificates Glass Showcase listener
+      db.collection('room207_achievements').onSnapshot(async (qs) => {
+        const items = [];
+        qs.forEach(doc => items.push({ id: doc.id, ...doc.data() }));
+        if (!items.length && !liveAchievementsReady && state && Array.isArray(state.achievements) && state.achievements.length) {
+          liveAchievementsReady = true;
+          for (const a of state.achievements) {
+            if (a && a.id) {
+              try { await db.collection('room207_achievements').doc(a.id).set(JSON.parse(JSON.stringify(a))); } catch (_) {}
+            }
+          }
+          return;
+        }
+        items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        liveAchievements = items;
+        liveAchievementsReady = true;
+        if (state) state.achievements = items;
+        if (currentUser && ['achievements', 'personal', 'overview', 'timeline'].includes(activeTab) && $('modal-backdrop').classList.contains('hidden')) {
+          render();
+        }
+      }, () => {});
     } catch (err) {
       setSyncBadge('error', 'Init Error', err.message || '');
     }
@@ -2109,68 +2109,6 @@
   window.closeAuthModal = () => {
     $('auth-screen').classList.add('hidden');
     $('auth-screen').classList.remove('flex');
-  };
-
-  window.inspectBed = (bedId) => {
-    const b = (state.bedTags || DEFAULT_BED_TAGS).find(x => x.id === bedId);
-    if (!b) return;
-    if (currentUser && isAdmin()) {
-      editBedTag(bedId);
-      return;
-    }
-    openModal(`🛏️ ${b.label}`, `
-      <div class="space-y-3 text-xs">
-        <div class="p-4 rounded-2xl bg-[#160a24]/80 border border-rose-400/30 space-y-1.5">
-          <p class="text-[10px] uppercase tracking-wider text-rose-400 font-bold">${esc(b.label)}</p>
-          <p class="text-lg font-extrabold text-white">${esc(b.occupant || 'Unassigned')}</p>
-          ${b.note ? `<p class="text-slate-300">${esc(b.note)}</p>` : ''}
-        </div>
-        <p class="text-[11px] text-slate-400">Admins can Sign In from the top-right corner to edit bed assignments live.</p>
-      </div>`);
-  };
-
-  window.editBedTag = (bedId) => {
-    if (!isAdmin()) return toast('Only Admin or Chief Admin can edit bed tags.', 'err');
-    const b = state.bedTags.find(x => x.id === bedId);
-    if (!b) return;
-    openModal(`Edit Bed Tag — ${b.label}`, `
-      <form id="bed-edit-form" class="space-y-3.5">
-        <div>
-          <label class="block text-[10px] uppercase text-slate-400 mb-1">Bed Position Label</label>
-          <input name="label" value="${esc(b.label)}" required class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>
-        </div>
-        <div>
-          <label class="block text-[10px] uppercase text-slate-400 mb-1">Assigned Member Name (Kiska Bed Hai)</label>
-          <input name="occupant" value="${esc(b.occupant || '')}" required placeholder="e.g. Mohammad Ronak Mansoori" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>
-        </div>
-        <div>
-          <label class="block text-[10px] uppercase text-slate-400 mb-1">Quick Pick from Room 207 Members</label>
-          <select onchange="if(this.value) this.form.occupant.value = this.value" class="w-full px-3 py-2 rounded-xl neon-input text-xs">
-            <option value="">— Optional: Select Member —</option>
-            ${state.users.map(u => `<option value="${esc(u.fullName)}">${esc(u.fullName)} (@${esc(u.username)})</option>`).join('')}
-          </select>
-        </div>
-        <div>
-          <label class="block text-[10px] uppercase text-slate-400 mb-1">Short Note / Branch (Optional)</label>
-          <input name="note" value="${esc(b.note || '')}" placeholder="e.g. IT • Upper Bunk" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-white/10 text-xs text-slate-300">Cancel</button>
-          <button type="submit" class="px-4 py-2 rounded-xl neon-btn text-xs font-bold">Save Bed Tag &amp; Sync</button>
-        </div>
-      </form>`);
-    $('bed-edit-form').onsubmit = async (e) => {
-      e.preventDefault();
-      const f = new FormData(e.target);
-      b.label = String(f.get('label') || '').trim();
-      b.occupant = String(f.get('occupant') || '').trim();
-      b.note = String(f.get('note') || '').trim();
-      await saveState('UPDATE_BED_TAG', `${b.label} -> ${b.occupant}`);
-      closeModal();
-      render();
-      renderLanding();
-      toast(`Updated ${b.label} → ${b.occupant}!`);
-    };
   };
 
   function renderLanding() {
@@ -3033,54 +2971,138 @@
   window.setPersonalViewUser = (un) => { personalViewUser = un; render(); };
   window.setTimelineSearch = (v) => { timelineSearch = String(v || ''); render(); };
 
+  window.setAchFilterUser = (u) => { achFilterUser = u; render(); };
+  window.setAchFilterCat = (c) => { achFilterCat = c; render(); };
+
+  window.viewFullCertificate = (id) => {
+    const list = liveAchievementsReady ? liveAchievements : (state.achievements || []);
+    const a = list.find(x => x.id === id);
+    if (!a) return;
+    const owner = state.users.find(u => u.username === a.username) || { fullName: a.username };
+    openModal(`🏆 ${a.title}`, `
+      <div class="space-y-4">
+        ${a.certImage ? `
+          <div class="cert-glass-slide rounded-2xl p-2 bg-[#0c0514]">
+            <img src="${esc(a.certImage)}" alt="${esc(a.title)}" class="w-full max-h-[62vh] object-contain rounded-xl"/>
+          </div>
+          <div class="flex justify-center">
+            <a href="${esc(a.certImage)}" download="Certificate_${esc(a.id)}.jpg" class="px-4 py-2 rounded-xl neon-btn text-xs font-bold">⬇ Download Certificate</a>
+          </div>` : ''}
+        <div class="p-4 rounded-2xl bg-[#160a24]/85 border border-white/10 space-y-1.5 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded bg-rose-500/20 border border-rose-400/35 text-rose-200 text-[10px] font-bold">${esc(a.category || 'Achievement')}</span>
+            <span class="text-[10px] text-slate-400">${esc(a.date || '')}</span>
+          </div>
+          <p class="text-sm font-extrabold text-white pt-1">${esc(a.title)}</p>
+          <p class="text-[11px] text-rose-300 font-semibold">Awarded to: ${esc(owner.fullName)} (@${esc(a.username)})</p>
+          ${a.detail ? `<p class="text-slate-300 leading-relaxed pt-1">${esc(a.detail)}</p>` : ''}
+        </div>
+      </div>`);
+  };
+
   window.openAddAchievementModal = (un = currentUser.username) => {
-    if (!isChief() && un !== currentUser.username) return toast('You can only add achievements to your own dashboard.', 'err');
-    openModal('🏆 Add Academic Achievement', `
+    if (!isChief() && un !== currentUser.username) return toast('You can only add achievements to your own profile.', 'err');
+    openModal('🏆 Showcase Achievement & Certificate', `
       <form id="ach-f" class="space-y-3">
-        <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Achievement Title</label><input name="title" required maxlength="120" placeholder="e.g. 9.1 SGPA in Sem 3 / NIT Hackathon Winner" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/></div>
+        <div>
+          <label class="block text-[10px] uppercase text-slate-400 mb-1">Certificate / Achievement Name</label>
+          <input name="title" required maxlength="120" placeholder="e.g. NIT Hackathon Winner / AWS Cloud Certified" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>
+        </div>
         <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Category</label>
+          <div>
+            <label class="block text-[10px] uppercase text-slate-400 mb-1">Category</label>
             <select name="category" class="w-full px-3 py-2 rounded-xl neon-input text-xs">
               <option value="Academic">🎓 Academic / CGPA</option>
               <option value="Hackathon / Coding">💻 Hackathon / Coding</option>
               <option value="Certification">📜 Certification</option>
               <option value="Project / Tech">🚀 Project / Tech</option>
               <option value="NIT Award">🏅 NIT Srinagar Award</option>
+              <option value="Sports / Cultural">🏆 Sports / Cultural</option>
             </select>
           </div>
-          <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Date</label><input name="date" type="date" value="${todayISO()}" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/></div>
+          <div>
+            <label class="block text-[10px] uppercase text-slate-400 mb-1">Date</label>
+            <input name="date" type="date" value="${todayISO()}" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>
+          </div>
         </div>
-        <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Details</label><textarea name="detail" rows="2" placeholder="Short description of this milestone..." class="w-full px-3 py-2 rounded-xl neon-input text-sm"></textarea></div>
+        <div>
+          <label class="block text-[10px] uppercase text-slate-400 mb-1">Upload Certificate Image (Displayed inside Glass Case)</label>
+          <input id="ach-cert-img" type="file" accept="image/*" class="w-full px-3 py-2 rounded-xl neon-input text-xs file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-rose-500 file:text-white file:font-bold"/>
+          <p class="text-[10px] text-slate-400 mt-1">Auto-compressed &amp; live synced so everyone in Room 207 can view it.</p>
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase text-slate-400 mb-1">Description</label>
+          <textarea name="detail" rows="2" required placeholder="Short description of this certificate / achievement..." class="w-full px-3 py-2 rounded-xl neon-input text-sm"></textarea>
+        </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-white/10 text-xs text-slate-300">Cancel</button>
-          <button class="px-4 py-2 rounded-xl neon-btn text-xs font-bold">Save &amp; Sync</button>
+          <button id="ach-submit-btn" class="px-4 py-2 rounded-xl neon-btn text-xs font-bold">Publish to Glass Showcase</button>
         </div>
       </form>`);
     $('ach-f').onsubmit = async (e) => {
       e.preventDefault();
+      const btn = $('ach-submit-btn');
+      btn.disabled = true;
       const f = new FormData(e.target);
-      state.achievements = state.achievements || [];
-      state.achievements.unshift({
+      let certImage = '';
+      const imgFile = $('ach-cert-img') && $('ach-cert-img').files[0];
+      if (imgFile) {
+        try {
+          certImage = await compressImage(imgFile, 960, 0.80);
+        } catch (err) {
+          btn.disabled = false;
+          return toast('Certificate image failed: ' + err.message, 'err');
+        }
+      }
+      const achObj = {
         id: uid('ach'),
         username: un,
         title: String(f.get('title') || '').trim(),
-        category: String(f.get('category') || 'Academic'),
+        category: String(f.get('category') || 'Certification'),
         date: String(f.get('date') || todayISO()),
         detail: String(f.get('detail') || '').trim(),
+        certImage,
         ts: Date.now()
-      });
-      pushNotification('Achievement', `🏆 @${un}: ${f.get('title')}`, String(f.get('category')));
-      await saveState('ADD_ACHIEVEMENT', `@${un}: ${f.get('title')}`);
-      closeModal(); render(); toast('Achievement added to Dashboard & Digital Timeline!');
+      };
+      liveAchievements.unshift(achObj);
+      state.achievements = liveAchievements;
+      if (db) {
+        try { await db.collection('room207_achievements').doc(achObj.id).set(JSON.parse(JSON.stringify(achObj))); } catch (_) {}
+      }
+      pushNotification('Achievement', `🏆 @${un}: ${achObj.title}`, achObj.category);
+      await saveState('ADD_ACHIEVEMENT', `@${un}: ${achObj.title}`);
+      closeModal(); render(); toast('Achievement & Certificate live synced to Glass Showcase!');
     };
   };
 
   window.deleteAchievement = async (id) => {
-    const a = (state.achievements || []).find(x => x.id === id); if (!a) return;
+    const list = liveAchievementsReady ? liveAchievements : (state.achievements || []);
+    const a = list.find(x => x.id === id); if (!a) return;
     if (!isChief() && a.username !== currentUser.username) return toast('Only owner or Chief Admin can delete.', 'err');
-    state.achievements = state.achievements.filter(x => x.id !== id);
+    if (!confirm(`Delete achievement "${a.title}"?`)) return;
+    liveAchievements = liveAchievements.filter(x => x.id !== id);
+    state.achievements = (state.achievements || []).filter(x => x.id !== id);
+    if (db) { try { await db.collection('room207_achievements').doc(id).delete(); } catch (_) {} }
     await saveState('DELETE_ACHIEVEMENT', a.title);
-    render(); toast('Achievement removed.');
+    render(); toast('Achievement removed & synced.');
+  };
+
+  window.pullAchievementsCloud = async () => {
+    if (!db) return toast('Offline — check internet/Shields.', 'err');
+    try {
+      setSyncBadge('syncing', 'Syncing Achievements…');
+      const qs = await db.collection('room207_achievements').get();
+      const items = [];
+      qs.forEach(d => items.push({ id: d.id, ...d.data() }));
+      items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      liveAchievements = items;
+      liveAchievementsReady = true;
+      state.achievements = items;
+      setSyncBadge('synced', 'Live Synced');
+      render(); toast(`Achievements synced (${items.length} live)!`);
+    } catch (err) {
+      toast('Sync failed: ' + (err.code || err.message), 'err');
+    }
   };
 
   window.openAddDecisionModal = () => {
@@ -3417,6 +3439,13 @@
         <img src="${esc(card.dataUrl)}" alt="NIT Srinagar ID Card" class="w-full max-h-[65vh] object-contain rounded-2xl border border-rose-400/35 bg-[#0c0514]"/>
         <a href="${esc(card.dataUrl)}" download="NIT_Srinagar_ID_${esc(un)}.jpg" class="inline-block px-4 py-2 rounded-xl neon-btn text-xs font-bold">⬇ Download ID Image</a>
       </div>`);
+  };
+
+  window.deleteNitCurriculumSubject = async (id) => {
+    if (!isAdmin()) return toast('Only Admins can delete curriculum subjects.', 'err');
+    state.nitCustomCurriculum = (state.nitCustomCurriculum || []).filter(c => c.id !== id);
+    await saveState('DELETE_NIT_CURRICULUM', id);
+    render(); toast('Subject removed from curriculum.');
   };
 
   window.openAddNitCurriculumModal = () => {
@@ -3972,7 +4001,6 @@
       const todayCls = state.classes.filter(c => c.day === td).length;
       const openAsg = state.assignments.filter(a => a.status !== 'Done' && a.status !== 'Completed').length;
       const avgPct = Math.round(state.users.reduce((sum, u) => sum + ((state.progress.find(p => p.username === u.username) || {}).pct || 0), 0) / Math.max(1, state.users.length));
-      const beds = state.bedTags || DEFAULT_BED_TAGS;
 
       const q = dirSearch.trim().toLowerCase();
       const filteredUsers = state.users.filter(u => {
@@ -3981,8 +4009,6 @@
         return [u.fullName, u.username, u.branch, u.title, u.bio].some(v => String(v || '').toLowerCase().includes(q));
       });
       const selUser = filteredUsers.find(u => u.username === selectedMemberUser) || filteredUsers[0] || state.users[0];
-      const selBedIdx = selUser ? beds.findIndex(b => (b.username && b.username === selUser.username) || String(b.occupant || '').toLowerCase() === String(selUser.fullName || '').toLowerCase()) : -1;
-      const selBed = selBedIdx >= 0 ? beds[selBedIdx] : null;
       const selProg = selUser ? (state.progress.find(p => p.username === selUser.username) || { pct: 0, hours: 0, note: '' }) : { pct: 0, hours: 0, note: '' };
       const selPostsCount = selUser ? state.communityPosts.filter(p => p.author === selUser.username).length : 0;
 
@@ -4052,7 +4078,6 @@
             <div class="space-y-1.5 max-h-[460px] overflow-y-auto pr-1">
               ${filteredUsers.map(u => {
                 const active = selUser && selUser.username === u.username;
-                const bIdx = beds.findIndex(b => (b.username && b.username === u.username) || String(b.occupant || '').toLowerCase() === String(u.fullName || '').toLowerCase());
                 return `
                   <button type="button" onclick="selectDirMember('${esc(u.username)}')" class="w-full p-2.5 rounded-xl flex items-center gap-3 text-left transition border ${
                     active ? 'bg-rose-500/15 border-rose-400/55 shadow-[0_0_16px_rgba(255,94,108,0.18)]' : 'bg-[#160a24]/60 border-white/5 hover:border-rose-400/30'
@@ -4065,7 +4090,6 @@
                     </div>
                     <div class="text-right shrink-0">
                       <span class="inline-block px-1.5 py-0.5 rounded text-[9px] font-extrabold ${u.role==='CHIEF_ADMIN'?'bg-rose-500 text-[#12081c]':u.role==='ADMIN'?'bg-rose-500/20 text-rose-300':'bg-white/10 text-slate-300'}">${u.role==='CHIEF_ADMIN'?'CHIEF':u.role}</span>
-                      ${bIdx >= 0 ? `<div class="text-[9px] text-rose-400 mt-0.5 font-semibold">Bed ${bIdx + 1}</div>` : ''}
                     </div>
                   </button>`;
               }).join('') || '<p class="text-xs text-slate-500 text-center py-6">No members match your search.</p>'}
@@ -4097,10 +4121,9 @@
 
               <div class="grid sm:grid-cols-3 gap-3">
                 <div class="p-3.5 rounded-xl bg-[#160a24]/75 border border-rose-400/20">
-                  <p class="text-[10px] uppercase text-slate-400 font-bold">Assigned Bed</p>
-                  <p class="text-sm font-extrabold text-white mt-0.5">${selBed ? `Bed ${selBedIdx + 1}` : 'Not Assigned'}</p>
-                  <p class="text-[10px] text-rose-300 truncate">${selBed ? esc(selBed.label) : '—'}</p>
-                  ${(selBed && isAdmin()) ? `<button onclick="editBedTag('${selBed.id}')" class="mt-2 text-[10px] text-rose-400 hover:underline font-bold">✎ Edit Bed Tag</button>` : ''}
+                  <p class="text-[10px] uppercase text-slate-400 font-bold">Achievements</p>
+                  <p class="text-sm font-extrabold text-white mt-0.5">${(liveAchievementsReady ? liveAchievements : (state.achievements || [])).filter(a => a.username === selUser.username).length} Certified</p>
+                  <button onclick="setAchFilterUser('${esc(selUser.username)}');goTab('achievements')" class="mt-2 text-[10px] text-rose-400 hover:underline font-bold">🏆 View Showcase →</button>
                 </div>
                 <div class="p-3.5 rounded-xl bg-[#160a24]/75 border border-white/10">
                   <p class="text-[10px] uppercase text-slate-400 font-bold">Daily Progress</p>
@@ -4266,6 +4289,89 @@
               </div>
             </div>
           </div>
+        </div>`;
+
+    } else if (activeTab === 'achievements') {
+      const allAch = liveAchievementsReady ? liveAchievements : (state.achievements || []);
+      const filteredAch = allAch
+        .filter(a => achFilterUser === 'ALL' || a.username === achFilterUser)
+        .filter(a => achFilterCat === 'ALL' || (a.category || 'Academic') === achFilterCat);
+      const cats = ['ALL', 'Academic', 'Certification', 'Hackathon / Coding', 'Project / Tech', 'NIT Award', 'Sports / Cultural'];
+
+      mc.innerHTML = `
+        <!-- Achievements Glass Showcase Header -->
+        <div class="glass-card rounded-3xl p-5 sm:p-6 mb-5 border border-rose-400/35 bg-gradient-to-r from-rose-500/15 via-fuchsia-900/25 to-transparent flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-12 h-12 rounded-2xl neon-btn flex items-center justify-center text-2xl shrink-0">🏆</div>
+            <div class="min-w-0">
+              <span class="text-[10px] font-extrabold uppercase tracking-widest text-rose-300">Room 207 Hall of Fame</span>
+              <h3 class="text-lg sm:text-xl font-extrabold text-white truncate">Achievements &amp; Certificates Glass Showcase</h3>
+              <p class="text-xs text-slate-300 mt-0.5">${allAch.length} Achievement${allAch.length===1?'':'s'} live synced — visible to every member in Room 207.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-[10px] font-bold text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>Live Synced</span>
+            <button onclick="pullAchievementsCloud()" class="px-3 py-2 rounded-xl border border-rose-400/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-200 text-xs font-bold">⟳ Sync</button>
+            <button onclick="openAddAchievementModal('${esc(currentUser.username)}')" class="${bCls}">+ Add Certificate</button>
+          </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div class="flex flex-wrap gap-1.5">
+            ${cats.map(c => `
+              <button onclick="setAchFilterCat('${esc(c)}')" class="px-3 py-1.5 rounded-xl text-[11px] font-bold transition ${achFilterCat===c?'neon-btn':'bg-[#160a24] border border-white/10 text-slate-400 hover:text-white'}">${esc(c)}</button>`).join('')}
+          </div>
+          <select onchange="setAchFilterUser(this.value)" class="px-3 py-1.5 rounded-xl neon-input text-xs font-bold">
+            <option value="ALL" ${achFilterUser==='ALL'?'selected':''}>👥 All Members</option>
+            ${state.users.map(u => `<option value="${esc(u.username)}" ${achFilterUser===u.username?'selected':''}>${esc(u.fullName)} (@${esc(u.username)})</option>`).join('')}
+          </select>
+        </div>
+
+        <!-- Glass Display Case Grid -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          ${filteredAch.map(a => {
+            const owner = state.users.find(u => u.username === a.username) || { fullName: a.username, username: a.username };
+            const canDel = isChief() || a.username === currentUser.username;
+            return `
+              <div class="cert-glass-case rounded-3xl p-4 flex flex-col gap-3.5">
+                <!-- Glass Display Frame (Certificate Slide) -->
+                <div onclick="viewFullCertificate('${a.id}')" class="cert-glass-slide rounded-2xl aspect-[4/3] w-full flex items-center justify-center p-2 cursor-pointer group">
+                  ${a.certImage
+                    ? `<img src="${esc(a.certImage)}" alt="${esc(a.title)}" class="w-full h-full object-contain rounded-xl transition-transform duration-300 group-hover:scale-[1.03]"/>`
+                    : `<div class="text-center space-y-2 p-4">
+                         <div class="w-14 h-14 rounded-2xl bg-rose-500/15 border border-rose-400/35 flex items-center justify-center text-3xl mx-auto shadow-[0_0_24px_rgba(255,94,108,0.25)]">🏆</div>
+                         <p class="text-[10px] font-bold uppercase tracking-widest text-rose-300/80">${esc(a.category || 'Achievement')}</p>
+                       </div>`}
+                  <span class="absolute top-2.5 right-2.5 z-10 px-2 py-0.5 rounded-lg bg-[#12081c]/80 border border-white/20 text-[9px] font-bold text-rose-200 backdrop-blur-md opacity-90 group-hover:opacity-100">🔍 View</span>
+                </div>
+
+                <!-- Pedestal Caption Below the Glass Slide -->
+                <div class="flex-1 flex flex-col gap-2 px-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2 py-0.5 rounded-md bg-rose-500/15 border border-rose-400/35 text-rose-200 text-[10px] font-extrabold">${esc(a.category || 'Certification')}</span>
+                    <div class="flex items-center gap-2">
+                      <span class="text-[10px] text-slate-400 font-mono">${esc(a.date || '')}</span>
+                      ${canDel ? `<button onclick="deleteAchievement('${a.id}')" class="text-xs text-rose-400 hover:text-rose-300" title="Delete">✕</button>` : ''}
+                    </div>
+                  </div>
+                  <h4 class="text-sm sm:text-base font-extrabold text-white leading-snug">${esc(a.title)}</h4>
+                  ${a.detail ? `<p class="text-xs text-slate-300 leading-relaxed">${esc(a.detail)}</p>` : ''}
+                  <div class="flex items-center gap-2 pt-2.5 mt-auto border-t border-white/10">
+                    ${renderAvatar(owner, 'w-7 h-7')}
+                    <div class="min-w-0">
+                      <p class="text-[11px] font-bold text-white truncate">${esc(owner.fullName)}</p>
+                      <p class="text-[9px] text-slate-400 truncate">@${esc(owner.username)}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>`;
+          }).join('') || `
+            <div class="col-span-full glass-card rounded-3xl p-10 text-center space-y-3">
+              <div class="text-4xl">🏆</div>
+              <p class="text-sm font-bold text-white">No certificates showcased for this filter yet.</p>
+              <button onclick="openAddAchievementModal('${esc(currentUser.username)}')" class="${bCls}">+ Showcase First Certificate</button>
+            </div>`}
         </div>`;
 
     } else if (activeTab === 'community') {
@@ -5045,10 +5151,18 @@
               <div class="p-4 rounded-2xl bg-[#160a24]/85 border border-rose-400/20 hover:border-rose-400/50 transition flex flex-col gap-2">
                 <div class="flex items-center justify-between gap-2">
                   <span class="px-2 py-0.5 rounded bg-rose-500/15 border border-rose-400/35 text-rose-300 text-[10px] font-extrabold">${esc(s.code)}</span>
-                  <span class="text-[10px] font-bold text-slate-400">${s.credits} Credits &bull; ${esc(s.dept)}</span>
+                  <div class="flex items-center gap-2">
+                    <span class="text-[10px] font-bold text-slate-400">${s.credits} Credits &bull; ${esc(s.dept)}</span>
+                    ${(isAdmin() && s.id) ? `<button onclick="deleteNitCurriculumSubject('${s.id}')" class="text-xs text-rose-400 hover:text-rose-300" title="Delete subject">✕</button>` : ''}
+                  </div>
                 </div>
                 <h4 class="text-xs sm:text-sm font-bold text-white">${esc(s.name)}</h4>
-              </div>`).join('') || '<p class="col-span-full text-xs text-slate-500 text-center py-6">No subjects for this branch filter. Select All Branches or add custom subjects.</p>'}
+              </div>`).join('') || `
+              <div class="col-span-full rounded-2xl border border-dashed border-rose-400/30 bg-[#160a24]/60 p-8 text-center space-y-2.5">
+                <p class="text-xs font-bold text-white">No subjects added for ${esc(nitSelectedSem)} yet.</p>
+                <p class="text-[11px] text-slate-400">Add your own subjects and credits for this semester.</p>
+                ${isAdmin() ? `<button onclick="openAddNitCurriculumModal()" class="${bCls}">+ Add Subject</button>` : ''}
+              </div>`}
           </div>
         </div>`;
 
