@@ -175,6 +175,34 @@
       box-shadow: 0 0 0 3px rgba(255, 94, 108, 0.28), 0 0 10px #ff5e6c;
       flex-shrink: 0;
     }
+
+    /* Premium Landing & Auth Enhancements */
+    .hero-glow {
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-glow::before {
+      content: '';
+      position: absolute;
+      inset: -40% -20% auto -20%;
+      height: 360px;
+      background: radial-gradient(ellipse at center, rgba(255, 94, 108, 0.22) 0%, rgba(168, 85, 247, 0.14) 45%, transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #ffffff 0%, #fda4af 48%, #ff5e6c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .stat-chip {
+      background: linear-gradient(180deg, rgba(38, 19, 60, 0.88) 0%, rgba(22, 10, 36, 0.92) 100%);
+      border: 1px solid rgba(255, 94, 108, 0.24);
+      box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .auth-aura {
+      box-shadow: 0 28px 90px -20px rgba(0, 0, 0, 0.95), 0 0 65px rgba(255, 94, 108, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-rose-400 selection:text-[#12081c] pb-16 lg:pb-0">
@@ -247,7 +275,14 @@
           </div>
         </div>
 
-        <!-- Top-Right Corner: Login & Register Only -->
+        <!-- Center Quick Nav (Desktop) -->
+        <nav class="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-300">
+          <a href="#landing-3d-stage" class="hover:text-rose-300 transition">3D Room</a>
+          <a href="#admins-section" class="hover:text-rose-300 transition">Leadership</a>
+          <a href="#features-section" class="hover:text-rose-300 transition">Modules</a>
+        </nav>
+
+        <!-- Top-Right Corner: Login & Register -->
         <div class="flex items-center gap-2 shrink-0">
           <button onclick="openAuthModal('login')" class="px-3.5 sm:px-4 py-2 rounded-xl border border-rose-400/35 bg-rose-500/10 hover:bg-rose-500/20 text-rose-200 text-xs font-bold transition">Sign In</button>
           <button onclick="openAuthModal('register')" class="px-3.5 sm:px-4 py-2 rounded-xl neon-btn text-xs font-bold">Register</button>
@@ -257,19 +292,65 @@
 
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-14">
       <!-- 1. HERO + INTERACTIVE 3D ROOM 207 MODEL (6 BEDS WITH LIVE TAGS) -->
-      <section class="space-y-6 fade-in">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div class="max-w-2xl">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/35 text-[11px] font-semibold text-rose-300 mb-3">
-              <span class="w-1.5 h-1.5 rounded-full bg-rose-400 pulse-dot"></span>
-              Interactive 3D Cutaway &bull; 6 Beds Live Allocation
-            </span>
-            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight">
-              Welcome to <span class="text-rose-400 neon-text">NEXUS 207</span>
-            </h1>
-            <p class="text-sm text-slate-300 mt-2.5 leading-relaxed">
-              Explore our interactive 3D room model with live tags on all 6 beds, meet our Chief Admin and 5 Admins, and see all portal features. Use Sign In or Register in the top-right corner to enter the member workspace.
-            </p>
+      <section class="space-y-7 fade-in hero-glow rounded-3xl">
+        <!-- Spotlight Hero Banner -->
+        <div class="relative z-10 glass-card rounded-3xl p-6 sm:p-8 lg:p-10 border border-rose-400/30 bg-gradient-to-br from-rose-500/[0.11] via-[#1c0d2d]/95 to-[#12081c]/95">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="max-w-2xl space-y-4">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/40 text-[11px] font-bold text-rose-300">
+                  <span class="w-1.5 h-1.5 rounded-full bg-rose-400 pulse-dot"></span>
+                  NIT Srinagar &bull; Room 207 Digital HQ
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-[11px] font-semibold text-emerald-300">
+                  Live Firebase Cloud Sync
+                </span>
+              </div>
+              <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] text-white">
+                Welcome to <span class="gradient-text">NEXUS 207</span>
+              </h1>
+              <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
+                One Community. One Network. One Home. Explore our live 360° 3D room blueprint, daily expense ledger, academic LMS, PDF vault, and UMRON AI — built exclusively for Room 207.
+              </p>
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <button onclick="openAuthModal('login')" class="px-5 py-2.5 rounded-xl neon-btn text-xs sm:text-sm font-extrabold flex items-center gap-2">
+                  <span>Enter Member Portal</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                </button>
+                <button onclick="openAuthModal('register')" class="px-5 py-2.5 rounded-xl border border-rose-400/35 bg-white/[0.04] hover:bg-rose-500/15 text-rose-200 text-xs sm:text-sm font-bold transition">Request Membership</button>
+              </div>
+            </div>
+
+            <!-- Live Portal Metrics Grid -->
+            <div class="grid grid-cols-2 gap-3 shrink-0 lg:w-72">
+              <div class="stat-chip rounded-2xl p-4">
+                <p class="text-[10px] uppercase tracking-wider text-rose-300 font-bold">3D Blueprint</p>
+                <p class="text-2xl font-extrabold text-white mt-1">6 Beds</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">Live Interactive Tags</p>
+              </div>
+              <div class="stat-chip rounded-2xl p-4">
+                <p class="text-[10px] uppercase tracking-wider text-fuchsia-300 font-bold">Leadership</p>
+                <p class="text-2xl font-extrabold text-white mt-1">1 + 5</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">Chief &amp; Core Admins</p>
+              </div>
+              <div class="stat-chip rounded-2xl p-4">
+                <p class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">Workspace</p>
+                <p class="text-2xl font-extrabold text-white mt-1">20+</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">Integrated Modules</p>
+              </div>
+              <div class="stat-chip rounded-2xl p-4">
+                <p class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">Assistant</p>
+                <p class="text-2xl font-extrabold text-white mt-1">UMRON</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">Built-in Smart AI</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pt-2">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-widest text-rose-400">Interactive Architecture</p>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">3D Room 207 Live Model</h2>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <div class="inline-flex p-1 rounded-xl bg-[#160a24] border border-rose-400/25 text-xs font-bold">
@@ -367,18 +448,19 @@
   </div>
 
   <!-- ==================== TOP-RIGHT LOGIN / REGISTER MODAL ==================== -->
-  <section id="auth-screen" onclick="if(event.target===this) closeAuthModal()" class="fixed inset-0 z-[55] bg-[#0c0514]/85 backdrop-blur-md hidden items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-md glass-card rounded-3xl overflow-hidden relative z-10 fade-in border border-rose-400/35 shadow-[0_0_60px_rgba(255,94,108,0.18)] my-auto">
-      <button type="button" onclick="closeAuthModal()" class="absolute top-4 right-4 z-20 w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white flex items-center justify-center text-xs font-bold" aria-label="Close">✕</button>
+  <section id="auth-screen" onclick="if(event.target===this) closeAuthModal()" class="fixed inset-0 z-[55] bg-[#090310]/88 backdrop-blur-xl hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md glass-card auth-aura rounded-3xl overflow-hidden relative z-10 fade-in border border-rose-400/45 my-auto">
+      <div class="h-1 w-full bg-gradient-to-r from-fuchsia-600 via-rose-500 to-amber-400"></div>
+      <button type="button" onclick="closeAuthModal()" class="absolute top-4 right-4 z-20 w-8 h-8 rounded-xl bg-white/5 hover:bg-rose-500/20 border border-white/15 hover:border-rose-400/40 text-slate-300 hover:text-white flex items-center justify-center text-xs font-bold transition" aria-label="Close">✕</button>
       <!-- Brand Header -->
-      <div class="px-8 pt-7 pb-5 text-center border-b border-white/10 bg-gradient-to-b from-rose-500/[0.12] to-transparent">
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-fuchsia-700 text-white shadow-[0_0_24px_rgba(255,94,108,0.4)] mb-3 border border-rose-300/40">
+      <div class="px-8 pt-7 pb-5 text-center border-b border-white/10 bg-gradient-to-b from-rose-500/[0.15] via-fuchsia-900/[0.08] to-transparent">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 via-pink-600 to-fuchsia-700 text-white shadow-[0_0_28px_rgba(255,94,108,0.5)] mb-3 border border-rose-300/50">
           <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01"/>
           </svg>
         </div>
-        <h2 class="text-2xl font-extrabold text-white tracking-wider neon-text">NEXUS 207</h2>
-        <p class="text-[11px] text-rose-300/85 mt-1 tracking-wide">One Community. One Network. One Home.</p>
+        <h2 class="text-2xl font-extrabold tracking-wider gradient-text">NEXUS 207</h2>
+        <p class="text-[11px] text-rose-300/90 mt-1 tracking-widest uppercase font-semibold">Member Access Portal</p>
       </div>
 
       <!-- Auth Tabs -->
@@ -399,7 +481,10 @@
           </div>
           <div>
             <label for="login-password" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Personal Password</label>
-            <input id="login-password" type="password" required autocomplete="current-password" placeholder="Enter your unique password" class="w-full px-4 py-2.5 rounded-xl neon-input text-sm" />
+            <div class="relative">
+              <input id="login-password" type="password" required autocomplete="current-password" placeholder="Enter your unique password" class="w-full px-4 py-2.5 pr-11 rounded-xl neon-input text-sm" />
+              <button type="button" onclick="const i=document.getElementById('login-password');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'👁️':'🙈'" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-300 text-xs px-1.5 py-1 rounded-lg" title="Show/Hide Password">👁️</button>
+            </div>
           </div>
           <p id="login-error" class="text-xs font-semibold text-rose-400 hidden"></p>
           <button id="login-submit-btn" type="submit" class="w-full py-3 px-4 rounded-xl neon-btn font-bold text-sm flex items-center justify-center gap-2">
@@ -702,7 +787,7 @@
     ['room3d', '🛏️', '3D Room & Bed Tags'],
     ['community', '🌐', 'Social Feed'],
     ['tasks', '✅', 'Tasks & Maintenance'],
-    ['ledger', '💰', 'Daily Ledger & Kharcha'],
+    ['ledger', '💰', 'Daily Expense Ledger'],
     ['nitsri', '🏛️', 'NIT Srinagar & ID Card'],
     ['lms', '🎓', 'Academic LMS'],
     ['assignments', '📝', 'Assignments (PDF)'],
@@ -2039,7 +2124,8 @@
     const grid = $('landing-admins-grid');
     if (grid) {
       grid.innerHTML = admins.map(u => `
-        <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col gap-3 ${u.role === 'CHIEF_ADMIN' ? 'border-rose-400/55 shadow-[0_0_24px_rgba(255,94,108,0.16)]' : ''}">
+        <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col gap-3 relative overflow-hidden ${u.role === 'CHIEF_ADMIN' ? 'border-rose-400/60 bg-gradient-to-br from-rose-500/[0.12] via-[#1f0f33]/95 to-[#160a24]/95 shadow-[0_0_32px_rgba(255,94,108,0.22)]' : ''}">
+          ${u.role === 'CHIEF_ADMIN' ? '<div class="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/45 text-[9px] font-extrabold uppercase tracking-wider text-rose-200">👑 Founder</div>' : ''}
           <div class="flex items-center gap-3.5">
             ${renderAvatar(u, 'w-12 h-12')}
             <div class="min-w-0">
@@ -3075,8 +3161,8 @@ Decisions: ${(state.decisions||[]).length}, Achievements: ${(state.achievements|
       const todaySum = allE.filter(e => getExpDate(e) === tdIso).reduce((s, e) => s + Number(e.amount || 0), 0);
       const monthList = allE.filter(e => getExpDate(e).startsWith(curM));
       const mStats = calcLedgerStats(monthList);
-      const byMember = mStats.memberRows.filter(r => r.paid > 0).map(r => `• ${r.u.fullName}: ₹${r.paid} diya (${r.net >= 0 ? '+₹' + Math.round(r.net) + ' lena' : '-₹' + Math.round(Math.abs(r.net)) + ' dena'})`).join('\n') || '• Abhi koi entry nahi hai';
-      return `💰 Room 207 Daily Ledger (${curM}):\n• Aaj ka kharcha (${tdIso}): ₹${todaySum}\n• Is mahine ka total kharcha: ₹${mStats.total} (Pending: ₹${mStats.pendingTotal})\n\n👤 Kisne kitna diya (is mahine):\n${byMember}`;
+      const byMember = mStats.memberRows.filter(r => r.paid > 0).map(r => `• ${r.u.fullName}: Paid ₹${r.paid} (${r.net >= 0 ? '+₹' + Math.round(r.net) + ' to receive' : '-₹' + Math.round(Math.abs(r.net)) + ' to pay'})`).join('\n') || '• No entries recorded yet';
+      return `💰 Room 207 Daily Expense Ledger (${curM}):\n• Today's Spend (${tdIso}): ₹${todaySum}\n• Monthly Total: ₹${mStats.total} (Pending: ₹${mStats.pendingTotal})\n\n👤 Member Contributions (This Month):\n${byMember}`;
     }
     if (/duty|shift|kaam|roster|safai|water/.test(q)) {
       const todayShifts = state.shifts.filter(s => s.day === td);
@@ -3341,7 +3427,7 @@ or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|
     const memberRows = state.users.map(u => {
       const paid = Number((paidMap[u.username] || 0).toFixed(2));
       const share = Number((shareMap[u.username] || 0).toFixed(2));
-      const net = Number((paid - share).toFixed(2)); // >0 means Lena hai, <0 means Dena hai
+      const net = Number((paid - share).toFixed(2)); // >0 means To Receive, <0 means To Pay
       return { u, paid, share, net };
     }).sort((a, b) => b.paid - a.paid);
 
@@ -3370,10 +3456,10 @@ or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|
   window.setLedgerSearch = (s) => { ledgerSearch = String(s || ''); render(); };
 
   window.openAddExpenseModal = () => {
-    openModal('💰 Add Daily Ledger Entry (Room Kharcha)', `
+    openModal('💰 Add Daily Expense Entry', `
       <form id="exp-f" class="space-y-3">
         <div>
-          <label class="block text-[10px] uppercase text-slate-400 mb-1">Kharcha / Item Title</label>
+          <label class="block text-[10px] uppercase text-slate-400 mb-1">Expense / Item Title</label>
           <input name="title" required maxlength="120" placeholder="e.g. Drinking Water Cans, Milk, Wi-Fi Bill..." class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -3388,7 +3474,7 @@ or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-[10px] uppercase text-slate-400 mb-1">Kisne Diya (Paid By)</label>
+            <label class="block text-[10px] uppercase text-slate-400 mb-1">Paid By</label>
             <select name="paidBy" class="w-full px-3 py-2 rounded-xl neon-input text-xs">
               ${state.users.map(u => `<option value="${esc(u.username)}" ${u.username===currentUser.username?'selected':''}>${esc(u.fullName)} (@${esc(u.username)})</option>`).join('')}
             </select>
@@ -3401,7 +3487,7 @@ or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|
           </div>
         </div>
         <div>
-          <label class="block text-[10px] uppercase text-slate-400 mb-1.5">Split Among (Kin Mein Batega)</label>
+          <label class="block text-[10px] uppercase text-slate-400 mb-1.5">Split Among</label>
           <div class="grid grid-cols-2 gap-1.5 p-2.5 rounded-xl bg-[#160a24]/85 border border-white/10 max-h-32 overflow-y-auto">
             ${state.users.map(u => `
               <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
@@ -4409,7 +4495,7 @@ or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|
           </div>
         </div>`;
 
-    } else if (activeTab === 'room3d') {
+        } else if (activeTab === 'room3d') {
       const beds = state.bedTags || DEFAULT_BED_TAGS;
       const is3d = viewModes.portal === '3d';
       mc.innerHTML = `
@@ -4746,9 +4832,9 @@ or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|
           <div class="flex items-center gap-3.5 min-w-0">
             <div class="w-12 h-12 rounded-2xl neon-btn flex items-center justify-center text-2xl shrink-0">💰</div>
             <div class="min-w-0">
-              <span class="text-[10px] font-extrabold uppercase tracking-widest text-rose-300">Room 207 Hisaab-Kitaab</span>
-              <h3 class="text-lg sm:text-xl font-extrabold text-white truncate">Daily Ledger &amp; Monthly Kharcha</h3>
-              <p class="text-xs text-slate-300 mt-0.5">Roz ka kharcha, kisne kitna diya, monthly total aur auto-split balance.</p>
+              <span class="text-[10px] font-extrabold uppercase tracking-widest text-rose-300">Room 207 Financial Tracker</span>
+              <h3 class="text-lg sm:text-xl font-extrabold text-white truncate">Daily &amp; Monthly Expense Ledger</h3>
+              <p class="text-xs text-slate-300 mt-0.5">Track daily room spending, member contributions, monthly totals, and automated split balances.</p>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -4757,14 +4843,14 @@ or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|
               <option value="ALL" ${ledgerMonth==='ALL'?'selected':''}>📊 All Months</option>
             </select>
             <button onclick="exportLedgerCsv()" class="px-3 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-slate-200 text-xs font-bold">⬇ Export CSV</button>
-            <button onclick="openAddExpenseModal()" class="${bCls}">+ Add Daily Kharcha</button>
+            <button onclick="openAddExpenseModal()" class="${bCls}">+ Add Daily Expense</button>
           </div>
         </div>
 
         <!-- 4 Summary KPI Cards -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
           <div class="glass-card rounded-2xl p-4 border-t-2 border-t-rose-400/80">
-            <p class="text-[10px] uppercase text-slate-400 font-bold">Aaj Ka Kharcha (${tdIso})</p>
+            <p class="text-[10px] uppercase text-slate-400 font-bold">Today's Spend (${tdIso})</p>
             <p class="text-2xl font-extrabold text-rose-300 mt-1">₹${todayTotal.toLocaleString('en-IN')}</p>
           </div>
           <div class="glass-card rounded-2xl p-4 border-t-2 border-t-fuchsia-400/80">
@@ -4785,12 +4871,12 @@ or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|
           </div>
         </div>
 
-        <!-- Kisne Kitna Diya + Settlement Panel -->
+        <!-- Member Contributions + Settlement Panel -->
         <div class="grid lg:grid-cols-12 gap-5 mb-6 items-start">
           <!-- Member-wise Contribution Table -->
           <div class="lg:col-span-8 glass-card rounded-2xl p-5 space-y-3.5">
             <div class="flex items-center justify-between gap-2">
-              <h4 class="text-sm font-extrabold text-white">👥 Kisne Kitna Diya (${ledgerMonth==='ALL'?'All Time':ledgerMonth})</h4>
+              <h4 class="text-sm font-extrabold text-white">👥 Member Contributions (${ledgerMonth==='ALL'?'All Time':ledgerMonth})</h4>
               <span class="text-[10px] text-slate-400">Paid vs Fair Share</span>
             </div>
             <div class="space-y-3">
@@ -4802,9 +4888,9 @@ or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|
                     ? 'bg-rose-500/15 border-rose-400/35 text-rose-300'
                     : 'bg-white/5 border-white/10 text-slate-300';
                 const badgeTxt = r.net > 0.5
-                  ? `+₹${Math.round(r.net)} Lena hai`
+                  ? `+₹${Math.round(r.net)} To Receive`
                   : r.net < -0.5
-                    ? `-₹${Math.round(Math.abs(r.net))} Dena hai`
+                    ? `-₹${Math.round(Math.abs(r.net))} To Pay`
                     : '✓ Settled';
                 return `
                   <div class="p-3 rounded-xl bg-[#160a24]/80 border border-white/5 space-y-2">
@@ -4813,7 +4899,7 @@ or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|
                         ${renderAvatar(r.u, 'w-8 h-8')}
                         <div class="min-w-0">
                           <p class="font-bold text-white truncate">${esc(r.u.fullName)}</p>
-                          <p class="text-[10px] text-slate-400">Diya: <strong class="text-white">₹${Math.round(r.paid).toLocaleString('en-IN')}</strong> &bull; Hissa: ₹${Math.round(r.share).toLocaleString('en-IN')}</p>
+                          <p class="text-[10px] text-slate-400">Paid: <strong class="text-white">₹${Math.round(r.paid).toLocaleString('en-IN')}</strong> &bull; Fair Share: ₹${Math.round(r.share).toLocaleString('en-IN')}</p>
                         </div>
                       </div>
                       <span class="px-2.5 py-1 rounded-lg border text-[11px] font-extrabold ${badgeCls}">${badgeTxt}</span>
@@ -4828,7 +4914,7 @@ or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|
 
           <!-- Smart Settlement Transfers -->
           <div class="lg:col-span-4 glass-card rounded-2xl p-5 space-y-3">
-            <h4 class="text-sm font-extrabold text-white">🤝 Hisaab Settlement</h4>
+            <h4 class="text-sm font-extrabold text-white">🤝 Smart Settlement</h4>
             <p class="text-[11px] text-slate-400">Minimum transfers to clear balances for ${ledgerMonth==='ALL'?'all time':ledgerMonth}:</p>
             <div class="space-y-2">
               ${stats.settlements.map(s => `
@@ -4838,7 +4924,7 @@ or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|
                     <p class="text-[10px] text-slate-400">@${esc(s.from.username)} pays @${esc(s.to.username)}</p>
                   </div>
                   <span class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-200 font-extrabold shrink-0">₹${s.amount.toLocaleString('en-IN')}</span>
-                </div>`).join('') || '<p class="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-400/25 rounded-xl p-3.5 text-center font-semibold">✓ Sab barabar hai — koi pending settlement nahi!</p>'}
+                </div>`).join('') || '<p class="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-400/25 rounded-xl p-3.5 text-center font-semibold">✓ All balances are settled — no pending transfers!</p>'}
             </div>
           </div>
         </div>
@@ -4900,8 +4986,8 @@ or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|
               </div>`;
           }).join('') || `
             <div class="glass-card rounded-2xl p-8 text-center space-y-3">
-              <p class="text-sm font-bold text-white">No kharcha recorded for this filter yet.</p>
-              <button onclick="openAddExpenseModal()" class="${bCls}">+ Add First Daily Kharcha</button>
+              <p class="text-sm font-bold text-white">No expenses recorded for this filter yet.</p>
+              <button onclick="openAddExpenseModal()" class="${bCls}">+ Add First Daily Expense</button>
             </div>`}
         </div>`;
 
