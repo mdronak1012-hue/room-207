@@ -1109,7 +1109,7 @@
       requests: [],
       alertConfig: {
         phone: '917889679626',
-        callmebotKey: '',
+        ntfyTopic: 'nexus207-7889679626',
         pushEnabled: true,
         soundEnabled: true
       },
@@ -1152,7 +1152,8 @@
       out.bedTags = DEFAULT_BED_TAGS.map((d, idx) => Object.assign({}, d, (Array.isArray(out.bedTags) && out.bedTags[idx]) ? out.bedTags[idx] : {}));
     }
     if (!Array.isArray(out.verifyCodes) || !out.verifyCodes.length) out.verifyCodes = def.verifyCodes;
-    out.alertConfig = Object.assign({ phone: '917889679626', callmebotKey: '', pushEnabled: true, soundEnabled: true }, out.alertConfig || {});
+    out.alertConfig = Object.assign({ phone: '917889679626', ntfyTopic: 'nexus207-7889679626', pushEnabled: true, soundEnabled: true }, out.alertConfig || {});
+    if (!String(out.alertConfig.ntfyTopic || '').trim()) out.alertConfig.ntfyTopic = 'nexus207-7889679626';
     if (!out.nitProfiles || typeof out.nitProfiles !== 'object') out.nitProfiles = {};
     if (!out.studyTrackers || typeof out.studyTrackers !== 'object') out.studyTrackers = def.studyTrackers;
     if (!Array.isArray(out.nitCustomCurriculum)) out.nitCustomCurriculum = [];
@@ -1721,15 +1722,16 @@
     }
   };
 
-  /* ==================== CHIEF ADMIN PHONE & WHATSAPP NOTIFICATION ENGINE (7889679626) ==================== */
+  /* ==================== CHIEF ADMIN PHONE AUTO-ALERT ENGINE (NTFY.SH + PUSH) ==================== */
   let knownRequestIds = new Set();
   let knownRequestsSeeded = false;
 
   function getAlertConfig() {
     const cfg = (state && state.alertConfig) ? state.alertConfig : {};
+    const rawTopic = String(cfg.ntfyTopic || 'nexus207-7889679626').trim().replace(/[^a-zA-Z0-9_-]/g, '');
     return {
       phone: String(cfg.phone || '917889679626').replace(/[^\d]/g, '') || '917889679626',
-      callmebotKey: String(cfg.callmebotKey || '').trim(),
+      ntfyTopic: rawTopic || 'nexus207-7889679626',
       pushEnabled: cfg.pushEnabled !== false,
       soundEnabled: cfg.soundEnabled !== false
     };
@@ -1771,16 +1773,25 @@
 
   async function notifyChiefAdminPhone(type, title, detail) {
     const cfg = getAlertConfig();
-    const msg = `NEXUS 207 Alert (${type}): ${title} — ${detail}`;
-    // 1. Automatic background WhatsApp delivery via CallMeBot API if configured
-    if (cfg.callmebotKey) {
+    const waUrl = buildWhatsAppAlertUrl(type, title, detail);
+    if (cfg.ntfyTopic) {
       try {
-        const url = `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(cfg.phone)}&text=${encodeURIComponent(msg)}&apikey=${encodeURIComponent(cfg.callmebotKey)}`;
-        await fetch(url, { mode: 'no-cors' });
-        return { autoSent: true, waUrl: buildWhatsAppAlertUrl(type, title, detail), phone: cfg.phone };
+        const safeHeaderTitle = (`NEXUS 207: ${type}`).replace(/[^\x20-\x7E]/g, '').slice(0, 100);
+        const resp = await fetch(`https://ntfy.sh/${encodeURIComponent(cfg.ntfyTopic)}`, {
+          method: 'POST',
+          headers: {
+            'Title': safeHeaderTitle,
+            'Priority': 'high',
+            'Tags': 'bell,loudspeaker'
+          },
+          body: `${title}\n${detail}\n\nOpen NEXUS 207 Admin Panel to approve.`
+        });
+        if (resp.ok) {
+          return { autoSent: true, channel: 'ntfy', topic: cfg.ntfyTopic, waUrl, phone: cfg.phone };
+        }
       } catch (_) {}
     }
-    return { autoSent: false, waUrl: buildWhatsAppAlertUrl(type, title, detail), phone: cfg.phone };
+    return { autoSent: false, channel: 'whatsapp', topic: cfg.ntfyTopic, waUrl, phone: cfg.phone };
   }
 
   function checkIncomingRequestsForAdmin(newState) {
@@ -1806,10 +1817,20 @@
     if (!('Notification' in window)) return toast('This browser does not support OS notifications.', 'err');
     const perm = await Notification.requestPermission();
     if (perm === 'granted') {
-      fireDeviceNotification('Alerts Enabled', 'Chief Admin device notifications are now active!');
+      fireDeviceNotification('Alerts Enabled', 'Browser push notifications are now active!');
       render();
     } else {
       toast('Notification permission blocked in browser settings.', 'err');
+    }
+  };
+
+  window.copyNtfyTopic = async () => {
+    const t = getAlertConfig().ntfyTopic;
+    try {
+      await navigator.clipboard.writeText(t);
+      toast(`Copied topic: ${t}`);
+    } catch (_) {
+      prompt('Copy your ntfy topic name:', t);
     }
   };
 
@@ -1818,26 +1839,26 @@
     if (!isAdmin()) return toast('Only Chief Admin / Admins can update alert settings.', 'err');
     const f = new FormData(e.target);
     const phone = String(f.get('phone') || '917889679626').replace(/[^\d]/g, '');
-    const key = String(f.get('callmebotKey') || '').trim();
+    const topic = String(f.get('ntfyTopic') || 'nexus207-7889679626').trim().replace(/[^a-zA-Z0-9_-]/g, '');
     state.alertConfig = {
       phone: phone.length === 10 ? ('91' + phone) : (phone || '917889679626'),
-      callmebotKey: key,
+      ntfyTopic: topic || 'nexus207-7889679626',
       pushEnabled: true,
       soundEnabled: true
     };
-    await saveState('UPDATE_ALERT_CONFIG', `Phone: +${state.alertConfig.phone}, Auto-WhatsApp: ${key ? 'Active' : 'Manual Link'}`);
+    await saveState('UPDATE_ALERT_CONFIG', `ntfy Topic: ${state.alertConfig.ntfyTopic}, Phone: +${state.alertConfig.phone}`);
     render();
-    toast(`Notification settings saved for +${state.alertConfig.phone}!`);
+    toast(`Auto-Alert saved! Topic: ${state.alertConfig.ntfyTopic}`);
   };
 
   window.testChiefPhoneAlert = async () => {
-    const res = await notifyChiefAdminPhone('Test Alert', 'NEXUS 207 Notification Check', `Triggered by @${currentUser.username}`);
-    fireDeviceNotification('Test Alert', `Alert system active for +${res.phone}`);
+    toast('Sending test alert to your phone via ntfy…');
+    const res = await notifyChiefAdminPhone('Test Alert', 'NEXUS 207 Phone Alert Active!', `Triggered by @${currentUser.username} at ${new Date().toLocaleTimeString('en-IN')}`);
+    fireDeviceNotification('Test Alert', `Sent to ntfy topic: ${res.topic}`);
     if (res.autoSent) {
-      toast(`✅ Auto WhatsApp test sent to +${res.phone} via CallMeBot!`);
+      toast(`✅ Phone alert sent! Check ntfy app on your phone (${res.topic}).`);
     } else {
-      window.open(res.waUrl, '_blank');
-      toast(`Opened WhatsApp test for +${res.phone} (Add CallMeBot Key for 100% auto background alerts).`);
+      toast('Could not reach ntfy.sh — check internet or ad-blocker.', 'err');
     }
   };
 
@@ -2278,10 +2299,10 @@
     $('register-form').reset();
     $('reg-success-detail').innerHTML = `Account <strong>@${esc(u)}</strong> is waiting for approval.<br/>` +
       (waRes.autoSent
-        ? `<span class="text-emerald-300 font-bold">✅ WhatsApp alert sent to Chief Admin (+${esc(waRes.phone)})!</span>`
+        ? `<span class="text-emerald-300 font-bold">✅ Instant Phone Alert sent to Chief Admin!</span>`
         : `<a href="${waRes.waUrl}" target="_blank" class="inline-block mt-2 px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 text-xs font-bold hover:bg-emerald-500/30">📲 Notify Chief Admin on WhatsApp (7889679626)</a>`);
     $('reg-success').classList.remove('hidden');
-    toast(waRes.autoSent ? 'Request sent & Chief Admin notified on WhatsApp!' : 'Waiting for Approval — tap WhatsApp button to notify Chief Admin!');
+    toast(waRes.autoSent ? 'Request sent & Chief Admin alerted on phone!' : 'Waiting for Approval — tap WhatsApp button to notify Chief Admin!');
   };
 
   /* ==================== DIRECT PDF UPLOAD MODALS (ASSIGNMENTS & NOTES) ==================== */
@@ -2549,7 +2570,7 @@
     const waRes = await notifyChiefAdminPhone('Access Request', `${currentUser.fullName} (@${currentUser.username})`, `Requested access to: ${scope}`);
     render();
     if (waRes.autoSent) {
-      toast('Access request sent & Chief Admin notified on WhatsApp!');
+      toast('Access request sent & Chief Admin alerted on phone!');
     } else {
       openModal('📲 Access Request Sent', `
         <div class="space-y-3 text-xs text-slate-200">
@@ -3782,7 +3803,7 @@
       if (col === 'requests') {
         const waRes = await notifyChiefAdminPhone('Resource Request', `${o.title || 'Resource Request'} (by @${o.requestedBy})`, o.note || 'No extra note');
         if (waRes.autoSent) {
-          toast('Resource request added & Chief Admin notified on WhatsApp!');
+          toast('Resource request added & Chief Admin alerted on phone!');
         } else {
           openModal('📲 Resource Request Logged', `
             <div class="space-y-3 text-xs text-slate-200">
@@ -5595,36 +5616,40 @@
       const aCfg = getAlertConfig();
       const pushGranted = ('Notification' in window) && Notification.permission === 'granted';
       mc.innerHTML = `
-        <!-- Chief Admin Phone & WhatsApp Notification Settings (7889679626) -->
+        <!-- Chief Admin Phone Auto-Alert via ntfy.sh -->
         <div class="glass-card rounded-2xl p-5 mb-5 border border-emerald-400/35 bg-emerald-500/[0.05]">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-              <h3 class="font-bold text-white text-sm">📲 Phone &amp; WhatsApp Request Alerts (+${esc(aCfg.phone)})</h3>
-              <p class="text-[11px] text-slate-300 mt-0.5">Instant alerts on Member Requests, Access Requests &amp; Resource Requests.</p>
+              <h3 class="font-bold text-white text-sm">📲 Automatic Phone Alerts via ntfy.sh</h3>
+              <p class="text-[11px] text-slate-300 mt-0.5">100% automatic background phone notification on Member Requests, Access Requests &amp; Resource Requests.</p>
             </div>
             <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="copyNtfyTopic()" class="px-3 py-1.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-slate-200 text-xs font-bold">📋 Copy Topic</button>
               <button type="button" onclick="enableBrowserPushAlerts()" class="px-3 py-1.5 rounded-xl border text-xs font-bold ${pushGranted ? 'border-emerald-400/45 bg-emerald-500/15 text-emerald-300' : 'border-amber-400/45 bg-amber-500/15 text-amber-200'}">
-                ${pushGranted ? '✓ Phone Push Active' : '🔔 Enable Phone Push'}
+                ${pushGranted ? '✓ Browser Push On' : '🔔 Browser Push'}
               </button>
-              <button type="button" onclick="testChiefPhoneAlert()" class="px-3 py-1.5 rounded-xl neon-btn text-xs font-bold">📲 Test Alert</button>
+              <button type="button" onclick="testChiefPhoneAlert()" class="px-3 py-1.5 rounded-xl neon-btn text-xs font-bold">📲 Test Phone Alert</button>
             </div>
           </div>
           <form onsubmit="saveChiefAlertSettings(event)" class="grid sm:grid-cols-12 gap-3 items-end">
-            <div class="sm:col-span-4">
-              <label class="block text-[10px] uppercase text-slate-400 mb-1">Chief Admin WhatsApp Number</label>
-              <input name="phone" value="${esc(aCfg.phone)}" required placeholder="917889679626" class="w-full px-3 py-2 rounded-xl neon-input text-xs font-mono"/>
-            </div>
             <div class="sm:col-span-5">
-              <label class="block text-[10px] uppercase text-slate-400 mb-1">CallMeBot API Key (For 100% Auto Background WhatsApp)</label>
-              <input name="callmebotKey" value="${esc(aCfg.callmebotKey)}" placeholder="Optional: Paste free CallMeBot API key" class="w-full px-3 py-2 rounded-xl neon-input text-xs"/>
+              <label class="block text-[10px] uppercase text-slate-400 mb-1">ntfy Phone Topic Name (Subscribe to this in ntfy App)</label>
+              <input name="ntfyTopic" value="${esc(aCfg.ntfyTopic)}" required placeholder="nexus207-7889679626" class="w-full px-3 py-2 rounded-xl neon-input text-xs font-mono text-emerald-300 font-bold"/>
+            </div>
+            <div class="sm:col-span-4">
+              <label class="block text-[10px] uppercase text-slate-400 mb-1">WhatsApp Fallback Number</label>
+              <input name="phone" value="${esc(aCfg.phone)}" required placeholder="917889679626" class="w-full px-3 py-2 rounded-xl neon-input text-xs font-mono"/>
             </div>
             <div class="sm:col-span-3">
               <button type="submit" class="w-full py-2 px-3 rounded-xl neon-btn text-xs font-bold">Save &amp; Sync</button>
             </div>
           </form>
-          <p class="text-[10px] text-slate-400 mt-2.5 leading-relaxed">
-            <strong class="text-emerald-300">Auto WhatsApp Setup (Free, 10 sec):</strong> WhatsApp se <code>+34 644 71 98 38</code> par message bhejo: <em>"I allow callmebot to send me messages"</em> — jo API key mile use upar paste karke Save kar do. Bina key ke bhi one-tap WhatsApp alert + Phone Push active rahega.
-          </p>
+          <div class="mt-3 p-3 rounded-xl bg-[#160a24]/80 border border-emerald-400/20 text-[11px] text-slate-300 space-y-1">
+            <p class="font-bold text-emerald-300">📱 Phone par alerts kaise chalu karein (30 sec, 100% Free, No Login):</p>
+            <p>1. Play Store / App Store se free <strong>ntfy</strong> app install karo.</p>
+            <p>2. App khol kar <strong>+</strong> button dabao, topic mein likho: <code class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-bold">${esc(aCfg.ntfyTopic)}</code> aur <strong>Subscribe</strong> kar do.</p>
+            <p>3. Upar <strong>📲 Test Phone Alert</strong> dabao — 2 second mein aapke phone par notification aa jayega!</p>
+          </div>
         </div>
 
         <div class="glass-card rounded-2xl p-5 mb-5 border border-rose-400/35">
