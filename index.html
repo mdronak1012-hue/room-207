@@ -701,6 +701,7 @@
     ['room3d', '🛏️', '3D Room & Bed Tags'],
     ['community', '🌐', 'Social Feed'],
     ['tasks', '✅', 'Tasks & Maintenance'],
+    ['ledger', '💰', 'Daily Ledger & Kharcha'],
     ['nitsri', '🏛️', 'NIT Srinagar & ID Card'],
     ['lms', '🎓', 'Academic LMS'],
     ['assignments', '📝', 'Assignments (PDF)'],
@@ -742,6 +743,10 @@
   let openSubjectIds = {};         // expanded subject accordions
   let personalViewUser = '';
   let timelineSearch = '';
+  let ledgerMonth = todayISO().slice(0, 7); // 'YYYY-MM' or 'ALL'
+  let ledgerCategory = 'ALL';
+  let ledgerPaidBy = 'ALL';
+  let ledgerSearch = '';
   let pendingUmronActions = {}; // { confirmId: { act, summary, requiredRole } }
   let umronOpen = false;
   let aiMessages = [
@@ -1110,8 +1115,8 @@
         { id: 'dec1', title: 'Adopted Quiet Study Hours (11:00 PM - 6:00 AM)', summary: 'All 6 members agreed to use headphones and keep desk lamps only after 11 PM.', decidedBy: 'ronak', date: todayISO(), ts: Date.now() - 86400000 * 3 }
       ],
       expenses: [
-        { id: 'exp1', title: 'Drinking Water Cans (Monthly Refill)', amount: 420, paidBy: 'ronak', splitWith: 'All 6 Members (₹70 each)', due: todayISO(), status: 'Pending', ts: Date.now() - 86400000 },
-        { id: 'exp2', title: 'Extension Board & Room Cleaning Supplies', amount: 360, paidBy: 'adil', splitWith: 'All 6 Members (₹60 each)', due: todayISO(), status: 'Pending', ts: Date.now() - 43200000 }
+        { id: 'exp1', title: 'Drinking Water Cans (Refill)', category: 'Water & Groceries', amount: 420, paidBy: 'ronak', splitWith: 'All Members', splitAmong: ['ronak','adil','bakhtawar','saksham','laksh','shivam'], date: todayISO(), due: todayISO(), status: 'Pending', note: 'Monthly water cans', ts: Date.now() - 86400000 },
+        { id: 'exp2', title: 'Extension Board & Cleaning Supplies', category: 'Cleaning & Supplies', amount: 360, paidBy: 'adil', splitWith: 'All Members', splitAmong: ['ronak','adil','bakhtawar','saksham','laksh','shivam'], date: todayISO(), due: todayISO(), status: 'Pending', note: 'Common room supplies', ts: Date.now() - 43200000 }
       ],
       courses: [
         { id: 'crs1', code: 'CS-201', name: 'Data Structures & Algorithms', instructor: 'Department Faculty', modules: 6, completed: 4, progress: 67, color: 'cyan' },
@@ -3051,9 +3056,9 @@ Decisions: ${(state.decisions||[]).length}, Achievements: ${(state.achievements|
       );
     }
     // 5. Navigation command (read-only, no confirmation needed)
-    const mNav = low.match(/^(?:open|go to|show)\s+(3d|room3d|lms|tasks|feed|community|timeline|analytics|progress|admin|vault|notes|assignments|classes|shifts|directory|overview|personal|nitsri)/);
+    const mNav = low.match(/^(?:open|go to|show)\s+(3d|room3d|lms|tasks|feed|community|timeline|analytics|progress|admin|vault|notes|assignments|classes|shifts|directory|overview|personal|nitsri|ledger|kharcha|expenses)/);
     if (mNav) {
-      const map = { '3d': 'room3d', 'feed': 'community', 'notes': 'vault', 'directory': 'overview' };
+      const map = { '3d': 'room3d', 'feed': 'community', 'notes': 'vault', 'directory': 'overview', 'kharcha': 'ledger', 'expenses': 'ledger' };
       return await executeUmronAction({ type: 'navigate', tab: map[mNav[1]] || mNav[1] });
     }
     return '';
@@ -3062,12 +3067,15 @@ Decisions: ${(state.decisions||[]).length}, Achievements: ${(state.achievements|
   function buildLocalAiReply(promptText) {
     const q = promptText.toLowerCase();
     const td = todayName();
-    if (/expense|bill|money|pending.*pay|kharcha|paisa|dues/.test(q)) {
-      const pend = (state.expenses || []).filter(e => e.status !== 'Paid');
-      if (!pend.length) return '💸 Koi bhi room expense pending nahi hai — sab clear hai!';
-      const total = pend.reduce((s, e) => s + Number(e.amount || 0), 0);
-      return `💸 Pending Room Expenses (${pend.length} • Total ₹${total}):\n` +
-        pend.map(e => `• ${e.title} — ₹${e.amount} (Paid by @${e.paidBy} • ${e.splitWith})`).join('\n');
+    if (/expense|bill|money|pending.*pay|kharcha|paisa|dues|ledger|lodger|hisab|hisaab|kitna dia|kisne/.test(q)) {
+      const curM = todayISO().slice(0, 7);
+      const tdIso = todayISO();
+      const allE = state.expenses || [];
+      const todaySum = allE.filter(e => getExpDate(e) === tdIso).reduce((s, e) => s + Number(e.amount || 0), 0);
+      const monthList = allE.filter(e => getExpDate(e).startsWith(curM));
+      const mStats = calcLedgerStats(monthList);
+      const byMember = mStats.memberRows.filter(r => r.paid > 0).map(r => `• ${r.u.fullName}: ₹${r.paid} diya (${r.net >= 0 ? '+₹' + Math.round(r.net) + ' lena' : '-₹' + Math.round(Math.abs(r.net)) + ' dena'})`).join('\n') || '• Abhi koi entry nahi hai';
+      return `💰 Room 207 Daily Ledger (${curM}):\n• Aaj ka kharcha (${tdIso}): ₹${todaySum}\n• Is mahine ka total kharcha: ₹${mStats.total} (Pending: ₹${mStats.pendingTotal})\n\n👤 Kisne kitna diya (is mahine):\n${byMember}`;
     }
     if (/duty|shift|kaam|roster|safai|water/.test(q)) {
       const todayShifts = state.shifts.filter(s => s.day === td);
@@ -3288,44 +3296,205 @@ or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|
     };
   };
 
+  /* ==================== DAILY LEDGER & ROOM KHARCHA ACTIONS ==================== */
+  const LEDGER_CATS = ['Water & Groceries', 'Tea / Snacks', 'Electricity / Wi-Fi', 'Cleaning & Supplies', 'Maintenance / Repair', 'Other'];
+
+  function getExpDate(e) {
+    if (e.date && /^\d{4}-\d{2}-\d{2}$/.test(e.date)) return e.date;
+    if (e.due && /^\d{4}-\d{2}-\d{2}$/.test(e.due)) return e.due;
+    if (e.ts) return new Date(e.ts).toISOString().slice(0, 10);
+    return todayISO();
+  }
+
+  function getExpSplitMembers(e) {
+    const allUns = state.users.map(u => u.username);
+    if (Array.isArray(e.splitAmong) && e.splitAmong.length) {
+      const valid = e.splitAmong.filter(un => allUns.includes(un));
+      if (valid.length) return valid;
+    }
+    return allUns;
+  }
+
+  function calcLedgerStats(list) {
+    const allUns = state.users.map(u => u.username);
+    const paidMap = {};
+    const shareMap = {};
+    allUns.forEach(un => { paidMap[un] = 0; shareMap[un] = 0; });
+
+    let total = 0, pendingTotal = 0, settledTotal = 0;
+    list.forEach(e => {
+      const amt = Number(e.amount || 0);
+      total += amt;
+      if (e.status === 'Paid') settledTotal += amt;
+      else pendingTotal += amt;
+      if (paidMap[e.paidBy] !== undefined) paidMap[e.paidBy] += amt;
+      else paidMap[e.paidBy] = amt;
+
+      const splitters = getExpSplitMembers(e);
+      const perHead = splitters.length ? (amt / splitters.length) : 0;
+      splitters.forEach(un => {
+        shareMap[un] = (shareMap[un] || 0) + perHead;
+      });
+    });
+
+    const memberRows = state.users.map(u => {
+      const paid = Number((paidMap[u.username] || 0).toFixed(2));
+      const share = Number((shareMap[u.username] || 0).toFixed(2));
+      const net = Number((paid - share).toFixed(2)); // >0 means Lena hai, <0 means Dena hai
+      return { u, paid, share, net };
+    }).sort((a, b) => b.paid - a.paid);
+
+    // Greedy settlement transfers (who pays whom)
+    const debtors = memberRows.filter(r => r.net < -0.5).map(r => ({ u: r.u, amt: Math.abs(r.net) })).sort((a, b) => b.amt - a.amt);
+    const creditors = memberRows.filter(r => r.net > 0.5).map(r => ({ u: r.u, amt: r.net })).sort((a, b) => b.amt - a.amt);
+    const settlements = [];
+    let i = 0, j = 0;
+    while (i < debtors.length && j < creditors.length) {
+      const pay = Math.min(debtors[i].amt, creditors[j].amt);
+      if (pay >= 1) {
+        settlements.push({ from: debtors[i].u, to: creditors[j].u, amount: Math.round(pay) });
+      }
+      debtors[i].amt -= pay;
+      creditors[j].amt -= pay;
+      if (debtors[i].amt < 0.5) i++;
+      if (creditors[j].amt < 0.5) j++;
+    }
+
+    return { total, pendingTotal, settledTotal, memberRows, settlements };
+  }
+
+  window.setLedgerMonth = (m) => { ledgerMonth = m; render(); };
+  window.setLedgerCategory = (c) => { ledgerCategory = c; render(); };
+  window.setLedgerPaidBy = (u) => { ledgerPaidBy = u; render(); };
+  window.setLedgerSearch = (s) => { ledgerSearch = String(s || ''); render(); };
+
   window.openAddExpenseModal = () => {
-    openModal('💸 Add Room Expense', `
+    openModal('💰 Add Daily Ledger Entry (Room Kharcha)', `
       <form id="exp-f" class="space-y-3">
-        <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Expense Title</label><input name="title" required placeholder="e.g. Water Cans / Cleaning Kit" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/></div>
+        <div>
+          <label class="block text-[10px] uppercase text-slate-400 mb-1">Kharcha / Item Title</label>
+          <input name="title" required maxlength="120" placeholder="e.g. Drinking Water Cans, Milk, Wi-Fi Bill..." class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>
+        </div>
         <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Amount (₹)</label><input name="amount" type="number" min="1" required placeholder="420" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/></div>
-          <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Split Info</label><input name="splitWith" value="All 6 Members" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/></div>
+          <div>
+            <label class="block text-[10px] uppercase text-slate-400 mb-1">Amount (₹)</label>
+            <input name="amount" type="number" min="1" step="0.5" required placeholder="e.g. 420" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase text-slate-400 mb-1">Date</label>
+            <input name="date" type="date" value="${todayISO()}" required class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] uppercase text-slate-400 mb-1">Kisne Diya (Paid By)</label>
+            <select name="paidBy" class="w-full px-3 py-2 rounded-xl neon-input text-xs">
+              ${state.users.map(u => `<option value="${esc(u.username)}" ${u.username===currentUser.username?'selected':''}>${esc(u.fullName)} (@${esc(u.username)})</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase text-slate-400 mb-1">Category</label>
+            <select name="category" class="w-full px-3 py-2 rounded-xl neon-input text-xs">
+              ${LEDGER_CATS.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase text-slate-400 mb-1.5">Split Among (Kin Mein Batega)</label>
+          <div class="grid grid-cols-2 gap-1.5 p-2.5 rounded-xl bg-[#160a24]/85 border border-white/10 max-h-32 overflow-y-auto">
+            ${state.users.map(u => `
+              <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                <input type="checkbox" name="splitMember" value="${esc(u.username)}" checked class="accent-rose-500 rounded"/>
+                <span class="truncate">${esc(u.fullName.split(' ')[0])} (@${esc(u.username)})</span>
+              </label>`).join('')}
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase text-slate-400 mb-1">Short Note (Optional)</label>
+          <input name="note" maxlength="160" placeholder="Shop name, UPI ref, or details..." class="w-full px-3 py-2 rounded-xl neon-input text-xs"/>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-white/10 text-xs text-slate-300">Cancel</button>
-          <button class="px-4 py-2 rounded-xl neon-btn text-xs font-bold">Add Expense</button>
+          <button class="px-4 py-2 rounded-xl neon-btn text-xs font-bold">Save to Ledger &amp; Sync</button>
         </div>
       </form>`);
     $('exp-f').onsubmit = async (e) => {
       e.preventDefault();
       const f = new FormData(e.target);
+      const splitAmong = f.getAll('splitMember').map(String).filter(Boolean);
+      const finalSplit = splitAmong.length ? splitAmong : state.users.map(u => u.username);
+      const amt = Number(f.get('amount') || 0);
+      const dt = String(f.get('date') || todayISO());
+      const paidBy = String(f.get('paidBy') || currentUser.username);
+      const perHead = Math.round(amt / Math.max(1, finalSplit.length));
       state.expenses = state.expenses || [];
       state.expenses.unshift({
         id: uid('exp'),
         title: String(f.get('title') || '').trim(),
-        amount: Number(f.get('amount') || 0),
-        paidBy: currentUser.username,
-        splitWith: String(f.get('splitWith') || 'All 6 Members').trim(),
-        due: todayISO(),
+        category: String(f.get('category') || 'Other'),
+        amount: amt,
+        paidBy,
+        splitAmong: finalSplit,
+        splitWith: finalSplit.length === state.users.length
+          ? `All ${finalSplit.length} Members (₹${perHead}/head)`
+          : `${finalSplit.length} Members (₹${perHead}/head)`,
+        date: dt,
+        due: dt,
+        note: String(f.get('note') || '').trim(),
         status: 'Pending',
+        loggedBy: currentUser.username,
         ts: Date.now()
       });
-      await saveState('ADD_EXPENSE', `${f.get('title')} (₹${f.get('amount')})`);
-      closeModal(); render(); toast('Expense logged & synced!');
+      pushNotification('Ledger', `💰 ₹${amt} — ${f.get('title')}`, `Paid by @${paidBy} on ${dt}`);
+      await saveState('ADD_EXPENSE', `₹${amt} ${f.get('title')} (Paid by @${paidBy})`);
+      ledgerMonth = dt.slice(0, 7);
+      closeModal(); render(); toast(`₹${amt} added to Daily Ledger & synced!`);
     };
   };
 
   window.toggleExpensePaid = async (id) => {
-    if (!isAdmin()) return toast('Only Admins can mark expenses Paid/Pending.', 'err');
     const e = (state.expenses || []).find(x => x.id === id); if (!e) return;
+    if (!isAdmin() && e.paidBy !== currentUser.username && e.loggedBy !== currentUser.username) {
+      return toast('Only the payer or an Admin can mark this expense Settled/Pending.', 'err');
+    }
     e.status = e.status === 'Paid' ? 'Pending' : 'Paid';
     await saveState('UPDATE_EXPENSE', `${e.title} -> ${e.status}`);
     render();
+  };
+
+  window.deleteExpense = async (id) => {
+    const e = (state.expenses || []).find(x => x.id === id); if (!e) return;
+    if (!isAdmin() && e.paidBy !== currentUser.username && e.loggedBy !== currentUser.username) {
+      return toast('Only the creator, payer, or an Admin can delete this entry.', 'err');
+    }
+    if (!confirm(`Delete ledger entry "${e.title}" (₹${e.amount})?`)) return;
+    state.expenses = state.expenses.filter(x => x.id !== id);
+    await saveState('DELETE_EXPENSE', `${e.title} (₹${e.amount})`);
+    render(); toast('Ledger entry deleted.');
+  };
+
+  window.exportLedgerCsv = () => {
+    const list = (state.expenses || []).filter(e => ledgerMonth === 'ALL' || getExpDate(e).startsWith(ledgerMonth));
+    if (!list.length) return toast('No entries in this period to export.', 'err');
+    const header = ['Date', 'Title', 'Category', 'Amount (INR)', 'Paid By', 'Split With', 'Status', 'Note'];
+    const rows = list.map(e => [
+      getExpDate(e),
+      `"${String(e.title || '').replace(/"/g, '""')}"`,
+      `"${String(e.category || 'Other').replace(/"/g, '""')}"`,
+      Number(e.amount || 0),
+      e.paidBy || '',
+      `"${String(e.splitWith || '').replace(/"/g, '""')}"`,
+      e.status || 'Pending',
+      `"${String(e.note || '').replace(/"/g, '""')}"`
+    ].join(','));
+    const csv = [header.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `NEXUS207_Ledger_${ledgerMonth}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    toast('Monthly Ledger CSV downloaded!');
   };
 
   /* ==================== NIT SRINAGAR HUB & ID CARD ACTIONS ==================== */
@@ -4538,6 +4707,202 @@ or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|
             }).join('') || '<div class="glass-card rounded-2xl p-8 text-center text-xs text-slate-500">No maintenance tickets reported.</div>'}
           </div>
         `}`;
+
+    } else if (activeTab === 'ledger') {
+      const allExp = state.expenses || [];
+      const tdIso = todayISO();
+      const curMonthIso = tdIso.slice(0, 7);
+
+      // Build available months list (current month + any month present in data)
+      const monthSet = new Set([curMonthIso]);
+      allExp.forEach(e => monthSet.add(getExpDate(e).slice(0, 7)));
+      const months = Array.from(monthSet).sort().reverse();
+
+      const monthExp = allExp.filter(e => ledgerMonth === 'ALL' || getExpDate(e).startsWith(ledgerMonth));
+      const todayTotal = allExp.filter(e => getExpDate(e) === tdIso).reduce((s, e) => s + Number(e.amount || 0), 0);
+      const stats = calcLedgerStats(monthExp);
+      const perHeadAvg = state.users.length ? Math.round(stats.total / state.users.length) : 0;
+
+      const q = ledgerSearch.trim().toLowerCase();
+      const visibleExp = monthExp
+        .filter(e => ledgerCategory === 'ALL' || (e.category || 'Other') === ledgerCategory)
+        .filter(e => ledgerPaidBy === 'ALL' || e.paidBy === ledgerPaidBy)
+        .filter(e => !q || [e.title, e.category, e.paidBy, e.note].some(v => String(v || '').toLowerCase().includes(q)))
+        .sort((a, b) => getExpDate(b).localeCompare(getExpDate(a)) || (b.ts || 0) - (a.ts || 0));
+
+      // Group visible expenses by date for true Daily Ledger feel
+      const byDate = {};
+      visibleExp.forEach(e => {
+        const d = getExpDate(e);
+        if (!byDate[d]) byDate[d] = [];
+        byDate[d].push(e);
+      });
+      const sortedDates = Object.keys(byDate).sort().reverse();
+
+      mc.innerHTML = `
+        <!-- Header & Quick Actions -->
+        <div class="glass-card rounded-3xl p-5 mb-5 border border-rose-400/35 bg-gradient-to-r from-rose-500/15 via-fuchsia-900/20 to-transparent flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-12 h-12 rounded-2xl neon-btn flex items-center justify-center text-2xl shrink-0">💰</div>
+            <div class="min-w-0">
+              <span class="text-[10px] font-extrabold uppercase tracking-widest text-rose-300">Room 207 Hisaab-Kitaab</span>
+              <h3 class="text-lg sm:text-xl font-extrabold text-white truncate">Daily Ledger &amp; Monthly Kharcha</h3>
+              <p class="text-xs text-slate-300 mt-0.5">Roz ka kharcha, kisne kitna diya, monthly total aur auto-split balance.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select onchange="setLedgerMonth(this.value)" class="px-3 py-2 rounded-xl neon-input text-xs font-bold">
+              ${months.map(m => `<option value="${m}" ${ledgerMonth===m?'selected':''}>📆 ${m}${m===curMonthIso?' (This Month)':''}</option>`).join('')}
+              <option value="ALL" ${ledgerMonth==='ALL'?'selected':''}>📊 All Months</option>
+            </select>
+            <button onclick="exportLedgerCsv()" class="px-3 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-slate-200 text-xs font-bold">⬇ Export CSV</button>
+            <button onclick="openAddExpenseModal()" class="${bCls}">+ Add Daily Kharcha</button>
+          </div>
+        </div>
+
+        <!-- 4 Summary KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+          <div class="glass-card rounded-2xl p-4 border-t-2 border-t-rose-400/80">
+            <p class="text-[10px] uppercase text-slate-400 font-bold">Aaj Ka Kharcha (${tdIso})</p>
+            <p class="text-2xl font-extrabold text-rose-300 mt-1">₹${todayTotal.toLocaleString('en-IN')}</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4 border-t-2 border-t-fuchsia-400/80">
+            <p class="text-[10px] uppercase text-slate-400 font-bold">${ledgerMonth==='ALL'?'Total All-Time':'Monthly Total (' + ledgerMonth + ')'}</p>
+            <p class="text-2xl font-extrabold text-white mt-1">₹${stats.total.toLocaleString('en-IN')}</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4 border-t-2 border-t-amber-400/80">
+            <p class="text-[10px] uppercase text-slate-400 font-bold">Avg Per Member</p>
+            <p class="text-2xl font-extrabold text-amber-300 mt-1">₹${perHeadAvg.toLocaleString('en-IN')}</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4 border-t-2 border-t-emerald-400/80">
+            <p class="text-[10px] uppercase text-slate-400 font-bold">Pending / Settled</p>
+            <p class="text-lg font-extrabold text-white mt-1.5">
+              <span class="text-rose-400">₹${stats.pendingTotal.toLocaleString('en-IN')}</span>
+              <span class="text-xs text-slate-500 font-normal"> / </span>
+              <span class="text-emerald-400">₹${stats.settledTotal.toLocaleString('en-IN')}</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Kisne Kitna Diya + Settlement Panel -->
+        <div class="grid lg:grid-cols-12 gap-5 mb-6 items-start">
+          <!-- Member-wise Contribution Table -->
+          <div class="lg:col-span-8 glass-card rounded-2xl p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-sm font-extrabold text-white">👥 Kisne Kitna Diya (${ledgerMonth==='ALL'?'All Time':ledgerMonth})</h4>
+              <span class="text-[10px] text-slate-400">Paid vs Fair Share</span>
+            </div>
+            <div class="space-y-3">
+              ${stats.memberRows.map(r => {
+                const barPct = stats.total ? Math.min(100, Math.round((r.paid / stats.total) * 100)) : 0;
+                const badgeCls = r.net > 0.5
+                  ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300'
+                  : r.net < -0.5
+                    ? 'bg-rose-500/15 border-rose-400/35 text-rose-300'
+                    : 'bg-white/5 border-white/10 text-slate-300';
+                const badgeTxt = r.net > 0.5
+                  ? `+₹${Math.round(r.net)} Lena hai`
+                  : r.net < -0.5
+                    ? `-₹${Math.round(Math.abs(r.net))} Dena hai`
+                    : '✓ Settled';
+                return `
+                  <div class="p-3 rounded-xl bg-[#160a24]/80 border border-white/5 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        ${renderAvatar(r.u, 'w-8 h-8')}
+                        <div class="min-w-0">
+                          <p class="font-bold text-white truncate">${esc(r.u.fullName)}</p>
+                          <p class="text-[10px] text-slate-400">Diya: <strong class="text-white">₹${Math.round(r.paid).toLocaleString('en-IN')}</strong> &bull; Hissa: ₹${Math.round(r.share).toLocaleString('en-IN')}</p>
+                        </div>
+                      </div>
+                      <span class="px-2.5 py-1 rounded-lg border text-[11px] font-extrabold ${badgeCls}">${badgeTxt}</span>
+                    </div>
+                    <div class="h-1.5 rounded-full bg-[#0c0514] overflow-hidden">
+                      <div class="h-full bg-gradient-to-r from-fuchsia-600 to-rose-400" style="width:${barPct}%"></div>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Smart Settlement Transfers -->
+          <div class="lg:col-span-4 glass-card rounded-2xl p-5 space-y-3">
+            <h4 class="text-sm font-extrabold text-white">🤝 Hisaab Settlement</h4>
+            <p class="text-[11px] text-slate-400">Minimum transfers to clear balances for ${ledgerMonth==='ALL'?'all time':ledgerMonth}:</p>
+            <div class="space-y-2">
+              ${stats.settlements.map(s => `
+                <div class="p-3 rounded-xl bg-[#160a24]/85 border border-rose-400/25 flex items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0">
+                    <p class="font-bold text-white truncate">${esc(s.from.fullName.split(' ')[0])} <span class="text-rose-400">→</span> ${esc(s.to.fullName.split(' ')[0])}</p>
+                    <p class="text-[10px] text-slate-400">@${esc(s.from.username)} pays @${esc(s.to.username)}</p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-200 font-extrabold shrink-0">₹${s.amount.toLocaleString('en-IN')}</span>
+                </div>`).join('') || '<p class="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-400/25 rounded-xl p-3.5 text-center font-semibold">✓ Sab barabar hai — koi pending settlement nahi!</p>'}
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily Ledger Filter Bar -->
+        <div class="glass-card rounded-2xl p-4 mb-4 flex flex-wrap items-center gap-2.5">
+          <input type="text" value="${esc(ledgerSearch)}" oninput="setLedgerSearch(this.value)" placeholder="🔍 Search item, note..." class="flex-1 min-w-[160px] px-3 py-2 rounded-xl neon-input text-xs"/>
+          <select onchange="setLedgerCategory(this.value)" class="px-3 py-2 rounded-xl neon-input text-xs">
+            <option value="ALL" ${ledgerCategory==='ALL'?'selected':''}>All Categories</option>
+            ${LEDGER_CATS.map(c => `<option value="${esc(c)}" ${ledgerCategory===c?'selected':''}>${esc(c)}</option>`).join('')}
+          </select>
+          <select onchange="setLedgerPaidBy(this.value)" class="px-3 py-2 rounded-xl neon-input text-xs">
+            <option value="ALL" ${ledgerPaidBy==='ALL'?'selected':''}>Paid By: Everyone</option>
+            ${state.users.map(u => `<option value="${esc(u.username)}" ${ledgerPaidBy===u.username?'selected':''}>${esc(u.fullName)}</option>`).join('')}
+          </select>
+        </div>
+
+        <!-- Date-Grouped Daily Ledger Entries -->
+        <div class="space-y-4">
+          ${sortedDates.map(dt => {
+            const items = byDate[dt];
+            const daySum = items.reduce((s, e) => s + Number(e.amount || 0), 0);
+            return `
+              <div class="glass-card rounded-2xl overflow-hidden border border-rose-400/20">
+                <div class="px-4 py-2.5 bg-rose-500/[0.08] border-b border-white/10 flex items-center justify-between text-xs">
+                  <span class="font-extrabold text-white">📅 ${dt}${dt===tdIso?' <span class="ml-1 px-2 py-0.5 rounded bg-rose-500 text-white text-[9px]">TODAY</span>':''}</span>
+                  <span class="font-extrabold text-rose-300">Day Total: ₹${daySum.toLocaleString('en-IN')}</span>
+                </div>
+                <div class="divide-y divide-white/5">
+                  ${items.map(e => {
+                    const payer = state.users.find(u => u.username === e.paidBy);
+                    const isPaid = e.status === 'Paid';
+                    const canMod = isAdmin() || e.paidBy === currentUser.username || e.loggedBy === currentUser.username;
+                    return `
+                      <div class="p-3.5 sm:px-4 flex flex-wrap items-center justify-between gap-3 text-xs hover:bg-white/[0.02] transition">
+                        <div class="min-w-0 flex-1">
+                          <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2 py-0.5 rounded bg-fuchsia-500/15 border border-fuchsia-400/30 text-fuchsia-200 text-[10px] font-bold">${esc(e.category || 'Other')}</span>
+                            <span class="font-bold text-white text-xs sm:text-sm">${esc(e.title)}</span>
+                          </div>
+                          <p class="text-[11px] text-slate-400 mt-1">
+                            Paid by <strong class="text-rose-300">${esc(payer ? payer.fullName : '@' + e.paidBy)}</strong>
+                            &bull; ${esc(e.splitWith || 'All Members')}
+                            ${e.note ? ` &bull; <span class="text-slate-300">${esc(e.note)}</span>` : ''}
+                          </p>
+                        </div>
+                        <div class="flex items-center gap-2.5 shrink-0">
+                          <span class="text-sm sm:text-base font-extrabold text-white">₹${Number(e.amount || 0).toLocaleString('en-IN')}</span>
+                          <button type="button" ${canMod ? `onclick="toggleExpensePaid('${e.id}')"` : ''} class="px-2.5 py-1 rounded-lg text-[10px] font-bold border transition ${
+                            isPaid
+                              ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300'
+                              : 'bg-amber-500/15 border-amber-400/40 text-amber-200 hover:bg-amber-500/25'
+                          }">${isPaid ? '✓ Settled' : '⏳ Pending'}</button>
+                          ${canMod ? `<button onclick="deleteExpense('${e.id}')" class="text-rose-400 hover:text-rose-300 px-1" title="Delete entry">✕</button>` : ''}
+                        </div>
+                      </div>`;
+                  }).join('')}
+                </div>
+              </div>`;
+          }).join('') || `
+            <div class="glass-card rounded-2xl p-8 text-center space-y-3">
+              <p class="text-sm font-bold text-white">No kharcha recorded for this filter yet.</p>
+              <button onclick="openAddExpenseModal()" class="${bCls}">+ Add First Daily Kharcha</button>
+            </div>`}
+        </div>`;
 
     } else if (activeTab === 'nitsri') {
       const selUn = state.users.some(u => u.username === nitSelectedIdUser) ? nitSelectedIdUser : currentUser.username;
