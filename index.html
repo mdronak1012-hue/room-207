@@ -795,6 +795,7 @@
     ['lms', '🎓', 'Academic LMS'],
     ['assignments', '📝', 'Assignments (PDF)'],
     ['vault', '📚', 'Notes & PDFs'],
+    ['books', '📖', 'Books Folder'],
     ['classes', '🗓️', 'Classes Timetable'],
     ['timeline', '🕰️', 'Digital Timeline'],
     ['analytics', '📈', 'Analytics & UMRON AI'],
@@ -816,6 +817,14 @@
   let liveLedgerItems = [];       // Live synced from room207_ledger/{expId}
   let liveLedgerReady = false;
   let presenceHeartbeat = null;
+  let noteFolders = [];           // Live synced from room207_note_folders/{id}
+  let liveNotesItems = [];        // Live synced from room207_notes/{id}
+  let liveNotesReady = false;
+  let selectedNoteSubject = '';
+  let selectedNoteChapter = '';
+  let bookFolders = [];           // Live synced from room207_book_folders/{id}
+  let liveBooksItems = [];        // Live synced from room207_books/{id}
+  let selectedBookSubject = '';
   let currentUser = null;
   let activeTab = 'overview';
   let communityFilter = 'ALL';
@@ -1034,7 +1043,12 @@
   }
 
   window.openPdfItem = async (col, itemId, downloadOnly = false) => {
-    const item = (state[col] || []).find(x => x.id === itemId);
+    const sourceList = col === 'books'
+      ? liveBooksItems
+      : col === 'vault'
+        ? (liveNotesReady ? liveNotesItems : (state.vault || []))
+        : (state[col] || []);
+    const item = sourceList.find(x => x.id === itemId);
     if (!item || (!item.fileId && !item.storageUrl)) return toast('No PDF attached to this item.', 'err');
 
     // Direct streaming for Firebase Storage PDFs (fast even for 50-200 MB files)
@@ -1479,7 +1493,283 @@
               </div>`).join('') || '<p class="text-xs text-emerald-300">Everyone in NEXUS 207 is online right now!</p>'}
           </div>
         </div>
+        <div class="flex justify-end pt-1">
+          <button type="button" onclick="updateMyPresence(true);openOnlineStatusModal();toast('Online status refreshed!');" class="px-3 py-1.5 rounded-xl border border-emerald-400/35 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">⟳ Refresh Live Status</button>
+        </div>
       </div>`);
+  };
+
+  /* ==================== DEDICATED LIVE SYNC: NOTES (SUBJECT -> CHAPTER -> PDFs) & BOOKS FOLDER ==================== */
+  const slugKey = (s) => String(s || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || ('f_' + Date.now().toString(36));
+
+  window.selectNoteSubject = (sub) => { selectedNoteSubject = sub || ''; selectedNoteChapter = ''; render(); };
+  window.selectNoteChapter = (ch) => { selectedNoteChapter = ch || ''; render(); };
+  window.selectBookSubject = (sub) => { selectedBookSubject = sub || ''; render(); };
+
+  function getAllNoteSubjects() {
+    const map = new Map();
+    noteFolders.forEach(f => {
+      if (!f || !f.name) return;
+      const k = f.name.trim().toLowerCase();
+      map.set(k, { id: f.id, name: f.name.trim(), chapters: Array.isArray(f.chapters) ? [...f.chapters] : [] });
+    });
+    const list = liveNotesReady ? liveNotesItems : (state.vault || []);
+    list.forEach(n => {
+      const sub = String(n.subject || 'General').trim();
+      const ch = String(n.chapter || 'General Chapter').trim();
+      const k = sub.toLowerCase();
+      if (!map.has(k)) map.set(k, { id: 'nf_' + slugKey(sub), name: sub, chapters: [] });
+      const entry = map.get(k);
+      if (!entry.chapters.some(c => c.toLowerCase() === ch.toLowerCase())) entry.chapters.push(ch);
+    });
+    return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  function getAllBookSubjects() {
+    const map = new Map();
+    bookFolders.forEach(f => {
+      if (!f || !f.name) return;
+      const k = f.name.trim().toLowerCase();
+      map.set(k, { id: f.id, name: f.name.trim() });
+    });
+    liveBooksItems.forEach(b => {
+      const sub = String(b.subject || 'General Books').trim();
+      const k = sub.toLowerCase();
+      if (!map.has(k)) map.set(k, { id: 'bf_' + slugKey(sub), name: sub });
+    });
+    return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  async function saveNoteFolderToCloud(subName, chapterName = '') {
+    const cleanSub = String(subName || '').trim();
+    if (!cleanSub) return;
+    const id = 'nf_' + slugKey(cleanSub);
+    const existing = noteFolders.find(f => f.id === id || f.name.toLowerCase() === cleanSub.toLowerCase());
+    const chapters = existing && Array.isArray(existing.chapters) ? [...existing.chapters] : [];
+    const cleanCh = String(chapterName || '').trim();
+    if (cleanCh && !chapters.some(c => c.toLowerCase() === cleanCh.toLowerCase())) chapters.push(cleanCh);
+    const docObj = {
+      id: existing ? existing.id : id,
+      name: existing ? existing.name : cleanSub,
+      chapters,
+      createdBy: currentUser ? currentUser.username : 'admin',
+      ts: Date.now()
+    };
+    const idx = noteFolders.findIndex(f => f.id === docObj.id);
+    if (idx >= 0) noteFolders[idx] = docObj; else noteFolders.push(docObj);
+    if (db) {
+      try { await db.collection('room207_note_folders').doc(docObj.id).set(docObj, { merge: true }); } catch (_) {}
+    }
+  }
+
+  async function saveBookFolderToCloud(subName) {
+    const cleanSub = String(subName || '').trim();
+    if (!cleanSub) return;
+    const id = 'bf_' + slugKey(cleanSub);
+    const existing = bookFolders.find(f => f.id === id || f.name.toLowerCase() === cleanSub.toLowerCase());
+    const docObj = {
+      id: existing ? existing.id : id,
+      name: existing ? existing.name : cleanSub,
+      createdBy: currentUser ? currentUser.username : 'admin',
+      ts: Date.now()
+    };
+    const idx = bookFolders.findIndex(f => f.id === docObj.id);
+    if (idx >= 0) bookFolders[idx] = docObj; else bookFolders.push(docObj);
+    if (db) {
+      try { await db.collection('room207_book_folders').doc(docObj.id).set(docObj, { merge: true }); } catch (_) {}
+    }
+  }
+
+  window.openCreateNoteSubjectModal = () => {
+    if (!isAdmin()) return toast('Only Admins can create Note Subjects.', 'err');
+    openModal('📁 Create New Note Subject', `
+      <form id="ns-f" class="space-y-3">
+        <div>
+          <label class="block text-[10px] uppercase text-slate-400 mb-1">Subject Name</label>
+          <input name="subject" required maxlength="80" placeholder="e.g. Data Structures, Operating Systems, Maths III..." class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase text-slate-400 mb-1">First Chapter Name (Optional)</label>
+          <input name="chapter" maxlength="80" placeholder="e.g. Unit 1 — Linked Lists" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-white/10 text-xs text-slate-300">Cancel</button>
+          <button class="px-4 py-2 rounded-xl neon-btn text-xs font-bold">Create Subject &amp; Sync</button>
+        </div>
+      </form>`);
+    $('ns-f').onsubmit = async (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      const sub = String(f.get('subject') || '').trim();
+      const ch = String(f.get('chapter') || '').trim();
+      await saveNoteFolderToCloud(sub, ch);
+      selectedNoteSubject = sub;
+      selectedNoteChapter = ch || '';
+      closeModal(); render(); toast(`Subject "${sub}" created & live synced!`);
+    };
+  };
+
+  window.openCreateNoteChapterModal = (subName) => {
+    if (!isAdmin()) return toast('Only Admins can create Chapters.', 'err');
+    openModal(`📂 Add Chapter in ${subName}`, `
+      <form id="nc-f" class="space-y-3">
+        <div>
+          <label class="block text-[10px] uppercase text-slate-400 mb-1">Chapter / Unit Name</label>
+          <input name="chapter" required maxlength="80" placeholder="e.g. Chapter 2 — Trees & Graphs" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-white/10 text-xs text-slate-300">Cancel</button>
+          <button class="px-4 py-2 rounded-xl neon-btn text-xs font-bold">Add Chapter &amp; Sync</button>
+        </div>
+      </form>`);
+    $('nc-f').onsubmit = async (e) => {
+      e.preventDefault();
+      const ch = String(new FormData(e.target).get('chapter') || '').trim();
+      await saveNoteFolderToCloud(subName, ch);
+      selectedNoteSubject = subName;
+      selectedNoteChapter = ch;
+      closeModal(); render(); toast(`Chapter "${ch}" added & live synced!`);
+    };
+  };
+
+  window.deleteNoteItem = async (id) => {
+    if (!isAdmin()) return toast('Only Admins can delete PDF Notes.', 'err');
+    const target = (liveNotesReady ? liveNotesItems : (state.vault || [])).find(x => x.id === id);
+    if (!target) return;
+    if (!confirm(`Delete note "${target.title}" for all members?`)) return;
+    if (target.fileId || target.storagePath) await deletePdfFromCloud(target);
+    liveNotesItems = liveNotesItems.filter(x => x.id !== id);
+    state.vault = (state.vault || []).filter(x => x.id !== id);
+    if (db) { try { await db.collection('room207_notes').doc(id).delete(); } catch (_) {} }
+    saveState('DELETE_NOTE_PDF', target.title);
+    render(); toast('Note deleted & synced for all members.');
+  };
+
+  window.pullNotesCloud = async () => {
+    if (!db) return toast('Offline — check internet/Shields.', 'err');
+    try {
+      setSyncBadge('syncing', 'Syncing Notes…');
+      const [fQs, nQs] = await Promise.all([db.collection('room207_note_folders').get(), db.collection('room207_notes').get()]);
+      noteFolders = []; fQs.forEach(d => noteFolders.push({ id: d.id, ...d.data() }));
+      liveNotesItems = []; nQs.forEach(d => liveNotesItems.push({ id: d.id, ...d.data() }));
+      liveNotesItems.sort((a, b) => (b.uploadedAt || 0) - (a.uploadedAt || 0));
+      liveNotesReady = true;
+      state.vault = liveNotesItems;
+      setSyncBadge('synced', 'Live Synced');
+      render(); toast(`Notes synced (${liveNotesItems.length} PDFs live)!`);
+    } catch (err) {
+      toast('Notes sync failed: ' + (err.code || err.message), 'err');
+    }
+  };
+
+  window.openCreateBookSubjectModal = () => {
+    if (!isAdmin()) return toast('Only Admins can create Book Subject Folders.', 'err');
+    openModal('📁 Create Book Subject Folder', `
+      <form id="bs-f" class="space-y-3">
+        <div>
+          <label class="block text-[10px] uppercase text-slate-400 mb-1">Custom Subject Name</label>
+          <input name="subject" required maxlength="80" placeholder="e.g. Data Structures, Physics, GATE Prep, Novels..." class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-white/10 text-xs text-slate-300">Cancel</button>
+          <button class="px-4 py-2 rounded-xl neon-btn text-xs font-bold">Create Folder &amp; Sync</button>
+        </div>
+      </form>`);
+    $('bs-f').onsubmit = async (e) => {
+      e.preventDefault();
+      const sub = String(new FormData(e.target).get('subject') || '').trim();
+      await saveBookFolderToCloud(sub);
+      selectedBookSubject = sub;
+      closeModal(); render(); toast(`Book Subject "${sub}" created & live synced!`);
+    };
+  };
+
+  window.openUploadBookModal = (presetSub = '') => {
+    if (!isAdmin()) return toast('Only Admins can upload Books.', 'err');
+    const subs = getAllBookSubjects();
+    const defSub = presetSub || selectedBookSubject || '';
+    openModal('📖 Upload Book PDF (Live Sync)', `
+      <form id="book-pdf-form" class="space-y-3">
+        <div>
+          <label class="block text-[10px] uppercase text-slate-400 mb-1">Subject Folder Name (Pick or Type New)</label>
+          <input name="subject" list="book-sub-list" value="${esc(defSub)}" required placeholder="e.g. Data Structures, DBMS, Physics..." class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>
+          <datalist id="book-sub-list">${subs.map(s => `<option value="${esc(s.name)}"></option>`).join('')}</datalist>
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase text-slate-400 mb-1">Book Title</label>
+          <input name="title" required placeholder="e.g. CLRS Introduction to Algorithms (4th Ed)" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase text-slate-400 mb-1">Author / Edition (Optional)</label>
+          <input name="author" placeholder="e.g. Cormen, Leiserson, Rivest" class="w-full px-3 py-2 rounded-xl neon-input text-xs"/>
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase text-slate-400 mb-1">Select Book PDF File (Required • Max 200 MB)</label>
+          <input id="book-pdf-file" type="file" accept="application/pdf,.pdf" required class="w-full px-3 py-2.5 rounded-xl neon-input text-xs file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-rose-500 file:text-white file:font-bold"/>
+        </div>
+        <p id="book-upload-status" class="text-xs text-rose-300 font-semibold hidden"></p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-white/10 text-xs text-slate-300">Cancel</button>
+          <button id="book-pdf-submit" type="submit" class="px-4 py-2 rounded-xl neon-btn text-xs font-bold">Upload Book &amp; Sync</button>
+        </div>
+      </form>`);
+    $('book-pdf-form').onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = $('book-pdf-submit'), st = $('book-upload-status');
+      const file = $('book-pdf-file').files[0];
+      const f = new FormData(e.target);
+      const sub = String(f.get('subject') || 'General Books').trim();
+      btn.disabled = true; st.classList.remove('hidden');
+      try {
+        const meta = await uploadPdfToCloud(file, (m) => { st.textContent = m; });
+        const bookObj = {
+          id: uid('bk'),
+          title: String(f.get('title') || '').trim(),
+          author: String(f.get('author') || '').trim(),
+          subject: sub,
+          uploadedBy: currentUser.username,
+          uploadedAt: Date.now(),
+          ...meta
+        };
+        await saveBookFolderToCloud(sub);
+        liveBooksItems.unshift(bookObj);
+        if (db) await db.collection('room207_books').doc(bookObj.id).set(JSON.parse(JSON.stringify(bookObj)));
+        selectedBookSubject = sub;
+        pushNotification('Books', `📖 New Book: ${bookObj.title}`, `Added in ${sub} by @${currentUser.username}`);
+        saveState('UPLOAD_BOOK_PDF', `${bookObj.title} [${sub}]`);
+        closeModal(); render(); toast(`Book uploaded in "${sub}" & live synced to all members!`);
+      } catch (err) {
+        st.textContent = err.message || 'Upload failed.';
+        toast(err.message || 'Book upload failed.', 'err');
+        btn.disabled = false;
+      }
+    };
+  };
+
+  window.deleteBookItem = async (id) => {
+    if (!isAdmin()) return toast('Only Admins can delete Books.', 'err');
+    const target = liveBooksItems.find(x => x.id === id);
+    if (!target) return;
+    if (!confirm(`Delete book "${target.title}" for all members?`)) return;
+    if (target.fileId || target.storagePath) await deletePdfFromCloud(target);
+    liveBooksItems = liveBooksItems.filter(x => x.id !== id);
+    if (db) { try { await db.collection('room207_books').doc(id).delete(); } catch (_) {} }
+    render(); toast('Book deleted & synced.');
+  };
+
+  window.pullBooksCloud = async () => {
+    if (!db) return toast('Offline — check internet/Shields.', 'err');
+    try {
+      setSyncBadge('syncing', 'Syncing Books…');
+      const [fQs, bQs] = await Promise.all([db.collection('room207_book_folders').get(), db.collection('room207_books').get()]);
+      bookFolders = []; fQs.forEach(d => bookFolders.push({ id: d.id, ...d.data() }));
+      liveBooksItems = []; bQs.forEach(d => liveBooksItems.push({ id: d.id, ...d.data() }));
+      liveBooksItems.sort((a, b) => (b.uploadedAt || 0) - (a.uploadedAt || 0));
+      setSyncBadge('synced', 'Live Synced');
+      render(); toast(`Books synced (${liveBooksItems.length} books live)!`);
+    } catch (err) {
+      toast('Books sync failed: ' + (err.code || err.message), 'err');
+    }
   };
 
   /* ==================== DEDICATED REAL-TIME SHARED LEDGER SYNC ==================== */
@@ -1602,9 +1892,59 @@
         qs.forEach(doc => { next[doc.id] = doc.data(); });
         presenceMap = next;
         updateOnlineHeaderCount();
-        if (currentUser && ['overview', 'personal'].includes(activeTab) && $('modal-backdrop').classList.contains('hidden')) {
-          render();
+        if (currentUser) {
+          const modalOpen = !$('modal-backdrop').classList.contains('hidden');
+          if (modalOpen && $('modal-title') && $('modal-title').textContent.includes('Online Status')) {
+            openOnlineStatusModal();
+          } else if (!modalOpen && ['overview', 'personal'].includes(activeTab)) {
+            render();
+          }
         }
+      }, () => {});
+      if (currentUser) updateMyPresence(true);
+
+      // Dedicated real-time Notes Folders & Notes PDFs (Subject -> Chapter -> PDFs)
+      db.collection('room207_note_folders').onSnapshot((qs) => {
+        const list = [];
+        qs.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+        noteFolders = list;
+        if (currentUser && activeTab === 'vault' && $('modal-backdrop').classList.contains('hidden')) render();
+      }, () => {});
+
+      db.collection('room207_notes').onSnapshot(async (qs) => {
+        const items = [];
+        qs.forEach(doc => items.push({ id: doc.id, ...doc.data() }));
+        if (!items.length && !liveNotesReady && state && Array.isArray(state.vault) && state.vault.length) {
+          liveNotesReady = true;
+          for (const v of state.vault) {
+            if (v && v.id) {
+              const mig = { chapter: 'General Chapter', ...v };
+              try { await db.collection('room207_notes').doc(v.id).set(JSON.parse(JSON.stringify(mig))); } catch (_) {}
+            }
+          }
+          return;
+        }
+        items.sort((a, b) => (b.uploadedAt || 0) - (a.uploadedAt || 0));
+        liveNotesItems = items;
+        liveNotesReady = true;
+        if (state) state.vault = items;
+        if (currentUser && ['vault', 'lms', 'analytics'].includes(activeTab) && $('modal-backdrop').classList.contains('hidden')) render();
+      }, () => {});
+
+      // Dedicated real-time Books Folders & Book PDFs (Custom Subject -> Books)
+      db.collection('room207_book_folders').onSnapshot((qs) => {
+        const list = [];
+        qs.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+        bookFolders = list;
+        if (currentUser && activeTab === 'books' && $('modal-backdrop').classList.contains('hidden')) render();
+      }, () => {});
+
+      db.collection('room207_books').onSnapshot((qs) => {
+        const items = [];
+        qs.forEach(doc => items.push({ id: doc.id, ...doc.data() }));
+        items.sort((a, b) => (b.uploadedAt || 0) - (a.uploadedAt || 0));
+        liveBooksItems = items;
+        if (currentUser && activeTab === 'books' && $('modal-backdrop').classList.contains('hidden')) render();
       }, () => {});
     } catch (err) {
       setSyncBadge('error', 'Init Error', err.message || '');
@@ -2487,17 +2827,31 @@
   };
 
   /* ==================== DIRECT PDF UPLOAD MODALS (ASSIGNMENTS & NOTES) ==================== */
-  window.openUploadNoteModal = () => {
+  window.openUploadNoteModal = (presetSub = '', presetCh = '') => {
     if (!isAdmin()) return toast('Only Admins can upload Notes PDFs.', 'err');
-    openModal('Upload PDF Note (Direct File)', `
-      <form id="pdf-note-form" class="space-y-3.5">
-        <div>
-          <label class="block text-[10px] uppercase text-zinc-400 mb-1">Note / Chapter Title</label>
-          <input name="title" required placeholder="e.g. Data Structures — Unit 1 Notes" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>
+    const subs = getAllNoteSubjects();
+    const defSub = presetSub || selectedNoteSubject || '';
+    const defCh = presetCh || selectedNoteChapter || '';
+    const matchingSub = subs.find(s => s.name.toLowerCase() === defSub.toLowerCase());
+    const chList = matchingSub ? matchingSub.chapters : [];
+
+    openModal('📚 Upload PDF Note (Subject → Chapter → PDF)', `
+      <form id="pdf-note-form" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] uppercase text-zinc-400 mb-1">1. Subject Name (Pick or Type New)</label>
+            <input name="subject" list="note-sub-list" value="${esc(defSub)}" required placeholder="e.g. Data Structures" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>
+            <datalist id="note-sub-list">${subs.map(s => `<option value="${esc(s.name)}"></option>`).join('')}</datalist>
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase text-zinc-400 mb-1">2. Chapter Name (Pick or Type New)</label>
+            <input name="chapter" list="note-ch-list" value="${esc(defCh)}" required placeholder="e.g. Chapter 1 — Linked Lists" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>
+            <datalist id="note-ch-list">${chList.map(c => `<option value="${esc(c)}"></option>`).join('')}</datalist>
+          </div>
         </div>
         <div>
-          <label class="block text-[10px] uppercase text-zinc-400 mb-1">Subject</label>
-          <input name="subject" required placeholder="e.g. Data Structures / DSA" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>
+          <label class="block text-[10px] uppercase text-zinc-400 mb-1">3. PDF Note Title</label>
+          <input name="title" required placeholder="e.g. Lecture 1-4 Handwritten Notes" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>
         </div>
         <div>
           <label class="block text-[10px] uppercase text-zinc-400 mb-1">Select PDF File (Required • Max 200 MB)</label>
@@ -2518,20 +2872,30 @@
       const btn = $('note-pdf-submit'), st = $('pdf-upload-status');
       const file = $('note-pdf-file').files[0];
       const f = new FormData(e.target);
+      const sub = String(f.get('subject') || 'General').trim();
+      const ch = String(f.get('chapter') || 'General Chapter').trim();
       btn.disabled = true; st.classList.remove('hidden');
       try {
         const meta = await uploadPdfToCloud(file, (m) => { st.textContent = m; });
-        state.vault.unshift({
+        const noteObj = {
           id: uid('v'),
           title: String(f.get('title') || '').trim(),
-          subject: String(f.get('subject') || '').trim(),
+          subject: sub,
+          chapter: ch,
           content: String(f.get('content') || '').trim(),
           uploadedBy: currentUser.username,
           uploadedAt: Date.now(),
           ...meta
-        });
-        await saveState('UPLOAD_NOTE_PDF', `${meta.fileName} (${fmtBytes(meta.fileSize)})`);
-        closeModal(); render(); toast('PDF Note uploaded & live synced!');
+        };
+        await saveNoteFolderToCloud(sub, ch);
+        liveNotesItems.unshift(noteObj);
+        state.vault = liveNotesItems;
+        if (db) await db.collection('room207_notes').doc(noteObj.id).set(JSON.parse(JSON.stringify(noteObj)));
+        selectedNoteSubject = sub;
+        selectedNoteChapter = ch;
+        pushNotification('Notes', `📚 ${noteObj.title}`, `${sub} → ${ch} uploaded by @${currentUser.username}`);
+        saveState('UPLOAD_NOTE_PDF', `${sub} / ${ch} — ${meta.fileName}`);
+        closeModal(); render(); toast(`PDF uploaded in ${sub} → ${ch} & live synced!`);
       } catch (err) {
         st.textContent = err.message || 'Upload failed.';
         toast(err.message || 'PDF upload failed.', 'err');
@@ -4957,34 +5321,212 @@ or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|
 
     } else if (activeTab === 'vault') {
       if (!hasVaultAccess()) { mc.innerHTML = renderLockedGate('vault', 'Notes & PDFs'); return; }
+      const allNotes = liveNotesReady ? liveNotesItems : (state.vault || []);
+      const subjects = getAllNoteSubjects();
+      const curSubObj = selectedNoteSubject ? subjects.find(s => s.name.toLowerCase() === selectedNoteSubject.toLowerCase()) : null;
+      const subNotes = curSubObj ? allNotes.filter(n => String(n.subject || 'General').trim().toLowerCase() === curSubObj.name.toLowerCase()) : [];
+      const chNotes = (curSubObj && selectedNoteChapter)
+        ? subNotes.filter(n => String(n.chapter || 'General Chapter').trim().toLowerCase() === selectedNoteChapter.toLowerCase())
+        : [];
+
       mc.innerHTML = `
-        <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
-          <div>
-            <h3 class="font-bold text-white">Notes &amp; Direct PDF Vault</h3>
-            <p class="text-[11px] text-zinc-400">No external links needed—PDFs are stored directly in Room 207 Firebase.</p>
+        <!-- Notes Header -->
+        <div class="glass-card rounded-3xl p-5 mb-5 border border-rose-400/35 bg-gradient-to-r from-rose-500/15 via-fuchsia-900/20 to-transparent flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-12 h-12 rounded-2xl neon-btn flex items-center justify-center text-2xl shrink-0">📚</div>
+            <div class="min-w-0">
+              <span class="text-[10px] font-extrabold uppercase tracking-widest text-rose-300">Subject → Chapter → PDFs</span>
+              <h3 class="text-lg sm:text-xl font-extrabold text-white truncate">Notes &amp; Direct PDF Vault</h3>
+              <p class="text-xs text-slate-300 mt-0.5">${subjects.length} Subjects &bull; ${allNotes.length} PDFs live synced for all members.</p>
+            </div>
           </div>
-          ${isAdmin() ? `<button class="${bCls}" onclick="openUploadNoteModal()">+ Upload PDF Note</button>` : '<span class="text-[11px] text-emerald-400 font-semibold">✓ Admin Access Granted</span>'}
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-[10px] font-bold text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>Live Synced</span>
+            <button onclick="pullNotesCloud()" class="px-3 py-2 rounded-xl border border-rose-400/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-200 text-xs font-bold">⟳ Sync</button>
+            ${isAdmin() ? `<button onclick="openCreateNoteSubjectModal()" class="px-3 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-white text-xs font-bold">+ New Subject</button>` : ''}
+            ${isAdmin() ? `<button onclick="openUploadNoteModal('${esc(curSubObj ? curSubObj.name : '')}','${esc(selectedNoteChapter)}')" class="${bCls}">+ Upload PDF Note</button>` : ''}
+          </div>
         </div>
-        <div class="grid sm:grid-cols-2 gap-4">
-          ${state.vault.map(v => `
-            <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col gap-2.5">
-              <div class="flex justify-between items-start gap-2">
-                <b class="text-white text-sm">${esc(v.title)}</b>
-                ${isAdmin() ? `<button onclick="delItem('vault','${v.id}')" class="text-rose-400 hover:text-rose-300 text-xs shrink-0">✕</button>` : ''}
-              </div>
-              <div class="flex flex-wrap items-center gap-2 text-[11px]">
-                <span class="px-2 py-0.5 rounded bg-rose-500/15 border border-rose-400/30 text-rose-300 font-semibold">${esc(v.subject)}</span>
-                ${v.fileName ? `<span class="text-zinc-400 truncate max-w-[200px]">📎 ${esc(v.fileName)} (${fmtBytes(v.fileSize)})</span>` : ''}
-              </div>
-              ${v.content ? `<p class="text-xs text-zinc-300 leading-relaxed">${esc(v.content)}</p>` : ''}
-              <div class="flex flex-wrap gap-2 mt-auto pt-2">
-                ${v.fileId
-                  ? `<button onclick="openPdfItem('vault','${v.id}',false)" class="${bCls}">📄 Open PDF</button>
-                     <button onclick="openPdfItem('vault','${v.id}',true)" class="px-3.5 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-semibold">⬇ Download</button>`
-                  : (isAdmin() ? `<button onclick="attachPdfToExisting('vault','${v.id}')" class="px-3.5 py-2 rounded-xl border border-rose-400/35 bg-rose-500/15 text-rose-300 text-xs font-bold">+ Upload PDF to this Note</button>` : '')}
-              </div>
-            </div>`).join('') || '<p class="text-xs text-zinc-500">No PDF notes uploaded yet.</p>'}
-        </div>`;
+
+        <!-- Breadcrumb Navigation -->
+        <div class="flex flex-wrap items-center gap-2 mb-4 text-xs font-bold">
+          <button onclick="selectNoteSubject('')" class="px-3 py-1.5 rounded-xl border transition ${!curSubObj ? 'neon-btn' : 'bg-[#160a24] border-white/10 text-slate-300 hover:text-white'}">📚 All Subjects</button>
+          ${curSubObj ? `
+            <span class="text-slate-500">/</span>
+            <button onclick="selectNoteChapter('')" class="px-3 py-1.5 rounded-xl border transition ${!selectedNoteChapter ? 'neon-btn' : 'bg-[#160a24] border-white/10 text-slate-300 hover:text-white'}">📁 ${esc(curSubObj.name)}</button>
+          ` : ''}
+          ${(curSubObj && selectedNoteChapter) ? `
+            <span class="text-slate-500">/</span>
+            <span class="px-3 py-1.5 rounded-xl neon-btn">📂 ${esc(selectedNoteChapter)}</span>
+          ` : ''}
+        </div>
+
+        ${!curSubObj ? `
+          <!-- LEVEL 1: SUBJECTS FOLDER GRID -->
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${subjects.map(s => {
+              const cnt = allNotes.filter(n => String(n.subject || 'General').trim().toLowerCase() === s.name.toLowerCase()).length;
+              return `
+                <button type="button" onclick="selectNoteSubject('${esc(s.name)}')" class="glass-card glass-card-hover rounded-2xl p-5 text-left flex flex-col gap-3 border border-rose-400/20 hover:border-rose-400/55">
+                  <div class="flex items-center justify-between w-full">
+                    <span class="w-11 h-11 rounded-2xl bg-rose-500/15 border border-rose-400/35 flex items-center justify-center text-2xl">📁</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[10px] font-bold text-rose-300">${s.chapters.length} Chapters &bull; ${cnt} PDFs</span>
+                  </div>
+                  <div>
+                    <h4 class="text-sm sm:text-base font-extrabold text-white truncate">${esc(s.name)}</h4>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Click to open Chapters &amp; PDFs →</p>
+                  </div>
+                </button>`;
+            }).join('') || `
+              <div class="col-span-full glass-card rounded-2xl p-8 text-center space-y-3">
+                <p class="text-sm font-bold text-white">No Note Subjects created yet.</p>
+                ${isAdmin() ? `<button onclick="openCreateNoteSubjectModal()" class="${bCls}">+ Create First Subject</button>` : ''}
+              </div>`}
+          </div>
+        ` : !selectedNoteChapter ? `
+          <!-- LEVEL 2: CHAPTERS INSIDE SELECTED SUBJECT -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h4 class="text-sm font-extrabold text-white">📂 Chapters in ${esc(curSubObj.name)}</h4>
+            ${isAdmin() ? `<button onclick="openCreateNoteChapterModal('${esc(curSubObj.name)}')" class="${bCls}">+ New Chapter</button>` : ''}
+          </div>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${curSubObj.chapters.map(ch => {
+              const cnt = subNotes.filter(n => String(n.chapter || 'General Chapter').trim().toLowerCase() === ch.toLowerCase()).length;
+              return `
+                <button type="button" onclick="selectNoteChapter('${esc(ch)}')" class="glass-card glass-card-hover rounded-2xl p-5 text-left flex flex-col gap-3 border border-fuchsia-400/25 hover:border-rose-400/55">
+                  <div class="flex items-center justify-between w-full">
+                    <span class="w-10 h-10 rounded-xl bg-fuchsia-500/15 border border-fuchsia-400/35 flex items-center justify-center text-xl">📂</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[10px] font-bold text-emerald-300">${cnt} PDF${cnt===1?'':'s'}</span>
+                  </div>
+                  <div>
+                    <h4 class="text-sm font-extrabold text-white truncate">${esc(ch)}</h4>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Open chapter PDFs →</p>
+                  </div>
+                </button>`;
+            }).join('') || `
+              <div class="col-span-full glass-card rounded-2xl p-8 text-center space-y-3">
+                <p class="text-sm font-bold text-white">No Chapters in "${esc(curSubObj.name)}" yet.</p>
+                ${isAdmin() ? `<button onclick="openCreateNoteChapterModal('${esc(curSubObj.name)}')" class="${bCls}">+ Add First Chapter</button>` : ''}
+              </div>`}
+          </div>
+        ` : `
+          <!-- LEVEL 3: PDFs INSIDE SELECTED CHAPTER -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h4 class="text-sm font-extrabold text-white">📄 PDFs in ${esc(curSubObj.name)} → ${esc(selectedNoteChapter)}</h4>
+            ${isAdmin() ? `<button onclick="openUploadNoteModal('${esc(curSubObj.name)}','${esc(selectedNoteChapter)}')" class="${bCls}">+ Upload PDF in this Chapter</button>` : ''}
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            ${chNotes.map(v => `
+              <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col gap-2.5">
+                <div class="flex justify-between items-start gap-2">
+                  <b class="text-white text-sm">${esc(v.title)}</b>
+                  ${isAdmin() ? `<button onclick="deleteNoteItem('${v.id}')" class="text-rose-400 hover:text-rose-300 text-xs shrink-0">✕</button>` : ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                  <span class="px-2 py-0.5 rounded bg-rose-500/15 border border-rose-400/30 text-rose-300 font-semibold">${esc(v.subject)}</span>
+                  <span class="px-2 py-0.5 rounded bg-fuchsia-500/15 border border-fuchsia-400/30 text-fuchsia-200 font-semibold">${esc(v.chapter || 'General Chapter')}</span>
+                  ${v.fileName ? `<span class="text-zinc-400 truncate max-w-[200px]">📎 ${esc(v.fileName)} (${fmtBytes(v.fileSize)})</span>` : ''}
+                </div>
+                ${v.content ? `<p class="text-xs text-zinc-300 leading-relaxed">${esc(v.content)}</p>` : ''}
+                <div class="flex flex-wrap gap-2 mt-auto pt-2">
+                  ${(v.fileId || v.storageUrl)
+                    ? `<button onclick="openPdfItem('vault','${v.id}',false)" class="${bCls}">📄 Open PDF</button>
+                       <button onclick="openPdfItem('vault','${v.id}',true)" class="px-3.5 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-semibold">⬇ Download</button>`
+                    : (isAdmin() ? `<button onclick="attachPdfToExisting('vault','${v.id}')" class="px-3.5 py-2 rounded-xl border border-rose-400/35 bg-rose-500/15 text-rose-300 text-xs font-bold">+ Upload PDF</button>` : '')}
+                </div>
+              </div>`).join('') || `
+              <div class="col-span-full glass-card rounded-2xl p-8 text-center space-y-3">
+                <p class="text-sm font-bold text-white">No PDFs uploaded in "${esc(selectedNoteChapter)}" yet.</p>
+                ${isAdmin() ? `<button onclick="openUploadNoteModal('${esc(curSubObj.name)}','${esc(selectedNoteChapter)}')" class="${bCls}">+ Upload First PDF Here</button>` : ''}
+              </div>`}
+          </div>
+        `}`;
+
+    } else if (activeTab === 'books') {
+      if (!hasVaultAccess()) { mc.innerHTML = renderLockedGate('vault', 'Books Folder'); return; }
+      const bSubs = getAllBookSubjects();
+      const curBookSub = selectedBookSubject ? bSubs.find(s => s.name.toLowerCase() === selectedBookSubject.toLowerCase()) : null;
+      const subBooks = curBookSub
+        ? liveBooksItems.filter(b => String(b.subject || 'General Books').trim().toLowerCase() === curBookSub.name.toLowerCase())
+        : [];
+
+      mc.innerHTML = `
+        <!-- Books Folder Header -->
+        <div class="glass-card rounded-3xl p-5 mb-5 border border-rose-400/35 bg-gradient-to-r from-fuchsia-600/15 via-rose-500/15 to-transparent flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-12 h-12 rounded-2xl neon-btn flex items-center justify-center text-2xl shrink-0">📖</div>
+            <div class="min-w-0">
+              <span class="text-[10px] font-extrabold uppercase tracking-widest text-rose-300">Custom Subject Folders → Books</span>
+              <h3 class="text-lg sm:text-xl font-extrabold text-white truncate">Room 207 Books Folder</h3>
+              <p class="text-xs text-slate-300 mt-0.5">${bSubs.length} Subject Folders &bull; ${liveBooksItems.length} Books live synced for all members.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-[10px] font-bold text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>Live Synced</span>
+            <button onclick="pullBooksCloud()" class="px-3 py-2 rounded-xl border border-rose-400/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-200 text-xs font-bold">⟳ Sync</button>
+            ${isAdmin() ? `<button onclick="openCreateBookSubjectModal()" class="px-3 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-white text-xs font-bold">+ New Subject Folder</button>` : ''}
+            ${isAdmin() ? `<button onclick="openUploadBookModal('${esc(curBookSub ? curBookSub.name : '')}')" class="${bCls}">+ Upload Book PDF</button>` : ''}
+          </div>
+        </div>
+
+        <!-- Breadcrumb -->
+        <div class="flex flex-wrap items-center gap-2 mb-4 text-xs font-bold">
+          <button onclick="selectBookSubject('')" class="px-3 py-1.5 rounded-xl border transition ${!curBookSub ? 'neon-btn' : 'bg-[#160a24] border-white/10 text-slate-300 hover:text-white'}">📖 All Book Subjects</button>
+          ${curBookSub ? `
+            <span class="text-slate-500">/</span>
+            <span class="px-3 py-1.5 rounded-xl neon-btn">📁 ${esc(curBookSub.name)}</span>
+          ` : ''}
+        </div>
+
+        ${!curBookSub ? `
+          <!-- CUSTOM SUBJECT FOLDERS GRID -->
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${bSubs.map(s => {
+              const cnt = liveBooksItems.filter(b => String(b.subject || 'General Books').trim().toLowerCase() === s.name.toLowerCase()).length;
+              return `
+                <button type="button" onclick="selectBookSubject('${esc(s.name)}')" class="glass-card glass-card-hover rounded-2xl p-5 text-left flex flex-col gap-3 border border-rose-400/20 hover:border-rose-400/55">
+                  <div class="flex items-center justify-between w-full">
+                    <span class="w-11 h-11 rounded-2xl bg-fuchsia-500/15 border border-fuchsia-400/35 flex items-center justify-center text-2xl">📖</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[10px] font-bold text-emerald-300">${cnt} Book${cnt===1?'':'s'}</span>
+                  </div>
+                  <div>
+                    <h4 class="text-sm sm:text-base font-extrabold text-white truncate">${esc(s.name)}</h4>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Open subject books →</p>
+                  </div>
+                </button>`;
+            }).join('') || `
+              <div class="col-span-full glass-card rounded-2xl p-8 text-center space-y-3">
+                <p class="text-sm font-bold text-white">No Book Subject Folders created yet.</p>
+                ${isAdmin() ? `<button onclick="openCreateBookSubjectModal()" class="${bCls}">+ Create First Subject Folder</button>` : ''}
+              </div>`}
+          </div>
+        ` : `
+          <!-- BOOKS INSIDE SELECTED SUBJECT -->
+          <div class="grid sm:grid-cols-2 gap-4">
+            ${subBooks.map(b => `
+              <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col gap-2.5">
+                <div class="flex justify-between items-start gap-2">
+                  <div>
+                    <b class="text-white text-sm">${esc(b.title)}</b>
+                    ${b.author ? `<p class="text-[11px] text-slate-400 mt-0.5">by ${esc(b.author)}</p>` : ''}
+                  </div>
+                  ${isAdmin() ? `<button onclick="deleteBookItem('${b.id}')" class="text-rose-400 hover:text-rose-300 text-xs shrink-0">✕</button>` : ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                  <span class="px-2 py-0.5 rounded bg-fuchsia-500/15 border border-fuchsia-400/30 text-fuchsia-200 font-semibold">${esc(b.subject)}</span>
+                  ${b.fileName ? `<span class="text-zinc-400 truncate max-w-[200px]">📎 ${esc(b.fileName)} (${fmtBytes(b.fileSize)})</span>` : ''}
+                </div>
+                <div class="flex flex-wrap gap-2 mt-auto pt-2">
+                  <button onclick="openPdfItem('books','${b.id}',false)" class="${bCls}">📖 Open Book PDF</button>
+                  <button onclick="openPdfItem('books','${b.id}',true)" class="px-3.5 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-semibold">⬇ Download</button>
+                </div>
+              </div>`).join('') || `
+              <div class="col-span-full glass-card rounded-2xl p-8 text-center space-y-3">
+                <p class="text-sm font-bold text-white">No Books uploaded in "${esc(curBookSub.name)}" yet.</p>
+                ${isAdmin() ? `<button onclick="openUploadBookModal('${esc(curBookSub.name)}')" class="${bCls}">+ Upload First Book Here</button>` : ''}
+              </div>`}
+          </div>
+        `}`;
 
     } else if (activeTab === 'tasks') {
       const tasks = state.tasks || [];
