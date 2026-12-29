@@ -599,6 +599,9 @@
           <span id="top-sync-badge" class="sync-pill syncing inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold whitespace-nowrap">
             <span class="w-1.5 h-1.5 rounded-full bg-current"></span>Connecting…
           </span>
+          <button id="top-online-badge" onclick="openOnlineStatusModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-emerald-400/40 bg-emerald-500/12 hover:bg-emerald-500/20 text-emerald-300 text-[11px] font-bold whitespace-nowrap transition" title="View Online Members & Last Seen">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span><span id="top-online-count">0 Online</span>
+          </button>
           <button id="pwa-install-btn" onclick="installPWA()" class="hidden px-2.5 py-1.5 rounded-xl border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-[11px] font-bold transition">⬇ Install App</button>
           <button onclick="goTab('timeline')" class="relative p-2 rounded-xl border border-white/10 bg-white/5 hover:border-rose-400/40 text-zinc-200 transition" title="Notifications & Events Timeline">
             <span class="text-sm leading-none">🔔</span>
@@ -809,6 +812,10 @@
   let storage = null;
   let state = null;
   let avatars = {};
+  let presenceMap = {};           // Live synced from room207_presence/{username}
+  let liveLedgerItems = [];       // Live synced from room207_ledger/{expId}
+  let liveLedgerReady = false;
+  let presenceHeartbeat = null;
   let currentUser = null;
   let activeTab = 'overview';
   let communityFilter = 'ALL';
@@ -1330,6 +1337,198 @@
     }
   }
 
+  /* ==================== LIVE ONLINE PRESENCE & LAST SEEN ENGINE ==================== */
+  const ONLINE_GRACE_MS = 65000;
+
+  function isUserOnline(username) {
+    if (currentUser && currentUser.username === username && document.visibilityState !== 'hidden') return true;
+    const p = presenceMap[username];
+    if (!p || !p.online || !p.lastSeen) return false;
+    return (Date.now() - Number(p.lastSeen)) < ONLINE_GRACE_MS;
+  }
+
+  function formatLastSeen(username) {
+    if (isUserOnline(username)) return 'Online now';
+    const p = presenceMap[username];
+    if (!p || !p.lastSeen) return 'Offline';
+    const diff = Math.max(0, Date.now() - Number(p.lastSeen));
+    if (diff < 60000) return 'Last seen just now';
+    const mins = Math.floor(diff / 60000);
+    if (mins < 60) return `Last seen ${mins}m ago`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `Last seen ${hrs}h ago`;
+    const d = new Date(Number(p.lastSeen));
+    const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const yesterday = new Date(today.getTime() - 86400000);
+    if (d >= yesterday) return `Last seen Yesterday, ${timeStr}`;
+    return `Last seen ${d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}, ${timeStr}`;
+  }
+
+  function renderPresencePill(username, compact = false) {
+    const on = isUserOnline(username);
+    const txt = formatLastSeen(username);
+    if (compact) {
+      return on
+        ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Online</span>`
+        : `<span class="inline-flex items-center gap-1 text-[10px] text-slate-400"><span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>${esc(txt)}</span>`;
+    }
+    return on
+      ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-[10px] font-bold text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>Online now</span>`
+      : `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-semibold text-slate-400"><span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>${esc(txt)}</span>`;
+  }
+
+  function updateOnlineHeaderCount() {
+    const el = $('top-online-count');
+    if (!el || !state || !Array.isArray(state.users)) return;
+    const count = state.users.filter(u => isUserOnline(u.username)).length;
+    el.textContent = `${count} Online`;
+  }
+
+  async function updateMyPresence(online = true) {
+    if (!currentUser) return;
+    const rec = {
+      username: currentUser.username,
+      fullName: currentUser.fullName,
+      role: currentUser.role,
+      online: !!online,
+      lastSeen: Date.now(),
+      currentTab: activeTab
+    };
+    presenceMap[currentUser.username] = rec;
+    updateOnlineHeaderCount();
+    if (!db) return;
+    try {
+      await db.collection('room207_presence').doc(currentUser.username).set(rec, { merge: true });
+    } catch (_) {}
+  }
+
+  function startPresenceHeartbeat() {
+    if (presenceHeartbeat) clearInterval(presenceHeartbeat);
+    updateMyPresence(true);
+    presenceHeartbeat = setInterval(() => {
+      if (currentUser && document.visibilityState !== 'hidden') {
+        updateMyPresence(true);
+      }
+      updateOnlineHeaderCount();
+    }, 25000);
+  }
+
+  function stopPresenceHeartbeat() {
+    if (presenceHeartbeat) { clearInterval(presenceHeartbeat); presenceHeartbeat = null; }
+  }
+
+  window.addEventListener('beforeunload', () => {
+    if (currentUser) updateMyPresence(false);
+  });
+  window.addEventListener('pagehide', () => {
+    if (currentUser) updateMyPresence(false);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!currentUser) return;
+    if (document.visibilityState === 'visible') updateMyPresence(true);
+    else updateMyPresence(false);
+  });
+
+  window.openOnlineStatusModal = () => {
+    const onlineUsers = state.users.filter(u => isUserOnline(u.username));
+    const offlineUsers = state.users
+      .filter(u => !isUserOnline(u.username))
+      .sort((a, b) => Number((presenceMap[b.username] || {}).lastSeen || 0) - Number((presenceMap[a.username] || {}).lastSeen || 0));
+
+    const tabNameMap = Object.fromEntries(TABS.map(t => [t[0], `${t[1]} ${t[2]}`]));
+
+    openModal(`🟢 Live Online Status & Last Seen (${onlineUsers.length}/${state.users.length})`, `
+      <div class="space-y-4">
+        <div>
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 mb-2">Online Now (${onlineUsers.length})</p>
+          <div class="space-y-2">
+            ${onlineUsers.map(u => {
+              const pr = presenceMap[u.username] || {};
+              const tabLbl = tabNameMap[pr.currentTab] || 'Active in Portal';
+              return `
+                <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-400/30 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    ${renderAvatar(u, 'w-9 h-9')}
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-white truncate">${esc(u.fullName)}${u.username===currentUser.username?' <span class="text-emerald-300">(You)</span>':''}</p>
+                      <p class="text-[10px] text-emerald-200/80 truncate">@${esc(u.username)} &bull; Viewing: ${esc(tabLbl)}</p>
+                    </div>
+                  </div>
+                  <span class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-[10px] font-extrabold text-emerald-300">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>Online
+                  </span>
+                </div>`;
+            }).join('') || '<p class="text-xs text-slate-400">No members online right now.</p>'}
+          </div>
+        </div>
+
+        <div>
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">Offline / Last Seen (${offlineUsers.length})</p>
+          <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
+            ${offlineUsers.map(u => `
+              <div class="p-3 rounded-2xl bg-[#160a24]/80 border border-white/10 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  ${renderAvatar(u, 'w-9 h-9')}
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-slate-200 truncate">${esc(u.fullName)}</p>
+                    <p class="text-[10px] text-slate-400 truncate">@${esc(u.username)} &bull; ${esc(u.title)}</p>
+                  </div>
+                </div>
+                <span class="shrink-0 text-[10px] font-semibold text-slate-400">${esc(formatLastSeen(u.username))}</span>
+              </div>`).join('') || '<p class="text-xs text-emerald-300">Everyone in NEXUS 207 is online right now!</p>'}
+          </div>
+        </div>
+      </div>`);
+  };
+
+  /* ==================== DEDICATED REAL-TIME SHARED LEDGER SYNC ==================== */
+  async function syncLedgerDocToCloud(expObj) {
+    if (!db || !expObj || !expObj.id) return false;
+    try {
+      setSyncBadge('syncing', 'Syncing Ledger…');
+      await db.collection('room207_ledger').doc(expObj.id).set(JSON.parse(JSON.stringify(expObj)));
+      setSyncBadge('synced', 'Live Synced');
+      return true;
+    } catch (err) {
+      toast('Ledger cloud sync failed: ' + (err.code || err.message), 'err');
+      return false;
+    }
+  }
+
+  async function deleteLedgerDocFromCloud(expId) {
+    if (!db || !expId) return false;
+    try {
+      setSyncBadge('syncing', 'Syncing Ledger…');
+      await db.collection('room207_ledger').doc(expId).delete();
+      setSyncBadge('synced', 'Live Synced');
+      return true;
+    } catch (err) {
+      toast('Ledger delete sync failed: ' + (err.code || err.message), 'err');
+      return false;
+    }
+  }
+
+  window.pullLedgerCloud = async () => {
+    if (!db) return toast('Offline — turn off ad-blocker/Shields to sync ledger.', 'err');
+    try {
+      setSyncBadge('syncing', 'Syncing Ledger…');
+      const qs = await db.collection('room207_ledger').get();
+      const items = [];
+      qs.forEach(doc => { const d = doc.data(); if (d && d.id) items.push(d); });
+      items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      liveLedgerItems = items;
+      liveLedgerReady = true;
+      state.expenses = items;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      setSyncBadge('synced', 'Live Synced');
+      render();
+      toast(`Shared Ledger synced (${items.length} entries live for all members)!`);
+    } catch (err) {
+      toast('Ledger sync failed: ' + (err.code || err.message), 'err');
+    }
+  };
+
   function initFirebase() {
     if (typeof firebase === 'undefined') { setSyncBadge('offline', 'Offline Mode'); return; }
     try {
@@ -1342,6 +1541,7 @@
         setSyncBadge('synced', 'Live Synced');
         if (data.writeId && data.writeId === myWriteId) return;
         state = await normalizeState(data);
+        if (liveLedgerReady) state.expenses = liveLedgerItems;
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
         if (currentUser && refreshCurrentUser() && $('modal-backdrop').classList.contains('hidden')) {
           render();
@@ -1365,6 +1565,46 @@
         qs.forEach(doc => { next[doc.id] = doc.data(); });
         idCards = next;
         if (currentUser && activeTab === 'nitsri' && $('modal-backdrop').classList.contains('hidden')) render();
+      }, () => {});
+
+      // Dedicated real-time shared Daily Expense Ledger (visible to ALL members instantly)
+      db.collection('room207_ledger').onSnapshot(async (qs) => {
+        const items = [];
+        qs.forEach(doc => {
+          const d = doc.data();
+          if (d) items.push({ id: doc.id, ...d });
+        });
+        if (!items.length && !liveLedgerReady && state && Array.isArray(state.expenses) && state.expenses.length) {
+          // One-time auto-migration of existing expenses into shared room207_ledger collection
+          liveLedgerReady = true;
+          for (const ex of state.expenses) {
+            if (ex && ex.id) {
+              try { await db.collection('room207_ledger').doc(ex.id).set(JSON.parse(JSON.stringify(ex))); } catch (_) {}
+            }
+          }
+          return;
+        }
+        items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        liveLedgerItems = items;
+        liveLedgerReady = true;
+        if (state) {
+          state.expenses = items;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+        }
+        if (currentUser && ['ledger', 'overview', 'personal', 'analytics'].includes(activeTab) && $('modal-backdrop').classList.contains('hidden')) {
+          render();
+        }
+      }, () => {});
+
+      // Dedicated real-time Online Status & Last Seen Presence listener
+      db.collection('room207_presence').onSnapshot((qs) => {
+        const next = {};
+        qs.forEach(doc => { next[doc.id] = doc.data(); });
+        presenceMap = next;
+        updateOnlineHeaderCount();
+        if (currentUser && ['overview', 'personal'].includes(activeTab) && $('modal-backdrop').classList.contains('hidden')) {
+          render();
+        }
       }, () => {});
     } catch (err) {
       setSyncBadge('error', 'Init Error', err.message || '');
@@ -2140,6 +2380,8 @@
   }
 
   window.logout = () => {
+    if (currentUser) updateMyPresence(false);
+    stopPresenceHeartbeat();
     currentUser = null;
     localStorage.removeItem(SESSION_KEY);
     $('app-shell').classList.add('hidden');
@@ -2207,6 +2449,7 @@
     $('app-shell').classList.remove('hidden');
     $('mobile-bottom-nav').classList.remove('hidden');
     $('umron-fab-wrap').classList.remove('hidden');
+    startPresenceHeartbeat();
     render();
     toast(`Welcome, ${found.fullName}!`);
   };
@@ -3514,8 +3757,7 @@ or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|
       const dt = String(f.get('date') || todayISO());
       const paidBy = String(f.get('paidBy') || currentUser.username);
       const perHead = Math.round(amt / Math.max(1, finalSplit.length));
-      state.expenses = state.expenses || [];
-      state.expenses.unshift({
+      const newExp = {
         id: uid('exp'),
         title: String(f.get('title') || '').trim(),
         category: String(f.get('category') || 'Other'),
@@ -3530,12 +3772,18 @@ or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|
         note: String(f.get('note') || '').trim(),
         status: 'Pending',
         loggedBy: currentUser.username,
+        loggedByName: currentUser.fullName,
         ts: Date.now()
-      });
-      pushNotification('Ledger', `💰 ₹${amt} — ${f.get('title')}`, `Paid by @${paidBy} on ${dt}`);
-      await saveState('ADD_EXPENSE', `₹${amt} ${f.get('title')} (Paid by @${paidBy})`);
+      };
+      state.expenses = state.expenses || [];
+      state.expenses.unshift(newExp);
+      liveLedgerItems = state.expenses;
+      const syncedDoc = await syncLedgerDocToCloud(newExp);
+      pushNotification('Ledger', `💰 ₹${amt} — ${newExp.title}`, `Paid by @${paidBy} • Logged by @${currentUser.username}`);
+      saveState('ADD_EXPENSE', `₹${amt} ${newExp.title} (Paid by @${paidBy})`);
       ledgerMonth = dt.slice(0, 7);
-      closeModal(); render(); toast(`₹${amt} added to Daily Ledger & synced!`);
+      closeModal(); render();
+      toast(syncedDoc ? `₹${amt} synced live to ALL members!` : `₹${amt} saved locally (check internet).`, syncedDoc ? 'ok' : 'err');
     };
   };
 
@@ -3545,7 +3793,8 @@ or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|
       return toast('Only the payer or an Admin can mark this expense Settled/Pending.', 'err');
     }
     e.status = e.status === 'Paid' ? 'Pending' : 'Paid';
-    await saveState('UPDATE_EXPENSE', `${e.title} -> ${e.status}`);
+    await syncLedgerDocToCloud(e);
+    saveState('UPDATE_EXPENSE', `${e.title} -> ${e.status}`);
     render();
   };
 
@@ -3556,8 +3805,10 @@ or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|
     }
     if (!confirm(`Delete ledger entry "${e.title}" (₹${e.amount})?`)) return;
     state.expenses = state.expenses.filter(x => x.id !== id);
-    await saveState('DELETE_EXPENSE', `${e.title} (₹${e.amount})`);
-    render(); toast('Ledger entry deleted.');
+    liveLedgerItems = state.expenses;
+    await deleteLedgerDocFromCloud(id);
+    saveState('DELETE_EXPENSE', `${e.title} (₹${e.amount})`);
+    render(); toast('Ledger entry deleted for all members.');
   };
 
   window.exportLedgerCsv = () => {
@@ -3990,7 +4241,7 @@ or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|
   };
 
   /* ==================== GENERAL CRUD ==================== */
-  window.goTab = (id) => { activeTab = id; toggleSidebar(false); render(); };
+  window.goTab = (id) => { activeTab = id; toggleSidebar(false); if (currentUser) updateMyPresence(true); render(); };
   window.delItem = async (col, id) => {
     if (!isAdmin() && ['classes', 'assignments', 'vault', 'classrooms', 'cleanRules', 'roomRules', 'shifts', 'events', 'exams'].includes(col)) {
       return toast('Admin authority required to delete.', 'err');
@@ -4168,6 +4419,7 @@ or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|
 
   function render() {
     if (!currentUser || !state) return;
+    updateOnlineHeaderCount();
     const pendingCount = isAdmin() ? (state.pendingRegistrations.length + state.accessRequests.length) : 0;
 
     $('nav-list').innerHTML = TABS.map(([id, ico, lbl]) => {
@@ -4236,6 +4488,20 @@ or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|
             <button onclick="goTab('admin')" class="${bCls}">Review Approvals →</button>
           </div>` : ''}
 
+        <!-- Live Online Now Strip -->
+        <div class="glass-card rounded-2xl p-3.5 mb-5 border border-emerald-400/25 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>Online Now (${state.users.filter(u => isUserOnline(u.username)).length})
+            </span>
+            ${state.users.filter(u => isUserOnline(u.username)).map(u => `
+              <button type="button" onclick="selectDirMember('${esc(u.username)}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 hover:bg-emerald-500/15 border border-white/10 text-[11px] font-semibold text-white transition">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>${esc(u.fullName.split(' ')[0])}
+              </button>`).join('') || '<span class="text-xs text-slate-400">No other members online right now</span>'}
+          </div>
+          <button type="button" onclick="openOnlineStatusModal()" class="px-3 py-1.5 rounded-xl border border-emerald-400/35 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 text-[11px] font-bold shrink-0">View All Last Seen →</button>
+        </div>
+
         <!-- Top KPI Row (Midnight Navy + Electric Cyan Sparkline Aesthetic) -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
           <div class="glass-card rounded-2xl p-4 border-t-2 border-t-rose-400/70">
@@ -4290,6 +4556,7 @@ or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|
                     <div class="min-w-0 flex-1">
                       <p class="text-xs font-bold text-white truncate">${esc(u.fullName)}</p>
                       <p class="text-[10px] text-slate-400 truncate">@${esc(u.username)} &bull; ${esc(u.branch || 'Room 207')}</p>
+                      <div class="mt-0.5">${renderPresencePill(u.username, true)}</div>
                     </div>
                     <div class="text-right shrink-0">
                       <span class="inline-block px-1.5 py-0.5 rounded text-[9px] font-extrabold ${u.role==='CHIEF_ADMIN'?'bg-rose-500 text-[#12081c]':u.role==='ADMIN'?'bg-rose-500/20 text-rose-300':'bg-white/10 text-slate-300'}">${u.role==='CHIEF_ADMIN'?'CHIEF':u.role}</span>
@@ -4384,6 +4651,7 @@ or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|
               <div class="flex flex-wrap items-center gap-2">
                 <span class="px-2.5 py-0.5 rounded-md ${uObj.role==='CHIEF_ADMIN'?'bg-rose-500 text-[#12081c]':'bg-rose-500/15 border border-rose-400/35 text-rose-300'} text-[10px] font-extrabold uppercase">${esc(uObj.title)}</span>
                 ${nitProf.enroll ? `<span class="px-2 py-0.5 rounded bg-white/10 text-[10px] font-mono text-rose-200">${esc(nitProf.enroll)}</span>` : ''}
+                ${renderPresencePill(uObj.username, false)}
               </div>
               <h3 class="text-xl font-extrabold text-white truncate mt-1">${esc(uObj.fullName)}</h3>
               <p class="text-xs text-slate-400">@${esc(uObj.username)} &bull; ${esc(nitProf.branch || uObj.branch || 'NIT Srinagar')} ${nitProf.semester ? '• ' + esc(nitProf.semester) : ''}</p>
@@ -4842,6 +5110,8 @@ or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|
               ${months.map(m => `<option value="${m}" ${ledgerMonth===m?'selected':''}>📆 ${m}${m===curMonthIso?' (This Month)':''}</option>`).join('')}
               <option value="ALL" ${ledgerMonth==='ALL'?'selected':''}>📊 All Months</option>
             </select>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-[10px] font-bold text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>Shared Live • All Members</span>
+            <button onclick="pullLedgerCloud()" class="px-3 py-2 rounded-xl border border-rose-400/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-200 text-xs font-bold">⟳ Sync Ledger</button>
             <button onclick="exportLedgerCsv()" class="px-3 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-slate-200 text-xs font-bold">⬇ Export CSV</button>
             <button onclick="openAddExpenseModal()" class="${bCls}">+ Add Daily Expense</button>
           </div>
@@ -5815,11 +6085,14 @@ or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|
         closeAuthModal();
         $('landing-screen').classList.add('hidden');
         $('app-shell').classList.remove('hidden');
+        $('mobile-bottom-nav').classList.remove('hidden');
+        $('umron-fab-wrap').classList.remove('hidden');
         render();
       }
     }
     setupPWA();
     initFirebase();
+    if (currentUser) startPresenceHeartbeat();
   })();
 })();
 </script>
