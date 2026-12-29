@@ -554,11 +554,11 @@
 
       <!-- Quick Command Chips -->
       <div class="px-3 py-2 border-b border-white/5 bg-[#160a24]/60 flex gap-1.5 overflow-x-auto">
-        <button onclick="askUmron('Chief Admin aur sabhi members kaun hain?')" class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-400/25 text-rose-200 text-[10px] font-semibold">👥 Squad</button>
-        <button onclick="askUmron('Aaj kiska shift hai?')" class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-400/25 text-rose-200 text-[10px] font-semibold">🔄 Shifts</button>
-        <button onclick="askUmron('6 beds par kaun kaun sota hai?')" class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-400/25 text-rose-200 text-[10px] font-semibold">🛏️ Beds</button>
-        <button onclick="askUmron('Pending tasks aur maintenance batao')" class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-400/25 text-rose-200 text-[10px] font-semibold">✅ Tasks</button>
-        <button onclick="askUmron('Weekly aur monthly progress leaderboard dikhao')" class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-400/25 text-rose-200 text-[10px] font-semibold">📊 Progress</button>
+        <button onclick="askUmron('What expenses are pending?')" class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-400/25 text-rose-200 text-[10px] font-semibold">💸 Expenses</button>
+        <button onclick="askUmron('Who is on duty today?')" class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-400/25 text-rose-200 text-[10px] font-semibold">🔄 On Duty</button>
+        <button onclick="askUmron('Show upcoming exams.')" class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-400/25 text-rose-200 text-[10px] font-semibold">🎯 Exams</button>
+        <button onclick="askUmron('Create a maintenance complaint.')" class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-400/25 text-rose-200 text-[10px] font-semibold">🔧 Complaint</button>
+        <button onclick="askUmron('Summarise this week\'s activities.')" class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-400/25 text-rose-200 text-[10px] font-semibold">📊 Week Summary</button>
       </div>
 
       <!-- Chat Messages -->
@@ -697,6 +697,7 @@
 
   const TABS = [
     ['overview', '👥', 'Member Directory'],
+    ['personal', '👤', 'Personal Dashboard'],
     ['room3d', '🛏️', '3D Room & Bed Tags'],
     ['community', '🌐', 'Social Feed'],
     ['tasks', '✅', 'Tasks & Maintenance'],
@@ -705,7 +706,7 @@
     ['assignments', '📝', 'Assignments (PDF)'],
     ['vault', '📚', 'Notes & PDFs'],
     ['classes', '🗓️', 'Classes Timetable'],
-    ['timeline', '🔔', 'Notifications & Timeline'],
+    ['timeline', '🕰️', 'Digital Timeline'],
     ['analytics', '📈', 'Analytics & UMRON AI'],
     ['classrooms', '📍', 'Classrooms & Maps'],
     ['cleanliness', '🧹', 'Cleanliness & Rules'],
@@ -739,6 +740,9 @@
   let progressPeriod = 'subjects'; // 'subjects' | 'daily' | 'weekly' | 'monthly'
   let trackerViewUser = '';        // whose Subject->Chapter->Topic tracker is shown
   let openSubjectIds = {};         // expanded subject accordions
+  let personalViewUser = '';
+  let timelineSearch = '';
+  let pendingUmronActions = {}; // { confirmId: { act, summary, requiredRole } }
   let umronOpen = false;
   let aiMessages = [
     { role: 'ai', text: 'Namaste! Main UMRON hoon — NEXUS 207 (One Community. One Network. One Home.) ka full-authority AI Assistant. Mujhe sabhi members, Chief Admin Mohammad Ronak Mansoori, 6 beds, shifts, tasks, maintenance, aur Daily/Weekly/Monthly progress ki live jaankari hai.\n\nAap mujhse seedha kaam bhi karwa sakte hain, jaise:\n• "add task Clean study desk"\n• "report maintenance Wi-Fi slow"\n• "log progress 85% 4h DSA done"\n• "open 3D" ya "open LMS"' }
@@ -1098,6 +1102,17 @@
           }
         ]
       },
+      achievements: [
+        { id: 'ach1', username: 'ronak', title: 'Launched NEXUS 207 Portal & 3D Room Engine', category: 'Project / Tech', date: todayISO(), detail: 'Built full-stack Firebase-synced community HQ for NIT Srinagar Room 207.', ts: Date.now() - 86400000 * 2 },
+        { id: 'ach2', username: 'adil', title: 'Completed DSA Core Module Ahead of Schedule', category: 'Academic', date: todayISO(), detail: 'Finished Trees & Graphs problem set for NIT Srinagar semester.', ts: Date.now() - 86400000 }
+      ],
+      decisions: [
+        { id: 'dec1', title: 'Adopted Quiet Study Hours (11:00 PM - 6:00 AM)', summary: 'All 6 members agreed to use headphones and keep desk lamps only after 11 PM.', decidedBy: 'ronak', date: todayISO(), ts: Date.now() - 86400000 * 3 }
+      ],
+      expenses: [
+        { id: 'exp1', title: 'Drinking Water Cans (Monthly Refill)', amount: 420, paidBy: 'ronak', splitWith: 'All 6 Members (₹70 each)', due: todayISO(), status: 'Pending', ts: Date.now() - 86400000 },
+        { id: 'exp2', title: 'Extension Board & Room Cleaning Supplies', amount: 360, paidBy: 'adil', splitWith: 'All 6 Members (₹60 each)', due: todayISO(), status: 'Pending', ts: Date.now() - 43200000 }
+      ],
       courses: [
         { id: 'crs1', code: 'CS-201', name: 'Data Structures & Algorithms', instructor: 'Department Faculty', modules: 6, completed: 4, progress: 67, color: 'cyan' },
         { id: 'crs2', code: 'CS-204', name: 'Database Management Systems', instructor: 'Department Faculty', modules: 5, completed: 3, progress: 60, color: 'sky' },
@@ -1149,7 +1164,7 @@
     if (!out.nitProfiles || typeof out.nitProfiles !== 'object') out.nitProfiles = {};
     if (!out.studyTrackers || typeof out.studyTrackers !== 'object') out.studyTrackers = def.studyTrackers;
     if (!Array.isArray(out.nitCustomCurriculum)) out.nitCustomCurriculum = [];
-    for (const k of ['tasks', 'maintenance', 'courses', 'notifications']) {
+    for (const k of ['tasks', 'maintenance', 'courses', 'notifications', 'achievements', 'decisions', 'expenses']) {
       if (!Array.isArray(out[k])) out[k] = def[k];
     }
     for (const k of ['classes', 'assignments', 'classrooms', 'cleanRules', 'roomRules', 'shifts', 'events', 'exams', 'progress', 'vault', 'requests', 'auditLogs']) {
@@ -2826,7 +2841,7 @@
     toast('All notifications marked as read.');
   };
 
-  /* ==================== MODULE 6: UMRON AI (FLOATING + GEMINI + FULL AUTHORITY) ==================== */
+  /* ==================== MODULE 6: SMART UMRON AI (EXPLICIT CONFIRMATION + RBAC) ==================== */
   window.toggleUmron = (force) => {
     umronOpen = typeof force === 'boolean' ? force : !umronOpen;
     const dr = $('umron-drawer');
@@ -2839,18 +2854,69 @@
     const box = $('umron-chat-scroll');
     const lbl = $('umron-mode-label');
     const hasKey = !!localStorage.getItem('room207_gemini_key');
-    if (lbl) lbl.textContent = hasKey ? 'Gemini 2.0 Flash Connected • Full Authority' : 'Built-in Live Intelligence • Full Authority';
+    if (lbl) lbl.textContent = hasKey ? 'Gemini 2.0 Flash Connected • RBAC Protected' : 'Built-in Live Intelligence • RBAC Protected';
     if (!box) return;
-    box.innerHTML = aiMessages.map(m => `
-      <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
-        <div class="max-w-[88%] px-3 py-2 rounded-2xl text-xs whitespace-pre-line leading-relaxed ${
-          m.role === 'user'
-            ? 'bg-rose-500/20 border border-rose-400/45 text-white'
-            : 'bg-[#1f0f30]/95 border border-white/10 text-slate-200'
-        }">${esc(m.text)}</div>
-      </div>`).join('');
+    box.innerHTML = aiMessages.map(m => {
+      if (m.confirmId && pendingUmronActions[m.confirmId]) {
+        const p = pendingUmronActions[m.confirmId];
+        return `
+          <div class="flex justify-start">
+            <div class="w-full p-3.5 rounded-2xl bg-[#211033] border border-rose-400/55 shadow-[0_0_20px_rgba(255,94,108,0.2)] space-y-2.5 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-300">🛡️ Explicit Confirmation Required</span>
+                <span class="px-2 py-0.5 rounded bg-white/10 text-[9px] text-slate-300 font-bold">${esc(p.roleLabel)}</span>
+              </div>
+              <p class="text-white font-semibold whitespace-pre-line">${esc(p.summary)}</p>
+              <div class="flex gap-2 pt-1">
+                <button onclick="confirmUmronAction('${m.confirmId}')" class="flex-1 py-1.5 rounded-xl neon-btn text-[11px] font-bold">✓ Confirm &amp; Sync</button>
+                <button onclick="cancelUmronAction('${m.confirmId}')" class="px-3 py-1.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-[11px] font-semibold text-slate-300">✕ Cancel</button>
+              </div>
+            </div>
+          </div>`;
+      }
+      return `
+        <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[88%] px-3 py-2 rounded-2xl text-xs whitespace-pre-line leading-relaxed ${
+            m.role === 'user'
+              ? 'bg-rose-500/20 border border-rose-400/45 text-white'
+              : 'bg-[#1f0f30]/95 border border-white/10 text-slate-200'
+          }">${esc(m.text)}</div>
+        </div>`;
+    }).join('');
     box.scrollTop = box.scrollHeight;
   }
+
+  function queueUmronConfirmation(act, summary, adminOnly = false) {
+    if (adminOnly && !isAdmin()) {
+      return `🔒 Permission Denied: "${summary}" requires Admin or Chief Admin authority. Your current role is ${currentUser.role}.`;
+    }
+    const confirmId = uid('ucf');
+    pendingUmronActions[confirmId] = {
+      act,
+      summary,
+      roleLabel: adminOnly ? 'Admin Verified ✓' : 'Member Verified ✓'
+    };
+    aiMessages.push({ role: 'ai', confirmId, text: summary });
+    renderUmronChat();
+    return '__QUEUED__';
+  }
+
+  window.confirmUmronAction = async (confirmId) => {
+    const item = pendingUmronActions[confirmId];
+    if (!item) return;
+    delete pendingUmronActions[confirmId];
+    aiMessages = aiMessages.filter(m => m.confirmId !== confirmId);
+    const res = await executeUmronAction(item.act);
+    aiMessages.push({ role: 'ai', text: res || '✅ Action completed & synced to Firebase.' });
+    renderUmronChat();
+  };
+
+  window.cancelUmronAction = (confirmId) => {
+    delete pendingUmronActions[confirmId];
+    aiMessages = aiMessages.filter(m => m.confirmId !== confirmId);
+    aiMessages.push({ role: 'ai', text: '✕ Action cancelled. No changes were made to Firebase.' });
+    renderUmronChat();
+  };
 
   function buildUmronContext() {
     const chief = state.users.find(u => u.role === 'CHIEF_ADMIN');
@@ -2860,23 +2926,25 @@
     const shifts = state.shifts.map(s => `${s.day}: ${s.task} -> @${s.who} [${s.status}]`).join(' | ');
     const openT = (state.tasks || []).filter(t => t.status !== 'Done').map(t => `${t.title} (@${t.assignee}, ${t.priority}, ${t.status})`).join(' | ') || 'None';
     const openM = (state.maintenance || []).filter(m => m.status !== 'Resolved').map(m => `${m.title} (${m.category}, ${m.priority}, ${m.status})`).join(' | ') || 'None';
+    const pendExp = (state.expenses || []).filter(e => e.status !== 'Paid').map(e => `${e.title}: ₹${e.amount} (paid by @${e.paidBy}, ${e.splitWith})`).join(' | ') || 'None';
+    const exams = (state.exams || []).map(e => `${e.title} on ${e.date || 'TBD'}`).join(' | ') || 'None';
     const prog = state.users.map(u => {
       const p = getProgEntry(u.username);
       return `${u.fullName}: Daily ${p.daily.pct}% (${p.daily.hours}h), Weekly ${p.weekly.pct}% (${p.weekly.hours}h), Monthly ${p.monthly.pct}% (${p.monthly.hours}h)`;
     }).join(' | ');
-    return `Portal: NEXUS 207 ("One Community. One Network. One Home.")
+    return `Portal: NEXUS 207 ("One Community. One Network. One Home.") — NIT Srinagar
 Current Logged-in User: ${currentUser.fullName} (@${currentUser.username}, Role: ${currentUser.role})
 Chief Admin: ${chief ? chief.fullName + ' (@' + chief.username + ')' : 'Mohammad Ronak Mansoori (@ronak)'}
 5 Admins: ${admins}
 All Members (${state.users.length}): ${members}
 6 Beds: ${beds}
 Today (${todayName()}) Shifts: ${shifts}
+Pending Expenses: ${pendExp}
+Upcoming Exams: ${exams}
 Open Tasks: ${openT}
 Open Maintenance: ${openM}
 Progress (Daily/Weekly/Monthly): ${prog}
-Institute: NIT Srinagar (Hazratbal, Srinagar, J&K) — B.Tech Semester Curriculum & Digital ID Vault active.
-My Subject Tracker (${currentUser.username}): ${(() => { const st = calcUserTrackerStats(currentUser.username); return `${st.subjects} subjects, ${st.chapters} chapters, ${st.done}/${st.total} topics done (${st.pct}% — NIT Regular: ${st.doneNit}, Online: ${st.doneOnline})`; })()}
-Social Posts: ${state.communityPosts.length}, Notes PDFs: ${state.vault.length}, Assignments: ${state.assignments.length}, Exams: ${state.exams.length}`;
+Decisions: ${(state.decisions||[]).length}, Achievements: ${(state.achievements||[]).length}, Social Posts: ${state.communityPosts.length}, Notes PDFs: ${state.vault.length}`;
   }
 
   async function executeUmronAction(act) {
@@ -2896,7 +2964,7 @@ Social Posts: ${state.communityPosts.length}, Notes PDFs: ${state.vault.length},
       pushNotification('Maintenance', `UMRON ticket: ${m.title}`, `Reported by @${currentUser.username}`);
       await saveState('UMRON_MAINTENANCE', m.title);
       render();
-      return `🔧 Maintenance ticket logged: "${m.title}" (${m.category}, ${m.priority}).`;
+      return `🔧 Maintenance complaint logged & synced: "${m.title}" (${m.category}, ${m.priority}).`;
     }
     if (act.type === 'log_progress') {
       const period = ['daily', 'weekly', 'monthly'].includes(act.period) ? act.period : 'daily';
@@ -2910,6 +2978,7 @@ Social Posts: ${state.communityPosts.length}, Notes PDFs: ${state.vault.length},
       return `📊 ${period.toUpperCase()} progress updated for ${currentUser.fullName}: ${pct}% (${hrs}h).`;
     }
     if (act.type === 'create_post' && act.title) {
+      if (act.category === 'Announcement' && !isAdmin()) return '🔒 Only Admins can publish Announcements.';
       state.communityPosts.unshift({
         id: uid('post'), author: currentUser.username, authorName: currentUser.fullName, authorRole: currentUser.role,
         category: act.category || 'Discussion', title: String(act.title).slice(0, 140), body: String(act.body || '').slice(0, 1000),
@@ -2918,6 +2987,14 @@ Social Posts: ${state.communityPosts.length}, Notes PDFs: ${state.vault.length},
       await saveState('UMRON_POST', act.title);
       render();
       return `🌐 Published to Social Feed: "${act.title}".`;
+    }
+    if (act.type === 'log_decision' && act.title) {
+      if (!isAdmin()) return '🔒 Only Admins can log official Room 207 decisions.';
+      state.decisions = state.decisions || [];
+      state.decisions.unshift({ id: uid('dec'), title: String(act.title).slice(0, 140), summary: String(act.summary || ''), decidedBy: currentUser.username, date: todayISO(), ts: Date.now() });
+      await saveState('LOG_DECISION', act.title);
+      render();
+      return `⚖️ Official Decision logged to Digital Timeline: "${act.title}".`;
     }
     if (act.type === 'navigate' && act.tab) {
       if (TABS.some(t => t[0] === act.tab)) {
@@ -2931,20 +3008,50 @@ Social Posts: ${state.communityPosts.length}, Notes PDFs: ${state.vault.length},
   async function tryLocalUmronCommand(promptText) {
     const q = promptText.trim();
     const low = q.toLowerCase();
-    // 1. Add task command
+    // 1. Add task -> Explicit confirmation
     const mTask = q.match(/^(?:add|create|new)\s+task[:\s-]+(.+)/i);
-    if (mTask) return await executeUmronAction({ type: 'create_task', title: mTask[1].trim() });
-    // 2. Report maintenance command
-    const mMaint = q.match(/^(?:report|add)\s+(?:maintenance|issue|complaint)[:\s-]+(.+)/i);
-    if (mMaint) return await executeUmronAction({ type: 'report_maintenance', title: mMaint[1].trim() });
-    // 3. Log progress command
+    if (mTask) {
+      return queueUmronConfirmation(
+        { type: 'create_task', title: mTask[1].trim() },
+        `Create Room Task:\n"${mTask[1].trim()}"\nAssigned to: @${currentUser.username}`,
+        false
+      );
+    }
+    // 2. Maintenance complaint -> If generic prompt, open modal; if titled, queue confirmation
+    if (/^(?:create|file|log|report)\s+(?:a\s+)?maintenance\s*(?:complaint|issue|ticket)?\.?$/i.test(q)) {
+      openAddMaintenanceModal();
+      return '🔧 Maintenance Complaint form opened! Fill in the category, urgency, and details to submit securely.';
+    }
+    const mMaint = q.match(/^(?:report|add|create|file)\s+(?:a\s+)?(?:maintenance|issue|complaint)(?:\s+complaint)?[:\s-]+(.+)/i);
+    if (mMaint) {
+      return queueUmronConfirmation(
+        { type: 'report_maintenance', title: mMaint[1].trim() },
+        `Log Maintenance Complaint:\n"${mMaint[1].trim()}"\nReported by: @${currentUser.username}`,
+        false
+      );
+    }
+    // 3. Log progress -> Explicit confirmation
     const mProg = q.match(/^log\s+(daily|weekly|monthly)?\s*progress\s+(\d+)%?(?:\s+(\d+(?:\.\d+)?)h?)?(?:\s+(.+))?/i);
-    if (mProg) return await executeUmronAction({ type: 'log_progress', period: (mProg[1] || 'daily').toLowerCase(), pct: Number(mProg[2]), hours: Number(mProg[3] || 2), note: mProg[4] || '' });
-    // 4. Create post command
+    if (mProg) {
+      const per = (mProg[1] || 'daily').toLowerCase();
+      return queueUmronConfirmation(
+        { type: 'log_progress', period: per, pct: Number(mProg[2]), hours: Number(mProg[3] || 2), note: mProg[4] || '' },
+        `Update ${per.toUpperCase()} Progress:\n${mProg[2]}% (${mProg[3] || 2}h) for @${currentUser.username}`,
+        false
+      );
+    }
+    // 4. Create post / announcement -> Explicit confirmation + Admin check for announcements
     const mPost = q.match(/^(?:post|announce)[:\s-]+(.+)/i);
-    if (mPost) return await executeUmronAction({ type: 'create_post', title: mPost[1].trim(), category: isAdmin() && low.startsWith('announce') ? 'Announcement' : 'Discussion' });
-    // 5. Navigation command
-    const mNav = low.match(/^(?:open|go to|show)\s+(3d|room3d|lms|tasks|feed|community|timeline|analytics|progress|admin|vault|notes|assignments|classes|shifts|directory|overview)/);
+    if (mPost) {
+      const isAnn = low.startsWith('announce');
+      return queueUmronConfirmation(
+        { type: 'create_post', title: mPost[1].trim(), category: isAnn ? 'Announcement' : 'Discussion' },
+        `Publish ${isAnn ? 'Official Announcement' : 'Social Feed Post'}:\n"${mPost[1].trim()}"`,
+        isAnn
+      );
+    }
+    // 5. Navigation command (read-only, no confirmation needed)
+    const mNav = low.match(/^(?:open|go to|show)\s+(3d|room3d|lms|tasks|feed|community|timeline|analytics|progress|admin|vault|notes|assignments|classes|shifts|directory|overview|personal|nitsri)/);
     if (mNav) {
       const map = { '3d': 'room3d', 'feed': 'community', 'notes': 'vault', 'directory': 'overview' };
       return await executeUmronAction({ type: 'navigate', tab: map[mNav[1]] || mNav[1] });
@@ -2955,29 +3062,46 @@ Social Posts: ${state.communityPosts.length}, Notes PDFs: ${state.vault.length},
   function buildLocalAiReply(promptText) {
     const q = promptText.toLowerCase();
     const td = todayName();
+    if (/expense|bill|money|pending.*pay|kharcha|paisa|dues/.test(q)) {
+      const pend = (state.expenses || []).filter(e => e.status !== 'Paid');
+      if (!pend.length) return '💸 Koi bhi room expense pending nahi hai — sab clear hai!';
+      const total = pend.reduce((s, e) => s + Number(e.amount || 0), 0);
+      return `💸 Pending Room Expenses (${pend.length} • Total ₹${total}):\n` +
+        pend.map(e => `• ${e.title} — ₹${e.amount} (Paid by @${e.paidBy} • ${e.splitWith})`).join('\n');
+    }
+    if (/duty|shift|kaam|roster|safai|water/.test(q)) {
+      const todayShifts = state.shifts.filter(s => s.day === td);
+      const list = todayShifts.length
+        ? todayShifts.map(s => `• ${s.day}: ${s.task} — @${s.who} (${s.status})`).join('\n')
+        : state.shifts.slice(0, 6).map(s => `• ${s.day}: ${s.task} — @${s.who} (${s.status})`).join('\n');
+      return `🔄 Aaj (${td}) duty par:\n${list}`;
+    }
+    if (/exam|test|paper|date/.test(q)) {
+      if (!state.exams.length) return '🎯 Abhi koi upcoming exam scheduled nahi hai. Meetings & Exams tab se add kar sakte hain.';
+      return '🎯 Upcoming Exams:\n' + state.exams.map(e => {
+        const d = daysUntil(e.date);
+        return `• ${e.title} — ${e.date || 'TBD'} (${d === null ? 'TBD' : d >= 0 ? d + ' days left' : 'Past'})`;
+      }).join('\n');
+    }
+    if (/week|summar|activity|activities|hafta|recap/.test(q)) {
+      const weekAgo = Date.now() - 7 * 86400000;
+      const wPosts = (state.communityPosts || []).filter(p => p.ts >= weekAgo).length;
+      const wMaintDone = (state.maintenance || []).filter(m => m.status === 'Resolved').length;
+      const wTasksDone = (state.tasks || []).filter(t => t.status === 'Done').length;
+      const wAch = (state.achievements || []).filter(a => a.ts >= weekAgo).length;
+      const wDec = (state.decisions || []).filter(d => d.ts >= weekAgo).length;
+      const wLogs = (state.auditLogs || []).filter(l => l.ts >= weekAgo).length;
+      return `📊 NEXUS 207 — This Week's Activity Summary:\n• Social Feed Posts: ${wPosts}\n• Tasks Completed: ${wTasksDone}/${(state.tasks||[]).length}\n• Maintenance Resolved: ${wMaintDone}/${(state.maintenance||[]).length}\n• New Achievements Logged: ${wAch}\n• Official Decisions: ${wDec}\n• Total Portal Actions Synced: ${wLogs}`;
+    }
     if (/chief|admin|member|squad|kaun/.test(q) && !/bed|shift/.test(q)) {
       const chief = state.users.find(u => u.role === 'CHIEF_ADMIN');
       return `👑 Chief Admin: ${chief ? chief.fullName + ' (@' + chief.username + ')' : 'Mohammad Ronak Mansoori'}\n\n🛡️ Core Admins:\n` +
         state.users.filter(u => u.role === 'ADMIN').map(u => `• ${u.fullName} (@${u.username}) — ${u.title}`).join('\n') +
         `\n\n👥 Total NEXUS 207 Members: ${state.users.length}`;
     }
-    if (/shift|duty|kaam|roster|safai|water/.test(q)) {
-      const todayShifts = state.shifts.filter(s => s.day === td);
-      const list = todayShifts.length
-        ? todayShifts.map(s => `• ${s.day}: ${s.task} — @${s.who} (${s.status})`).join('\n')
-        : state.shifts.slice(0, 6).map(s => `• ${s.day}: ${s.task} — @${s.who} (${s.status})`).join('\n');
-      return `🔄 Aaj (${td}) ke work shifts:\n${list}`;
-    }
     if (/bed|bunk|sota|sleep|3d/.test(q)) {
       const beds = state.bedTags || DEFAULT_BED_TAGS;
       return `🛏️ NEXUS 207 — 6 Bed Assignments:\n` + beds.map((b, i) => `• Bed ${i + 1} (${b.label}): ${b.occupant || 'Unassigned'}`).join('\n');
-    }
-    if (/exam|test|paper|date/.test(q)) {
-      if (!state.exams.length) return 'Abhi koi exam date scheduled nahi hai. Meetings & Exams tab se add kar sakte hain.';
-      return '🎯 Upcoming Exams:\n' + state.exams.map(e => {
-        const d = daysUntil(e.date);
-        return `• ${e.title} — ${e.date || 'TBD'} (${d === null ? 'TBD' : d >= 0 ? d + ' days left' : 'Past'})`;
-      }).join('\n');
     }
     if (/task|todo|maint|complaint|issue|repair|wifi|fan/.test(q)) {
       const openTasks = (state.tasks || []).filter(t => t.status !== 'Done');
@@ -2995,7 +3119,7 @@ Social Posts: ${state.communityPosts.length}, Notes PDFs: ${state.vault.length},
       return `📊 NEXUS 207 Progress (Daily / Weekly / Monthly):\n` +
         board.slice(0, 6).map((b, i) => `${i + 1}. ${b.name} — D:${b.d}% | W:${b.w}% | M:${b.m}%`).join('\n');
     }
-    return `🤖 NEXUS 207 Live Status (UMRON):\n• Chief Admin: Mohammad Ronak Mansoori\n• Members: ${state.users.length}\n• Pending Tasks: ${(state.tasks||[]).filter(t=>t.status!=='Done').length}\n• Open Maintenance: ${(state.maintenance||[]).filter(m=>m.status!=='Resolved').length}\n• Social Posts: ${state.communityPosts.length}\n\nCommands: "add task ...", "report maintenance ...", "log weekly progress 80% 18h", "open 3D"`;
+    return `🤖 UMRON Live Status (NEXUS 207):\n• Pending Expenses: ${(state.expenses||[]).filter(e=>e.status!=='Paid').length}\n• Pending Tasks: ${(state.tasks||[]).filter(t=>t.status!=='Done').length}\n• Open Maintenance: ${(state.maintenance||[]).filter(m=>m.status!=='Resolved').length}\n• Upcoming Exams: ${state.exams.length}\n\nTry asking:\n• "What expenses are pending?"\n• "Who is on duty today?"\n• "Show upcoming exams."\n• "Create a maintenance complaint."\n• "Summarise this week's activities."`;
   }
 
   window.askUmron = async (preset = '') => {
@@ -3007,8 +3131,8 @@ Social Posts: ${state.communityPosts.length}, Notes PDFs: ${state.vault.length},
     aiMessages.push({ role: 'user', text });
     renderUmronChat();
 
-    // First check direct local action commands for instant execution
     const directAct = await tryLocalUmronCommand(text);
+    if (directAct === '__QUEUED__') return;
     if (directAct) {
       aiMessages.push({ role: 'ai', text: directAct });
       if (aiMessages.length > 26) aiMessages = aiMessages.slice(-26);
@@ -3021,17 +3145,18 @@ Social Posts: ${state.communityPosts.length}, Notes PDFs: ${state.vault.length},
       aiMessages.push({ role: 'ai', text: 'UMRON is thinking with Gemini…' });
       renderUmronChat();
       try {
-        const sys = `You are UMRON, the official full-authority AI assistant of NEXUS 207 ("One Community. One Network. One Home.").
+        const sys = `You are UMRON, the official Smart AI assistant of NEXUS 207 ("One Community. One Network. One Home.") at NIT Srinagar.
 Reply warmly and concisely in the user's language (English or Hinglish).
 Live NEXUS 207 Firebase Context:
 ${buildUmronContext()}
 
-If the user asks you to perform a portal action, include ONE line at the very end in exact format:
+If the user asks you to perform a write action, include ONE line at the very end in exact format (it will be gated behind explicit user confirmation & role checks):
 [ACTION:{"type":"create_task","title":"...","assignee":"username","priority":"Medium"}]
 or [ACTION:{"type":"report_maintenance","title":"...","category":"Electrical","priority":"Medium"}]
 or [ACTION:{"type":"log_progress","period":"daily|weekly|monthly","pct":80,"hours":4,"note":"..."}]
 or [ACTION:{"type":"create_post","title":"...","body":"...","category":"Discussion"}]
-or [ACTION:{"type":"navigate","tab":"room3d|lms|tasks|community|progress|timeline|analytics|admin"}]`;
+or [ACTION:{"type":"log_decision","title":"...","summary":"..."}]
+or [ACTION:{"type":"navigate","tab":"personal|room3d|nitsri|lms|tasks|community|progress|timeline|analytics|admin"}]`;
 
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
           method: 'POST',
@@ -3043,12 +3168,21 @@ or [ACTION:{"type":"navigate","tab":"room3d|lms|tasks|community|progress|timelin
         const actMatch = reply.match(/\[ACTION:(\{[\s\S]*?\})\]/);
         if (actMatch) {
           reply = reply.replace(actMatch[0], '').trim();
+          aiMessages[aiMessages.length - 1] = { role: 'ai', text: reply || 'Please confirm this action below:' };
           try {
-            const actRes = await executeUmronAction(JSON.parse(actMatch[1]));
-            if (actRes) reply = (reply ? reply + '\n\n' : '') + actRes;
+            const parsed = JSON.parse(actMatch[1]);
+            if (parsed.type === 'navigate') {
+              const navRes = await executeUmronAction(parsed);
+              if (navRes) aiMessages.push({ role: 'ai', text: navRes });
+            } else {
+              const adminOnly = parsed.type === 'log_decision' || parsed.category === 'Announcement';
+              const qRes = queueUmronConfirmation(parsed, `${parsed.type.replace(/_/g, ' ').toUpperCase()}: ${parsed.title || (parsed.pct + '%')}`, adminOnly);
+              if (qRes !== '__QUEUED__') aiMessages.push({ role: 'ai', text: qRes });
+            }
           } catch (_) {}
+        } else {
+          aiMessages[aiMessages.length - 1] = { role: 'ai', text: reply };
         }
-        aiMessages[aiMessages.length - 1] = { role: 'ai', text: reply };
       } catch (_) {
         aiMessages[aiMessages.length - 1] = { role: 'ai', text: buildLocalAiReply(text) };
       }
@@ -3070,6 +3204,129 @@ or [ACTION:{"type":"navigate","tab":"room3d|lms|tasks|community|progress|timelin
     render();
   };
 
+  /* ==================== PERSONAL DASHBOARD, DECISIONS & EXPENSES ACTIONS ==================== */
+  window.setPersonalViewUser = (un) => { personalViewUser = un; render(); };
+  window.setTimelineSearch = (v) => { timelineSearch = String(v || ''); render(); };
+
+  window.openAddAchievementModal = (un = currentUser.username) => {
+    if (!isChief() && un !== currentUser.username) return toast('You can only add achievements to your own dashboard.', 'err');
+    openModal('🏆 Add Academic Achievement', `
+      <form id="ach-f" class="space-y-3">
+        <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Achievement Title</label><input name="title" required maxlength="120" placeholder="e.g. 9.1 SGPA in Sem 3 / NIT Hackathon Winner" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Category</label>
+            <select name="category" class="w-full px-3 py-2 rounded-xl neon-input text-xs">
+              <option value="Academic">🎓 Academic / CGPA</option>
+              <option value="Hackathon / Coding">💻 Hackathon / Coding</option>
+              <option value="Certification">📜 Certification</option>
+              <option value="Project / Tech">🚀 Project / Tech</option>
+              <option value="NIT Award">🏅 NIT Srinagar Award</option>
+            </select>
+          </div>
+          <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Date</label><input name="date" type="date" value="${todayISO()}" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/></div>
+        </div>
+        <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Details</label><textarea name="detail" rows="2" placeholder="Short description of this milestone..." class="w-full px-3 py-2 rounded-xl neon-input text-sm"></textarea></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-white/10 text-xs text-slate-300">Cancel</button>
+          <button class="px-4 py-2 rounded-xl neon-btn text-xs font-bold">Save &amp; Sync</button>
+        </div>
+      </form>`);
+    $('ach-f').onsubmit = async (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      state.achievements = state.achievements || [];
+      state.achievements.unshift({
+        id: uid('ach'),
+        username: un,
+        title: String(f.get('title') || '').trim(),
+        category: String(f.get('category') || 'Academic'),
+        date: String(f.get('date') || todayISO()),
+        detail: String(f.get('detail') || '').trim(),
+        ts: Date.now()
+      });
+      pushNotification('Achievement', `🏆 @${un}: ${f.get('title')}`, String(f.get('category')));
+      await saveState('ADD_ACHIEVEMENT', `@${un}: ${f.get('title')}`);
+      closeModal(); render(); toast('Achievement added to Dashboard & Digital Timeline!');
+    };
+  };
+
+  window.deleteAchievement = async (id) => {
+    const a = (state.achievements || []).find(x => x.id === id); if (!a) return;
+    if (!isChief() && a.username !== currentUser.username) return toast('Only owner or Chief Admin can delete.', 'err');
+    state.achievements = state.achievements.filter(x => x.id !== id);
+    await saveState('DELETE_ACHIEVEMENT', a.title);
+    render(); toast('Achievement removed.');
+  };
+
+  window.openAddDecisionModal = () => {
+    if (!isAdmin()) return toast('Only Admins or Chief Admin can log official room decisions.', 'err');
+    openModal('⚖️ Log Room 207 Decision', `
+      <form id="dec-f" class="space-y-3">
+        <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Decision Title</label><input name="title" required maxlength="140" placeholder="e.g. Monthly Wi-Fi & Water Split Rule" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/></div>
+        <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Date</label><input name="date" type="date" value="${todayISO()}" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/></div>
+        <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Summary / Resolution</label><textarea name="summary" rows="3" required placeholder="What was agreed by Room 207 members..." class="w-full px-3 py-2 rounded-xl neon-input text-sm"></textarea></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-white/10 text-xs text-slate-300">Cancel</button>
+          <button class="px-4 py-2 rounded-xl neon-btn text-xs font-bold">Record Decision</button>
+        </div>
+      </form>`);
+    $('dec-f').onsubmit = async (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      state.decisions = state.decisions || [];
+      state.decisions.unshift({
+        id: uid('dec'),
+        title: String(f.get('title') || '').trim(),
+        date: String(f.get('date') || todayISO()),
+        summary: String(f.get('summary') || '').trim(),
+        decidedBy: currentUser.username,
+        ts: Date.now()
+      });
+      pushNotification('Decision', `⚖️ Decision: ${f.get('title')}`, `Logged by @${currentUser.username}`);
+      await saveState('LOG_DECISION', f.get('title'));
+      closeModal(); render(); toast('Decision recorded on Digital Timeline!');
+    };
+  };
+
+  window.openAddExpenseModal = () => {
+    openModal('💸 Add Room Expense', `
+      <form id="exp-f" class="space-y-3">
+        <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Expense Title</label><input name="title" required placeholder="e.g. Water Cans / Cleaning Kit" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Amount (₹)</label><input name="amount" type="number" min="1" required placeholder="420" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/></div>
+          <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Split Info</label><input name="splitWith" value="All 6 Members" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-white/10 text-xs text-slate-300">Cancel</button>
+          <button class="px-4 py-2 rounded-xl neon-btn text-xs font-bold">Add Expense</button>
+        </div>
+      </form>`);
+    $('exp-f').onsubmit = async (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      state.expenses = state.expenses || [];
+      state.expenses.unshift({
+        id: uid('exp'),
+        title: String(f.get('title') || '').trim(),
+        amount: Number(f.get('amount') || 0),
+        paidBy: currentUser.username,
+        splitWith: String(f.get('splitWith') || 'All 6 Members').trim(),
+        due: todayISO(),
+        status: 'Pending',
+        ts: Date.now()
+      });
+      await saveState('ADD_EXPENSE', `${f.get('title')} (₹${f.get('amount')})`);
+      closeModal(); render(); toast('Expense logged & synced!');
+    };
+  };
+
+  window.toggleExpensePaid = async (id) => {
+    if (!isAdmin()) return toast('Only Admins can mark expenses Paid/Pending.', 'err');
+    const e = (state.expenses || []).find(x => x.id === id); if (!e) return;
+    e.status = e.status === 'Paid' ? 'Pending' : 'Paid';
+    await saveState('UPDATE_EXPENSE', `${e.title} -> ${e.status}`);
+    render();
+  };
 
   /* ==================== NIT SRINAGAR HUB & ID CARD ACTIONS ==================== */
   window.setNitSem = (s) => { nitSelectedSem = s; render(); };
@@ -3839,6 +4096,149 @@ or [ACTION:{"type":"navigate","tab":"room3d|lms|tasks|community|progress|timelin
           </div>
         </div>`;
 
+    } else if (activeTab === 'personal') {
+      const viewUn = (personalViewUser && state.users.some(u => u.username === personalViewUser)) ? personalViewUser : currentUser.username;
+      const uObj = state.users.find(u => u.username === viewUn) || currentUser;
+      const canEdit = isChief() || viewUn === currentUser.username;
+
+      const myAch = (state.achievements || []).filter(a => a.username === viewUn);
+      const myNotes = (state.vault || []).filter(v => v.uploadedBy === viewUn);
+      const myAsgs = (state.assignments || []).filter(a => a.uploadedBy === viewUn);
+      const myPosts = (state.communityPosts || []).filter(p => p.author === viewUn);
+      const doneTasks = (state.tasks || []).filter(t => t.assignee === viewUn && t.status === 'Done');
+      const doneShifts = (state.shifts || []).filter(s => s.who === viewUn && s.status === 'Done');
+      const myTrack = calcUserTrackerStats(viewUn);
+      const nitProf = (state.nitProfiles && state.nitProfiles[viewUn]) || {};
+
+      // Build chronological Participation History for this member
+      const history = [
+        ...myPosts.map(p => ({ icon: '🌐', type: 'Social Post', title: p.title, detail: `${p.category} • ${(p.likes||[]).length} likes`, ts: p.ts })),
+        ...(state.communityPosts || []).flatMap(p => (p.comments || []).filter(c => c.author === viewUn).map(c => ({ icon: '💬', type: 'Comment', title: `Replied on "${p.title}"`, detail: c.text, ts: c.ts }))),
+        ...(state.maintenance || []).filter(m => m.reportedBy === viewUn).map(m => ({ icon: '🔧', type: 'Maintenance', title: m.title, detail: `${m.category} • ${m.status}`, ts: m.ts })),
+        ...myAch.map(a => ({ icon: '🏆', type: 'Achievement', title: a.title, detail: a.category, ts: a.ts })),
+        ...(state.auditLogs || []).filter(l => l.actor === viewUn).slice(0, 12).map(l => ({ icon: '⚡', type: l.action, title: l.detail || l.action, detail: 'Portal Activity', ts: l.ts }))
+      ].sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 20);
+
+      mc.innerHTML = `
+        <!-- Personal Profile Header -->
+        <div class="glass-card rounded-3xl p-5 sm:p-6 mb-5 border border-rose-400/35 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-4 min-w-0">
+            ${renderAvatar(uObj, 'w-16 h-16')}
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md ${uObj.role==='CHIEF_ADMIN'?'bg-rose-500 text-[#12081c]':'bg-rose-500/15 border border-rose-400/35 text-rose-300'} text-[10px] font-extrabold uppercase">${esc(uObj.title)}</span>
+                ${nitProf.enroll ? `<span class="px-2 py-0.5 rounded bg-white/10 text-[10px] font-mono text-rose-200">${esc(nitProf.enroll)}</span>` : ''}
+              </div>
+              <h3 class="text-xl font-extrabold text-white truncate mt-1">${esc(uObj.fullName)}</h3>
+              <p class="text-xs text-slate-400">@${esc(uObj.username)} &bull; ${esc(nitProf.branch || uObj.branch || 'NIT Srinagar')} ${nitProf.semester ? '• ' + esc(nitProf.semester) : ''}</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select onchange="setPersonalViewUser(this.value)" class="px-3 py-2 rounded-xl neon-input text-xs font-bold">
+              ${state.users.map(u => `<option value="${esc(u.username)}" ${u.username===viewUn?'selected':''}>${esc(u.fullName)}${u.username===currentUser.username?' (Me)':''}</option>`).join('')}
+            </select>
+            ${canEdit ? `<button onclick="openAddAchievementModal('${esc(viewUn)}')" class="${bCls}">+ Add Achievement</button>` : ''}
+          </div>
+        </div>
+
+        <!-- 4 KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+          <div class="glass-card rounded-2xl p-4 border-t-2 border-t-rose-400/80"><p class="text-[10px] uppercase text-slate-400 font-bold">Academic Achievements</p><p class="text-2xl font-extrabold text-rose-300 mt-1">${myAch.length}</p></div>
+          <div class="glass-card rounded-2xl p-4 border-t-2 border-t-fuchsia-400/80"><p class="text-[10px] uppercase text-slate-400 font-bold">Notes &amp; Contributions</p><p class="text-2xl font-extrabold text-white mt-1">${myNotes.length + myAsgs.length + myPosts.length}</p></div>
+          <div class="glass-card rounded-2xl p-4 border-t-2 border-t-emerald-400/80"><p class="text-[10px] uppercase text-slate-400 font-bold">Completed Responsibilities</p><p class="text-2xl font-extrabold text-emerald-400 mt-1">${doneTasks.length + doneShifts.length}</p></div>
+          <div class="glass-card rounded-2xl p-4 border-t-2 border-t-amber-400/80"><p class="text-[10px] uppercase text-slate-400 font-bold">Topics Mastered</p><p class="text-2xl font-extrabold text-amber-300 mt-1">${myTrack.done}/${myTrack.total} <span class="text-xs font-normal text-slate-400">(${myTrack.pct}%)</span></p></div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-5">
+          <!-- Left Column: Achievements + Completed Responsibilities -->
+          <div class="lg:col-span-6 space-y-5">
+            <!-- 1. Academic Achievements -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm font-extrabold text-white">🏆 Academic Achievements</h4>
+                ${canEdit ? `<button onclick="openAddAchievementModal('${esc(viewUn)}')" class="text-xs text-rose-300 hover:underline font-bold">+ Add</button>` : ''}
+              </div>
+              <div class="space-y-2.5">
+                ${myAch.map(a => `
+                  <div class="p-3.5 rounded-xl bg-[#160a24]/85 border border-rose-400/25 flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-200 text-[10px] font-bold">${esc(a.category)}</span>
+                        <span class="text-[10px] text-slate-500">${esc(a.date || '')}</span>
+                      </div>
+                      <p class="text-xs sm:text-sm font-bold text-white mt-1">${esc(a.title)}</p>
+                      ${a.detail ? `<p class="text-[11px] text-slate-400 mt-0.5">${esc(a.detail)}</p>` : ''}
+                    </div>
+                    ${canEdit ? `<button onclick="deleteAchievement('${a.id}')" class="text-xs text-rose-400 hover:text-rose-300 shrink-0">✕</button>` : ''}
+                  </div>`).join('') || '<p class="text-xs text-slate-500 py-4 text-center">No achievements logged yet.</p>'}
+              </div>
+            </div>
+
+            <!-- 2. Completed Responsibilities -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+              <h4 class="text-sm font-extrabold text-white">✅ Completed Responsibilities</h4>
+              <div class="space-y-2">
+                ${doneTasks.map(t => `
+                  <div class="p-3 rounded-xl bg-[#160a24]/75 border border-emerald-500/25 flex items-center justify-between gap-2 text-xs">
+                    <span class="text-white font-semibold truncate">✓ ${esc(t.title)}</span>
+                    <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px] font-bold shrink-0">Task Done</span>
+                  </div>`).join('')}
+                ${doneShifts.map(s => `
+                  <div class="p-3 rounded-xl bg-[#160a24]/75 border border-emerald-500/25 flex items-center justify-between gap-2 text-xs">
+                    <span class="text-white font-semibold truncate">🔄 ${esc(s.day)} — ${esc(s.task)}</span>
+                    <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px] font-bold shrink-0">Shift Done</span>
+                  </div>`).join('')}
+                ${(!doneTasks.length && !doneShifts.length) ? '<p class="text-xs text-slate-500 py-4 text-center">No completed tasks or shifts yet.</p>' : ''}
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Uploaded Notes & Contributions + Participation History -->
+          <div class="lg:col-span-6 space-y-5">
+            <!-- 3. Uploaded Notes & Contributions -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm font-extrabold text-white">📚 Uploaded Notes &amp; Contributions</h4>
+                <button onclick="goTab('vault')" class="text-xs text-rose-300 hover:underline font-bold">Open Vault →</button>
+              </div>
+              <div class="space-y-2">
+                ${myNotes.map(v => `
+                  <div class="p-3 rounded-xl bg-[#160a24]/80 border border-white/10 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0"><p class="font-bold text-white truncate">📄 ${esc(v.title)}</p><p class="text-[10px] text-rose-300">${esc(v.subject)} ${v.fileName ? '• ' + esc(v.fileName) : ''}</p></div>
+                    ${v.fileId ? `<button onclick="openPdfItem('vault','${v.id}',false)" class="px-2.5 py-1 rounded-lg neon-btn text-[10px] font-bold shrink-0">Open</button>` : ''}
+                  </div>`).join('')}
+                ${myAsgs.map(a => `
+                  <div class="p-3 rounded-xl bg-[#160a24]/80 border border-white/10 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0"><p class="font-bold text-white truncate">📝 ${esc(a.title)}</p><p class="text-[10px] text-slate-400">${esc(a.subject)} • Assignment</p></div>
+                    ${a.fileId ? `<button onclick="openPdfItem('assignments','${a.id}',false)" class="px-2.5 py-1 rounded-lg neon-btn text-[10px] font-bold shrink-0">Open</button>` : ''}
+                  </div>`).join('')}
+                ${myPosts.slice(0, 4).map(p => `
+                  <div class="p-3 rounded-xl bg-[#160a24]/80 border border-white/10 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0"><p class="font-bold text-white truncate">🌐 ${esc(p.title)}</p><p class="text-[10px] text-slate-400">${esc(p.category)} • ${(p.likes||[]).length} likes • ${(p.comments||[]).length} replies</p></div>
+                    <button onclick="goTab('community')" class="text-[10px] text-rose-300 hover:underline font-bold shrink-0">View</button>
+                  </div>`).join('')}
+                ${(!myNotes.length && !myAsgs.length && !myPosts.length) ? '<p class="text-xs text-slate-500 py-4 text-center">No uploaded notes or posts yet.</p>' : ''}
+              </div>
+            </div>
+
+            <!-- 4. Participation History -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+              <h4 class="text-sm font-extrabold text-white">📜 Participation History</h4>
+              <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
+                ${history.map(h => `
+                  <div class="p-2.5 rounded-xl bg-[#160a24]/70 border border-white/5 flex items-start gap-2.5 text-xs">
+                    <span class="text-sm shrink-0">${h.icon}</span>
+                    <div class="min-w-0 flex-1">
+                      <p class="font-bold text-white truncate">${esc(h.title)}</p>
+                      <p class="text-[10px] text-slate-400 truncate">${esc(h.type)} &bull; ${esc(h.detail)}</p>
+                    </div>
+                    <span class="text-[9px] text-slate-500 whitespace-nowrap shrink-0">${h.ts ? new Date(h.ts).toLocaleDateString('en-IN') : ''}</span>
+                  </div>`).join('') || '<p class="text-xs text-slate-500 py-4 text-center">No participation history recorded yet.</p>'}
+              </div>
+            </div>
+          </div>
+        </div>`;
+
     } else if (activeTab === 'room3d') {
       const beds = state.bedTags || DEFAULT_BED_TAGS;
       const is3d = viewModes.portal === '3d';
@@ -4083,9 +4483,10 @@ or [ACTION:{"type":"navigate","tab":"room3d|lms|tasks|community|progress|timelin
             <button onclick="setTaskSubTab('tasks')" class="px-3.5 py-1.5 rounded-lg ${taskSubTab==='tasks'?'neon-btn':'text-slate-400 hover:text-white'}">✅ Room Tasks (${tasks.length})</button>
             <button onclick="setTaskSubTab('maintenance')" class="px-3.5 py-1.5 rounded-lg ${taskSubTab==='maintenance'?'neon-btn':'text-slate-400 hover:text-white'}">🔧 Maintenance (${maint.length})</button>
           </div>
-          <div class="flex gap-2">
+          <div class="flex flex-wrap gap-2">
             <button onclick="openAddTaskModal()" class="${bCls}">+ New Task</button>
             <button onclick="openAddMaintenanceModal()" class="px-3.5 py-2 rounded-xl border border-amber-400/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 text-xs font-bold">🔧 Report Issue</button>
+            <button onclick="openAddExpenseModal()" class="px-3.5 py-2 rounded-xl border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 text-xs font-bold">💸 + Expense</button>
           </div>
         </div>
 
@@ -4393,30 +4794,54 @@ or [ACTION:{"type":"navigate","tab":"room3d|lms|tasks|community|progress|timelin
 
     } else if (activeTab === 'timeline') {
       const notifs = state.notifications || [];
-      // Build unified Chronicle Timeline lanes from Events, Exams, Posts, Maintenance, Audit
-      const lanes = [
-        ...state.events.map(e => ({ id: 'ev_' + e.id, lane: 'Events', color: 'cyan', title: e.title, detail: e.note || e.location || '', date: e.date || todayISO(), ts: e.date ? new Date(e.date + 'T12:00:00').getTime() : Date.now() })),
-        ...state.exams.map(e => ({ id: 'ex_' + e.id, lane: 'Exams', color: 'rose', title: e.title, detail: e.note || 'Upcoming Exam', date: e.date || 'TBD', ts: e.date ? new Date(e.date + 'T09:00:00').getTime() : Date.now() })),
-        ...state.communityPosts.slice(0, 12).map(p => ({ id: 'ps_' + p.id, lane: 'Feed', color: 'sky', title: p.title, detail: `${p.category} by @${p.author}`, date: new Date(p.ts).toLocaleDateString('en-IN'), ts: p.ts })),
-        ...(state.maintenance || []).slice(0, 10).map(m => ({ id: 'mt_' + m.id, lane: 'Maintenance', color: 'amber', title: m.title, detail: `${m.category} • ${m.status} (@${m.reportedBy})`, date: new Date(m.ts).toLocaleDateString('en-IN'), ts: m.ts })),
-        ...state.auditLogs.slice(0, 12).map(l => ({ id: 'au_' + l.id, lane: 'Audit', color: 'emerald', title: l.action, detail: `@${l.actor}: ${l.detail}`, date: new Date(l.ts).toLocaleDateString('en-IN'), ts: l.ts }))
-      ].sort((a, b) => b.ts - a.ts);
+      const q = timelineSearch.trim().toLowerCase();
 
-      const filteredLanes = timelineLaneFilter === 'ALL' ? lanes : lanes.filter(x => x.lane === timelineLaneFilter);
+      // Unified Room 207 Digital Timeline: New Members, Meetings, Completed Maintenance, Decisions, Achievements (+ Exams & Feed)
+      const lanes = [
+        ...(state.auditLogs || []).filter(l => l.action === 'APPROVE_MEMBER').map(l => ({
+          id: 'nm_' + l.id, lane: 'New Members', icon: '🎉', color: 'fuchsia',
+          title: 'New Member Joined NEXUS 207', detail: l.detail, date: new Date(l.ts).toLocaleDateString('en-IN'), ts: l.ts
+        })),
+        ...state.events.map(e => ({
+          id: 'ev_' + e.id, lane: 'Meetings', icon: '📅', color: 'rose',
+          title: e.title, detail: e.note || e.location || 'Room 207 Meeting', date: e.date || todayISO(), ts: e.date ? new Date(e.date + 'T12:00:00').getTime() : Date.now()
+        })),
+        ...(state.maintenance || []).filter(m => m.status === 'Resolved').map(m => ({
+          id: 'mt_' + m.id, lane: 'Completed Maintenance', icon: '🔧', color: 'emerald',
+          title: `Resolved: ${m.title}`, detail: `${m.category} • Reported by @${m.reportedBy}`, date: new Date(m.ts).toLocaleDateString('en-IN'), ts: m.ts
+        })),
+        ...(state.decisions || []).map(d => ({
+          id: 'dc_' + d.id, lane: 'Decisions', icon: '⚖️', color: 'amber',
+          title: d.title, detail: `${d.summary} (Logged by @${d.decidedBy})`, date: d.date || new Date(d.ts).toLocaleDateString('en-IN'), ts: d.ts
+        })),
+        ...(state.achievements || []).map(a => ({
+          id: 'ac_' + a.id, lane: 'Achievements', icon: '🏆', color: 'rose',
+          title: `${a.title} (@${a.username})`, detail: `${a.category} — ${a.detail || 'Academic Milestone'}`, date: a.date || new Date(a.ts).toLocaleDateString('en-IN'), ts: a.ts
+        })),
+        ...state.exams.map(e => ({
+          id: 'ex_' + e.id, lane: 'Exams', icon: '🎯', color: 'rose',
+          title: e.title, detail: e.note || 'Upcoming Exam', date: e.date || 'TBD', ts: e.date ? new Date(e.date + 'T09:00:00').getTime() : Date.now()
+        }))
+      ].sort((a, b) => (b.ts || 0) - (a.ts || 0));
+
+      const filteredLanes = lanes
+        .filter(x => timelineLaneFilter === 'ALL' || x.lane === timelineLaneFilter)
+        .filter(x => !q || [x.title, x.detail, x.lane].some(v => String(v || '').toLowerCase().includes(q)));
       const selItem = filteredLanes.find(x => x.id === selectedTimelineId) || filteredLanes[0] || null;
 
       mc.innerHTML = `
-        <!-- Notifications Bar -->
+        <!-- Live Notifications Strip -->
         <div class="glass-card rounded-2xl p-4 mb-5 border border-rose-400/25">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h3 class="text-sm font-bold text-white">🔔 Live Notifications (${notifs.length})</h3>
-            <div class="flex gap-2">
-              <button onclick="markAllNotifsRead()" class="px-3 py-1.5 rounded-xl border border-rose-400/35 bg-rose-500/10 text-rose-300 text-xs font-bold">✓ Mark All Read</button>
-              ${isAdmin() ? `<button onclick="goTab('events')" class="${bCls}">+ Add Event / Exam</button>` : ''}
+            <div class="flex flex-wrap gap-2">
+              <button onclick="markAllNotifsRead()" class="px-3 py-1.5 rounded-xl border border-rose-400/35 bg-rose-500/10 text-rose-200 text-xs font-bold">✓ Mark All Read</button>
+              <button onclick="openAddAchievementModal()" class="px-3 py-1.5 rounded-xl border border-white/15 bg-white/5 text-white text-xs font-bold">+ Achievement</button>
+              ${isAdmin() ? `<button onclick="openAddDecisionModal()" class="${bCls}">⚖️ + Log Decision</button>` : ''}
             </div>
           </div>
-          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-48 overflow-y-auto pr-1">
-            ${notifs.slice(0, 9).map(n => {
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-40 overflow-y-auto pr-1">
+            ${notifs.slice(0, 6).map(n => {
               const unread = !Array.isArray(n.readBy) || !n.readBy.includes(currentUser.username);
               return `
                 <div class="p-3 rounded-xl border ${unread ? 'bg-rose-500/10 border-rose-400/40' : 'bg-[#160a24]/60 border-white/5'} text-xs">
@@ -4431,44 +4856,53 @@ or [ACTION:{"type":"navigate","tab":"room3d|lms|tasks|community|progress|timelin
           </div>
         </div>
 
-        <!-- Chronicle Activity Timeline (Inspired by 63234.png) -->
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h3 class="text-sm font-bold text-white uppercase tracking-wider">Chronicle Activity Timeline</h3>
-          <div class="flex flex-wrap gap-1.5">
-            ${['ALL','Events','Exams','Feed','Maintenance','Audit'].map(l => `<button onclick="setTimelineLane('${l}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${timelineLaneFilter===l?'neon-btn':'bg-[#160a24] border border-white/10 text-slate-400 hover:text-white'}">${l}</button>`).join('')}
+        <!-- Room 207 Digital Timeline Header + Search + Lane Filters -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div>
+            <h3 class="text-base font-extrabold text-white">🕰️ Room 207 Digital Timeline</h3>
+            <p class="text-[11px] text-slate-400">Chronological history of new members, meetings, resolved maintenance, decisions &amp; achievements.</p>
           </div>
+          <input type="text" value="${esc(timelineSearch)}" oninput="setTimelineSearch(this.value)" placeholder="🔍 Search timeline..." class="px-3 py-1.5 rounded-xl neon-input text-xs w-full sm:w-56"/>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5 mb-4">
+          ${['ALL','New Members','Meetings','Completed Maintenance','Decisions','Achievements','Exams'].map(l => `
+            <button onclick="setTimelineLane('${l}')" class="px-3 py-1.5 rounded-xl text-[11px] font-bold transition ${timelineLaneFilter===l?'neon-btn':'bg-[#160a24] border border-white/10 text-slate-400 hover:text-white'}">${l}</button>`).join('')}
         </div>
 
         <div class="grid lg:grid-cols-12 gap-4 items-start">
-          <div class="lg:col-span-8 glass-card rounded-2xl p-4 space-y-2 max-h-[480px] overflow-y-auto">
-            ${filteredLanes.map(item => {
-              const active = selItem && selItem.id === item.id;
-              const dotColor = item.color==='rose'?'bg-rose-400':item.color==='amber'?'bg-amber-400':item.color==='emerald'?'bg-emerald-400':item.color==='sky'?'bg-fuchsia-400':'bg-rose-400';
-              return `
-                <button type="button" onclick="selectTimelineItem('${item.id}')" class="w-full p-3 rounded-xl border text-left flex items-center gap-3 transition ${active?'bg-rose-500/15 border-rose-400/55':'bg-[#160a24]/60 border-white/5 hover:border-rose-400/30'}">
-                  <span class="w-2.5 h-2.5 rounded-full ${dotColor} shrink-0 shadow-[0_0_8px_currentColor]"></span>
-                  <span class="px-2 py-0.5 rounded bg-white/5 text-[10px] font-bold text-slate-300 w-24 text-center shrink-0">${esc(item.lane)}</span>
-                  <div class="min-w-0 flex-1">
-                    <p class="text-xs font-bold text-white truncate">${esc(item.title)}</p>
-                    <p class="text-[11px] text-slate-400 truncate">${esc(item.detail)}</p>
-                  </div>
-                  <span class="text-[10px] text-slate-500 whitespace-nowrap shrink-0">${esc(item.date)}</span>
-                </button>`;
-            }).join('') || '<p class="text-xs text-slate-500 text-center py-8">No timeline events in this lane.</p>'}
+          <!-- Chronological Timeline Rail -->
+          <div class="lg:col-span-8 glass-card rounded-2xl p-4 sm:p-5 max-h-[520px] overflow-y-auto">
+            <div class="relative border-l-2 border-rose-500/35 ml-3 pl-5 space-y-3">
+              ${filteredLanes.map(item => {
+                const active = selItem && selItem.id === item.id;
+                const dotColor = item.color==='emerald'?'bg-emerald-400':item.color==='amber'?'bg-amber-400':item.color==='fuchsia'?'bg-fuchsia-400':'bg-rose-400';
+                return `
+                  <button type="button" onclick="selectTimelineItem('${item.id}')" class="relative w-full p-3.5 rounded-2xl border text-left transition ${active?'bg-rose-500/15 border-rose-400/60 shadow-[0_0_18px_rgba(255,94,108,0.18)]':'bg-[#160a24]/70 border-white/5 hover:border-rose-400/30'}">
+                    <span class="absolute -left-[29px] top-5 w-3.5 h-3.5 rounded-full ${dotColor} border-2 border-[#12081c] shadow-[0_0_10px_currentColor]"></span>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/5 text-[10px] font-extrabold text-rose-200">${item.icon} ${esc(item.lane)}</span>
+                      <span class="text-[10px] text-slate-400 font-mono">${esc(item.date)}</span>
+                    </div>
+                    <p class="text-xs sm:text-sm font-bold text-white">${esc(item.title)}</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5 line-clamp-2">${esc(item.detail)}</p>
+                  </button>`;
+              }).join('') || '<p class="text-xs text-slate-500 py-8 text-center">No events match this timeline filter.</p>'}
+            </div>
           </div>
 
           <!-- Selected Event Inspector -->
-          <div class="lg:col-span-4 glass-card rounded-2xl p-5 space-y-3">
-            <p class="text-[10px] font-extrabold uppercase tracking-widest text-rose-400">Selected Event</p>
+          <div class="lg:col-span-4 glass-card rounded-2xl p-5 space-y-3 sticky top-20">
+            <p class="text-[10px] font-extrabold uppercase tracking-widest text-rose-400">Selected Timeline Event</p>
             ${selItem ? `
-              <h4 class="text-base font-extrabold text-white">${esc(selItem.title)}</h4>
-              <div class="flex items-center gap-2 text-[11px]">
-                <span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 font-bold">${esc(selItem.lane)}</span>
-                <span class="text-slate-400">${esc(selItem.date)}</span>
+              <div class="flex items-center gap-2">
+                <span class="text-2xl">${selItem.icon}</span>
+                <span class="px-2.5 py-0.5 rounded bg-rose-500/15 border border-rose-400/35 text-rose-200 text-[10px] font-extrabold">${esc(selItem.lane)}</span>
               </div>
-              <p class="text-xs text-slate-300 leading-relaxed bg-[#160a24]/70 border border-white/5 rounded-xl p-3.5">${esc(selItem.detail || 'No additional details.')}</p>
-              <p class="text-[10px] text-slate-500">Timestamp: ${new Date(selItem.ts).toLocaleString('en-IN')}</p>
-            ` : '<p class="text-xs text-slate-500">Click any timeline item to inspect details.</p>'}
+              <h4 class="text-base font-extrabold text-white">${esc(selItem.title)}</h4>
+              <p class="text-xs text-slate-300 leading-relaxed bg-[#160a24]/80 border border-white/5 rounded-xl p-3.5">${esc(selItem.detail || 'No additional details.')}</p>
+              <p class="text-[10px] text-slate-500">Recorded: ${new Date(selItem.ts).toLocaleString('en-IN')}</p>
+            ` : '<p class="text-xs text-slate-500">Click any timeline milestone to inspect full details.</p>'}
           </div>
         </div>`;
 
