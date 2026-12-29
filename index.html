@@ -302,7 +302,7 @@
               <div class="flex flex-wrap items-center gap-2">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/40 text-[11px] font-bold text-rose-300">
                   <span class="w-1.5 h-1.5 rounded-full bg-rose-400 pulse-dot"></span>
-                  NIT Srinagar &bull; Room 207 Digital HQ
+                  NIT Srinagar &bull; NEXUS 207 Digital HQ
                 </span>
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-[11px] font-semibold text-emerald-300">
                   Live Firebase Cloud Sync
@@ -312,7 +312,7 @@
                 Welcome to <span class="gradient-text">NEXUS 207</span>
               </h1>
               <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
-                One Community. One Network. One Home. Explore our daily expense ledger, academic LMS, subject-wise notes &amp; books vault, and live online squad directory — built exclusively for Room 207.
+                One Community. One Network. One Home. Explore our daily expense ledger, academic LMS, subject-wise notes &amp; books vault, and live online squad directory — built exclusively for NEXUS 207.
               </p>
               <div class="flex flex-wrap items-center gap-3 pt-1">
                 <button onclick="openAuthModal('login')" class="px-5 py-2.5 rounded-xl neon-btn text-xs sm:text-sm font-extrabold flex items-center gap-2">
@@ -384,7 +384,7 @@
           <div class="glass-card glass-card-hover rounded-2xl p-5 space-y-2">
             <div class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-400/30 flex items-center justify-center text-lg">💬</div>
             <h3 class="text-sm font-bold text-white">Community Hub</h3>
-            <p class="text-xs text-slate-400 leading-relaxed">Pinned announcements, discussions, study doubts, likes, and instant replies for Room 207 members.</p>
+            <p class="text-xs text-slate-400 leading-relaxed">Pinned announcements, discussions, study doubts, likes, and instant replies for NEXUS 207 members.</p>
           </div>
           <div class="glass-card glass-card-hover rounded-2xl p-5 space-y-2">
             <div class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-400/30 flex items-center justify-center text-lg">🗓️</div>
@@ -912,7 +912,7 @@
         const a = document.createElement('a');
         a.href = item.storageUrl;
         a.target = '_blank';
-        a.download = item.fileName || 'Room207_Document.pdf';
+        a.download = item.fileName || 'NEXUS207_Document.pdf';
         a.click();
         return;
       }
@@ -920,7 +920,7 @@
       $('pdf-frame').src = item.storageUrl;
       $('pdf-newtab-btn').href = item.storageUrl;
       $('pdf-download-btn').href = item.storageUrl;
-      $('pdf-download-btn').download = item.fileName || 'Room207_Document.pdf';
+      $('pdf-download-btn').download = item.fileName || 'NEXUS207_Document.pdf';
       $('pdf-backdrop').classList.remove('hidden');
       $('pdf-backdrop').classList.add('flex');
       return;
@@ -932,7 +932,7 @@
       if (downloadOnly) {
         const a = document.createElement('a');
         a.href = blobUrl;
-        a.download = item.fileName || 'Room207_Document.pdf';
+        a.download = item.fileName || 'NEXUS207_Document.pdf';
         a.click();
         setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
         return;
@@ -943,7 +943,7 @@
       $('pdf-frame').src = blobUrl;
       $('pdf-newtab-btn').href = blobUrl;
       $('pdf-download-btn').href = blobUrl;
-      $('pdf-download-btn').download = item.fileName || 'Room207_Document.pdf';
+      $('pdf-download-btn').download = item.fileName || 'NEXUS207_Document.pdf';
       $('pdf-backdrop').classList.remove('hidden');
       $('pdf-backdrop').classList.add('flex');
     } catch (err) {
@@ -968,8 +968,8 @@
         fullName: a.fullName,
         title: a.title,
         role: a.role,
-        branch: 'Room 207',
-        bio: a.role === 'CHIEF_ADMIN' ? 'Chief Admin & Founder of Room 207 Community.' : 'Room 207 Executive Admin.',
+        branch: 'NEXUS 207',
+        bio: a.role === 'CHIEF_ADMIN' ? 'Chief Admin & Founder of NEXUS 207 Community.' : 'NEXUS 207 Executive Admin.',
         email: '',
         instagram: '',
         linkedin: '',
@@ -991,7 +991,7 @@
           authorName: 'Mohammad Ronak Mansoori',
           authorRole: 'CHIEF_ADMIN',
           category: 'Announcement',
-          title: 'Welcome to Room 207 Community HQ',
+          title: 'Welcome to NEXUS 207 Community HQ',
           body: 'Official community space for announcements, study discussions, doubts, and hostel updates. Assignments & Notes now support direct PDF uploads—request access from Admins if you are a new member.',
           pinned: true,
           likes: ['ronak'],
@@ -1025,7 +1025,7 @@
         { id: 'sh6', day: 'Saturday', task: 'Washroom & Weekly Check', who: 'shivam', status: 'Pending' }
       ],
       events: [
-        { id: 'ev1', title: 'Room 207 Weekly Sync Meeting', date: todayISO(), time: '21:30', location: 'Room 207', note: 'Review classes, duties, and deadlines.' }
+        { id: 'ev1', title: 'NEXUS 207 Weekly Sync Meeting', date: todayISO(), time: '21:30', location: 'NEXUS 207', note: 'Review classes, duties, and deadlines.' }
       ],
       exams: [],
       progress: ADMIN_DEFAULTS.map(a => ({
@@ -1069,7 +1069,7 @@
         ]
       },
       achievements: [
-        { id: 'ach1', username: 'ronak', title: 'Launched NEXUS 207 Portal', category: 'Project / Tech', date: todayISO(), detail: 'Built full-stack Firebase-synced community HQ for NIT Srinagar Room 207.', ts: Date.now() - 86400000 * 2 },
+        { id: 'ach1', username: 'ronak', title: 'Launched NEXUS 207 Portal', category: 'Project / Tech', date: todayISO(), detail: 'Built full-stack Firebase-synced community HQ for NIT Srinagar NEXUS 207.', ts: Date.now() - 86400000 * 2 },
         { id: 'ach2', username: 'adil', title: 'Completed DSA Core Module Ahead of Schedule', category: 'Academic', date: todayISO(), detail: 'Finished Trees & Graphs problem set for NIT Srinagar semester.', ts: Date.now() - 86400000 }
       ],
       decisions: [
@@ -1775,7 +1775,7 @@
   function checkIncomingRequestsForAdmin(newState) {
     if (!newState) return;
     const allReqs = [
-      ...(newState.pendingRegistrations || []).map(r => ({ id: 'reg_' + r.id, type: 'New Member Request', title: `${r.fullName} (@${r.username})`, detail: `Branch: ${r.branch || 'Room 207'}` })),
+      ...(newState.pendingRegistrations || []).map(r => ({ id: 'reg_' + r.id, type: 'New Member Request', title: `${r.fullName} (@${r.username})`, detail: `Branch: ${r.branch || 'NEXUS 207'}` })),
       ...(newState.accessRequests || []).map(r => ({ id: 'acc_' + r.id, type: 'Access Request', title: `${r.fullName} (@${r.username})`, detail: `Requested ${r.scope} access` })),
       ...(newState.requests || []).filter(r => r.status === 'Pending').map(r => ({ id: 'res_' + r.id, type: 'Resource Request', title: r.title || 'New Request', detail: r.note || 'Pending review' }))
     ];
@@ -2122,14 +2122,14 @@
         <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col gap-3 relative overflow-hidden ${u.role === 'CHIEF_ADMIN' ? 'border-rose-400/60 bg-gradient-to-br from-rose-500/[0.12] via-[#1f0f33]/95 to-[#160a24]/95 shadow-[0_0_32px_rgba(255,94,108,0.22)]' : ''}">
           ${u.role === 'CHIEF_ADMIN' ? '<div class="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/45 text-[9px] font-extrabold uppercase tracking-wider text-rose-200">👑 Founder</div>' : ''}
           <div class="flex items-center gap-3.5">
-            ${renderAvatar(u, 'w-12 h-12')}
+            ${renderAvatar(u, 'w-20 h-20 text-xl')}
             <div class="min-w-0">
               <h3 class="text-sm font-extrabold text-white truncate">${esc(u.fullName)}</h3>
-              <p class="text-[11px] text-slate-400 truncate">@${esc(u.username)} &bull; ${esc(u.branch || 'Room 207')}</p>
+              <p class="text-[11px] text-slate-400 truncate">@${esc(u.username)} &bull; ${esc(u.branch || 'NEXUS 207')}</p>
               <span class="inline-block mt-1 px-2 py-0.5 rounded-md ${u.role === 'CHIEF_ADMIN' ? 'bg-rose-500 text-[#12081c]' : 'bg-rose-500/15 border border-rose-400/35 text-rose-300'} text-[10px] font-extrabold">${esc(u.title)}</span>
             </div>
           </div>
-          <p class="text-xs text-slate-300 leading-relaxed">${esc(u.bio || 'Room 207 Core Admin')}</p>
+          <p class="text-xs text-slate-300 leading-relaxed">${esc(u.bio || 'NEXUS 207 Core Admin')}</p>
         </div>`).join('');
     }
   }
@@ -2439,8 +2439,8 @@
         fullName: req.fullName,
         title: role === 'ADMIN' ? 'Community Admin' : 'Community Member',
         role,
-        branch: req.branch || 'Room 207',
-        bio: req.reason || 'Room 207 Community Member',
+        branch: req.branch || 'NEXUS 207',
+        bio: req.reason || 'NEXUS 207 Community Member',
         email: req.email || '',
         instagram: '',
         linkedin: '',
@@ -2470,7 +2470,7 @@
     const u = state.users.find(x => x.username === un);
     if (!u || u.role === 'CHIEF_ADMIN') return;
     u.role = newRole;
-    u.title = newRole === 'ADMIN' ? 'Room 207 Admin' : 'Community Member';
+    u.title = newRole === 'ADMIN' ? 'NEXUS 207 Admin' : 'Community Member';
     if (newRole === 'ADMIN') { u.canAccessAssignments = true; u.canAccessVault = true; }
     await saveState('ROLE_CHANGE', `@${un} -> ${newRole}`);
     render();
@@ -2539,7 +2539,7 @@
     if (!isChief()) return toast('Only Chief Admin can remove members.', 'err');
     const target = state.users.find(x => x.username === un);
     if (!target || target.role === 'CHIEF_ADMIN') return toast('Chief Admin cannot be removed.', 'err');
-    if (!confirm(`Remove ${target.fullName} (@${un}) from Room 207?\nThey will be logged out immediately.`)) return;
+    if (!confirm(`Remove ${target.fullName} (@${un}) from NEXUS 207?\nThey will be logged out immediately.`)) return;
 
     state.users = state.users.filter(x => x.username !== un);
     state.progress = state.progress.filter(x => x.username !== un);
@@ -2635,7 +2635,7 @@
         </div>
         <div>
           <label class="block text-[10px] uppercase text-zinc-400 mb-1">Headline / Question</label>
-          <input name="title" required maxlength="140" placeholder="What's happening in Room 207?" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>
+          <input name="title" required maxlength="140" placeholder="What's happening in NEXUS 207?" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/>
         </div>
         <div>
           <label class="block text-[10px] uppercase text-zinc-400 mb-1">Message</label>
@@ -3028,7 +3028,7 @@
         <div>
           <label class="block text-[10px] uppercase text-slate-400 mb-1">Upload Certificate Image (Displayed inside Glass Case)</label>
           <input id="ach-cert-img" type="file" accept="image/*" class="w-full px-3 py-2 rounded-xl neon-input text-xs file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-rose-500 file:text-white file:font-bold"/>
-          <p class="text-[10px] text-slate-400 mt-1">Auto-compressed &amp; live synced so everyone in Room 207 can view it.</p>
+          <p class="text-[10px] text-slate-400 mt-1">Auto-compressed &amp; live synced so everyone in NEXUS 207 can view it.</p>
         </div>
         <div>
           <label class="block text-[10px] uppercase text-slate-400 mb-1">Description</label>
@@ -3107,11 +3107,11 @@
 
   window.openAddDecisionModal = () => {
     if (!isAdmin()) return toast('Only Admins or Chief Admin can log official room decisions.', 'err');
-    openModal('⚖️ Log Room 207 Decision', `
+    openModal('⚖️ Log NEXUS 207 Decision', `
       <form id="dec-f" class="space-y-3">
         <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Decision Title</label><input name="title" required maxlength="140" placeholder="e.g. Monthly Wi-Fi & Water Split Rule" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/></div>
         <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Date</label><input name="date" type="date" value="${todayISO()}" class="w-full px-3 py-2 rounded-xl neon-input text-sm"/></div>
-        <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Summary / Resolution</label><textarea name="summary" rows="3" required placeholder="What was agreed by Room 207 members..." class="w-full px-3 py-2 rounded-xl neon-input text-sm"></textarea></div>
+        <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Summary / Resolution</label><textarea name="summary" rows="3" required placeholder="What was agreed by NEXUS 207 members..." class="w-full px-3 py-2 rounded-xl neon-input text-sm"></textarea></div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-white/10 text-xs text-slate-300">Cancel</button>
           <button class="px-4 py-2 rounded-xl neon-btn text-xs font-bold">Record Decision</button>
@@ -3376,7 +3376,7 @@
           </div>
           <div>
             <label class="block text-[10px] uppercase text-slate-400 mb-1">Hostel &amp; Room</label>
-            <input name="hostel" value="${esc(prof.hostel || 'Room 207, NIT Srinagar')}" class="w-full px-3 py-2 rounded-xl neon-input text-xs"/>
+            <input name="hostel" value="${esc(prof.hostel || 'NEXUS 207, NIT Srinagar')}" class="w-full px-3 py-2 rounded-xl neon-input text-xs"/>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -3409,7 +3409,7 @@
         enroll: String(f.get('enroll') || '').trim().toUpperCase(),
         branch: String(f.get('branch') || 'CSE'),
         semester: String(f.get('semester') || 'Sem 3'),
-        hostel: String(f.get('hostel') || 'Room 207, NIT Srinagar').trim(),
+        hostel: String(f.get('hostel') || 'NEXUS 207, NIT Srinagar').trim(),
         blood: String(f.get('blood') || '').trim(),
         validThru: String(f.get('validThru') || '2028').trim(),
         updatedAt: Date.now()
@@ -3747,10 +3747,10 @@
   }
 
   window.installPWA = async () => {
-    if (!deferredInstallPrompt) return toast('Use browser menu -> "Add to Home Screen" to install Room 207.', 'ok');
+    if (!deferredInstallPrompt) return toast('Use browser menu -> "Add to Home Screen" to install NEXUS 207.', 'ok');
     deferredInstallPrompt.prompt();
     const choice = await deferredInstallPrompt.userChoice;
-    if (choice.outcome === 'accepted') toast('Room 207 App installed!');
+    if (choice.outcome === 'accepted') toast('NEXUS 207 App installed!');
     deferredInstallPrompt = null;
     const btn = $('pwa-install-btn');
     if (btn) btn.classList.add('hidden');
@@ -3914,11 +3914,11 @@
   };
   window.exportBackup = () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `room207-backup-${todayISO()}.json`; a.click(); URL.revokeObjectURL(a.href);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `nexus207-backup-${todayISO()}.json`; a.click(); URL.revokeObjectURL(a.href);
   };
   window.resetDefaults = async () => {
     if (!isChief()) return;
-    if (!confirm('Reset ALL Room 207 Firestore data back to defaults?')) return;
+    if (!confirm('Reset ALL NEXUS 207 Firestore data back to defaults?')) return;
     state = await defaultState();
     await saveState('RESET_ALL', 'Chief Admin reset portal');
     currentUser = state.users.find(x => x.role === 'CHIEF_ADMIN');
@@ -3941,7 +3941,7 @@
         <div class="w-16 h-16 rounded-2xl bg-rose-500/15 border border-rose-400/35 text-3xl flex items-center justify-center mx-auto mb-4">🔒</div>
         <h3 class="text-lg font-extrabold text-white">${esc(title)} — Admin Approval Required</h3>
         <p class="text-xs text-zinc-400 mt-2 leading-relaxed">
-          Assignments and Academic Notes PDFs in Room 207 are protected. Request permission from the Chief Admin or a Room 207 Admin to open them.
+          Assignments and Academic Notes PDFs in NEXUS 207 are protected. Request permission from the Chief Admin or a NEXUS 207 Admin to open them.
         </p>
         <div class="mt-5">
           ${already
@@ -4082,10 +4082,10 @@
                   <button type="button" onclick="selectDirMember('${esc(u.username)}')" class="w-full p-2.5 rounded-xl flex items-center gap-3 text-left transition border ${
                     active ? 'bg-rose-500/15 border-rose-400/55 shadow-[0_0_16px_rgba(255,94,108,0.18)]' : 'bg-[#160a24]/60 border-white/5 hover:border-rose-400/30'
                   }">
-                    ${renderAvatar(u, 'w-10 h-10')}
+                    ${renderAvatar(u, 'w-12 h-12 text-sm')}
                     <div class="min-w-0 flex-1">
                       <p class="text-xs font-bold text-white truncate">${esc(u.fullName)}</p>
-                      <p class="text-[10px] text-slate-400 truncate">@${esc(u.username)} &bull; ${esc(u.branch || 'Room 207')}</p>
+                      <p class="text-[10px] text-slate-400 truncate">@${esc(u.username)} &bull; ${esc(u.branch || 'NEXUS 207')}</p>
                       <div class="mt-0.5">${renderPresencePill(u.username, true)}</div>
                     </div>
                     <div class="text-right shrink-0">
@@ -4101,11 +4101,11 @@
             ${selUser ? `
               <div class="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-white/10">
                 <div class="flex items-center gap-4 min-w-0">
-                  ${renderAvatar(selUser, 'w-16 h-16')}
+                  ${renderAvatar(selUser, 'w-24 h-24 text-2xl')}
                   <div class="min-w-0">
                     <span class="inline-block px-2.5 py-0.5 rounded-md ${selUser.role==='CHIEF_ADMIN'?'bg-rose-500 text-[#12081c]':'bg-rose-500/15 border border-rose-400/35 text-rose-300'} text-[10px] font-extrabold uppercase tracking-wider">${esc(selUser.title)}</span>
                     <h3 class="text-lg sm:text-xl font-extrabold text-white truncate mt-1">${esc(selUser.fullName)}</h3>
-                    <p class="text-xs text-slate-400">@${esc(selUser.username)} &bull; ${esc(selUser.branch || 'Room 207')}</p>
+                    <p class="text-xs text-slate-400">@${esc(selUser.username)} &bull; ${esc(selUser.branch || 'NEXUS 207')}</p>
                   </div>
                 </div>
                 <div class="flex flex-wrap gap-2">
@@ -4116,7 +4116,7 @@
 
               <div class="space-y-2">
                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Bio &amp; Role</p>
-                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed bg-[#160a24]/60 border border-white/5 rounded-xl p-3.5">${esc(selUser.bio || 'Room 207 Community Member.')}</p>
+                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed bg-[#160a24]/60 border border-white/5 rounded-xl p-3.5">${esc(selUser.bio || 'NEXUS 207 Community Member.')}</p>
               </div>
 
               <div class="grid sm:grid-cols-3 gap-3">
@@ -4174,7 +4174,7 @@
         <!-- Personal Profile Header -->
         <div class="glass-card rounded-3xl p-5 sm:p-6 mb-5 border border-rose-400/35 flex flex-wrap items-center justify-between gap-4">
           <div class="flex items-center gap-4 min-w-0">
-            ${renderAvatar(uObj, 'w-16 h-16')}
+            ${renderAvatar(uObj, 'w-24 h-24 text-2xl')}
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="px-2.5 py-0.5 rounded-md ${uObj.role==='CHIEF_ADMIN'?'bg-rose-500 text-[#12081c]':'bg-rose-500/15 border border-rose-400/35 text-rose-300'} text-[10px] font-extrabold uppercase">${esc(uObj.title)}</span>
@@ -4304,9 +4304,9 @@
           <div class="flex items-center gap-3.5 min-w-0">
             <div class="w-12 h-12 rounded-2xl neon-btn flex items-center justify-center text-2xl shrink-0">🏆</div>
             <div class="min-w-0">
-              <span class="text-[10px] font-extrabold uppercase tracking-widest text-rose-300">Room 207 Hall of Fame</span>
+              <span class="text-[10px] font-extrabold uppercase tracking-widest text-rose-300">NEXUS 207 Hall of Fame</span>
               <h3 class="text-lg sm:text-xl font-extrabold text-white truncate">Achievements &amp; Certificates Glass Showcase</h3>
-              <p class="text-xs text-slate-300 mt-0.5">${allAch.length} Achievement${allAch.length===1?'':'s'} live synced — visible to every member in Room 207.</p>
+              <p class="text-xs text-slate-300 mt-0.5">${allAch.length} Achievement${allAch.length===1?'':'s'} live synced — visible to every member in NEXUS 207.</p>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -4402,7 +4402,7 @@
         <div class="glass-card rounded-2xl p-4 mb-5 border border-rose-400/25 flex flex-wrap items-center gap-3">
           ${renderAvatar(currentUser, 'w-10 h-10')}
           <button type="button" onclick="newCommunityPost('Discussion')" class="flex-1 min-w-[200px] text-left px-4 py-2.5 rounded-xl bg-[#160a24]/90 border border-white/10 hover:border-rose-400/40 text-xs text-slate-400 transition">
-            Share an update, study doubt, photo, or poll with Room 207…
+            Share an update, study doubt, photo, or poll with NEXUS 207…
           </button>
           <div class="flex flex-wrap gap-2">
             <button onclick="newCommunityPost('Poll')" class="px-3 py-2 rounded-xl border border-rose-400/35 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-bold">📊 Poll</button>
@@ -4674,7 +4674,7 @@
             <div class="w-12 h-12 rounded-2xl neon-btn flex items-center justify-center text-2xl shrink-0">📖</div>
             <div class="min-w-0">
               <span class="text-[10px] font-extrabold uppercase tracking-widest text-rose-300">Custom Subject Folders → Books</span>
-              <h3 class="text-lg sm:text-xl font-extrabold text-white truncate">Room 207 Books Folder</h3>
+              <h3 class="text-lg sm:text-xl font-extrabold text-white truncate">NEXUS 207 Books Folder</h3>
               <p class="text-xs text-slate-300 mt-0.5">${bSubs.length} Subject Folders &bull; ${liveBooksItems.length} Books live synced for all members.</p>
             </div>
           </div>
@@ -4859,7 +4859,7 @@
           <div class="flex items-center gap-3.5 min-w-0">
             <div class="w-12 h-12 rounded-2xl neon-btn flex items-center justify-center text-2xl shrink-0">💰</div>
             <div class="min-w-0">
-              <span class="text-[10px] font-extrabold uppercase tracking-widest text-rose-300">Room 207 Financial Tracker</span>
+              <span class="text-[10px] font-extrabold uppercase tracking-widest text-rose-300">NEXUS 207 Financial Tracker</span>
               <h3 class="text-lg sm:text-xl font-extrabold text-white truncate">Daily &amp; Monthly Expense Ledger</h3>
               <p class="text-xs text-slate-300 mt-0.5">Track daily room spending, member contributions, monthly totals, and automated split balances.</p>
             </div>
@@ -5097,7 +5097,7 @@
                   <span class="px-2 py-0.5 rounded bg-rose-500 text-white text-[9px] font-extrabold">B.TECH</span>
                 </div>
                 <div class="flex items-center gap-3">
-                  ${renderAvatar(selUser, 'w-14 h-14')}
+                  ${renderAvatar(selUser, 'w-16 h-16 text-lg')}
                   <div class="min-w-0 text-xs">
                     <p class="font-extrabold text-white truncate">${esc(selUser.fullName)}</p>
                     <p class="text-rose-300 font-mono text-[11px] font-bold mt-0.5">${esc(prof.enroll || 'ENROLLMENT NOT SET')}</p>
@@ -5105,7 +5105,7 @@
                   </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10 text-[10px]">
-                  <div><span class="text-slate-400">Hostel:</span> <strong class="text-white">${esc(prof.hostel || 'Room 207')}</strong></div>
+                  <div><span class="text-slate-400">Hostel:</span> <strong class="text-white">${esc(prof.hostel || 'NEXUS 207')}</strong></div>
                   <div><span class="text-slate-400">Valid Thru:</span> <strong class="text-rose-300">${esc(prof.validThru || '2028')}</strong></div>
                   ${prof.blood ? `<div><span class="text-slate-400">Blood Group:</span> <strong class="text-white">${esc(prof.blood)}</strong></div>` : ''}
                 </div>
@@ -5259,7 +5259,7 @@
         <!-- Leadership Board (Study Leaderboard) -->
         <div class="glass-card rounded-2xl overflow-hidden">
           <div class="px-5 py-3.5 border-b border-white/10 flex items-center justify-between">
-            <h3 class="text-sm font-bold text-white">🏆 Room 207 Study Leadership Board</h3>
+            <h3 class="text-sm font-bold text-white">🏆 NEXUS 207 Study Leadership Board</h3>
             <button onclick="logProg()" class="text-xs text-rose-400 hover:underline font-bold">Update My Score →</button>
           </div>
           <div class="divide-y divide-white/5">
@@ -5285,7 +5285,7 @@
       const notifs = state.notifications || [];
       const q = timelineSearch.trim().toLowerCase();
 
-      // Unified Room 207 Digital Timeline: New Members, Meetings, Completed Maintenance, Decisions, Achievements (+ Exams & Feed)
+      // Unified NEXUS 207 Digital Timeline: New Members, Meetings, Completed Maintenance, Decisions, Achievements (+ Exams & Feed)
       const lanes = [
         ...(state.auditLogs || []).filter(l => l.action === 'APPROVE_MEMBER').map(l => ({
           id: 'nm_' + l.id, lane: 'New Members', icon: '🎉', color: 'fuchsia',
@@ -5293,7 +5293,7 @@
         })),
         ...state.events.map(e => ({
           id: 'ev_' + e.id, lane: 'Meetings', icon: '📅', color: 'rose',
-          title: e.title, detail: e.note || e.location || 'Room 207 Meeting', date: e.date || todayISO(), ts: e.date ? new Date(e.date + 'T12:00:00').getTime() : Date.now()
+          title: e.title, detail: e.note || e.location || 'NEXUS 207 Meeting', date: e.date || todayISO(), ts: e.date ? new Date(e.date + 'T12:00:00').getTime() : Date.now()
         })),
         ...(state.maintenance || []).filter(m => m.status === 'Resolved').map(m => ({
           id: 'mt_' + m.id, lane: 'Completed Maintenance', icon: '🔧', color: 'emerald',
@@ -5345,10 +5345,10 @@
           </div>
         </div>
 
-        <!-- Room 207 Digital Timeline Header + Search + Lane Filters -->
+        <!-- NEXUS 207 Digital Timeline Header + Search + Lane Filters -->
         <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
           <div>
-            <h3 class="text-base font-extrabold text-white">🕰️ Room 207 Digital Timeline</h3>
+            <h3 class="text-base font-extrabold text-white">🕰️ NEXUS 207 Digital Timeline</h3>
             <p class="text-[11px] text-slate-400">Chronological history of new members, meetings, resolved maintenance, decisions &amp; achievements.</p>
           </div>
           <input type="text" value="${esc(timelineSearch)}" oninput="setTimelineSearch(this.value)" placeholder="🔍 Search timeline..." class="px-3 py-1.5 rounded-xl neon-input text-xs w-full sm:w-56"/>
@@ -5487,7 +5487,7 @@
             <div class="space-y-2.5">${state.cleanRules.map((r, i) => `<div class="glass-card rounded-xl p-3.5 flex justify-between items-center gap-3 text-xs"><span><b class="text-rose-400 mr-2">#${i+1}</b>${esc(r.text)}</span>${isAdmin() ? `<button onclick="delItem('cleanRules','${r.id}')" class="text-rose-400 hover:text-rose-300">✕</button>` : ''}</div>`).join('')}</div>
           </div>
           <div>
-            <div class="flex justify-between items-center mb-3"><h3 class="font-bold text-white">📜 Room 207 Rules</h3>${isAdmin() ? `<button class="${bCls}" onclick="addModal('roomRules',[['text','Rule Description','']])">+ Add</button>` : ''}</div>
+            <div class="flex justify-between items-center mb-3"><h3 class="font-bold text-white">📜 NEXUS 207 Rules</h3>${isAdmin() ? `<button class="${bCls}" onclick="addModal('roomRules',[['text','Rule Description','']])">+ Add</button>` : ''}</div>
             <div class="space-y-2.5">${state.roomRules.map((r, i) => `<div class="glass-card rounded-xl p-3.5 flex justify-between items-center gap-3 text-xs"><span><b class="text-rose-400 mr-2">#${i+1}</b>${esc(r.text)}</span>${isAdmin() ? `<button onclick="delItem('roomRules','${r.id}')" class="text-rose-400 hover:text-rose-300">✕</button>` : ''}</div>`).join('')}</div>
           </div>
         </div>`;
@@ -5724,7 +5724,7 @@
 
     } else if (activeTab === 'admin') {
       if (!isAdmin()) {
-        mc.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-xs text-zinc-400">🛡️ This panel is restricted to Room 207 Admins and the Chief Admin.</div>`;
+        mc.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-xs text-zinc-400">🛡️ This panel is restricted to NEXUS 207 Admins and the Chief Admin.</div>`;
         return;
       }
       const aCfg = getAlertConfig();
